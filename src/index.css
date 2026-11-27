@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-obsidian: #05070c;
+    --bg-panel: #0b101b;
+    --bg-elevated: #111827;
+    --accent-cyan: #22d3ee;
+    --accent-amber: #f59e0b;
+    --accent-emerald: #10b981;
+    --border-hairline: rgba(148, 163, 184, 0.14);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    font-family: "Space Grotesk", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background-color: var(--bg-obsidian);
+    color: #e6edf7;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #05070c;
+    background-image:
+      radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.08), transparent 40%),
+      radial-gradient(circle at 86% 14%, rgba(245, 158, 11, 0.06), transparent 36%);
+  }
+
+  code, pre, .font-mono {
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+}
+
+/* Precision engineering grid background */
+.telemetry-grid {
+  background-size: 44px 44px;
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+}
+
+.dot-matrix {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Specular spotlight card border */
+.spotlight-card {
+  position: relative;
+  background: linear-gradient(155deg, rgba(16, 23, 38, 0.88) 0%, rgba(8, 12, 20, 0.94) 100%);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: radial-gradient(
+    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    rgba(34, 211, 238, 0.48),
+    rgba(245, 158, 11, 0.18) 38%,
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card:hover {
+  box-shadow: 0 20px 55px -24px rgba(0, 229, 255, 0.22);
+}
+
+/* Subtle CRT / HUD scanline accent */
+.hud-scanline {
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.015),
+    rgba(255, 255, 255, 0.015) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+
+/* Animated gradient text */
+.text-telemetry-gradient {
+  background: linear-gradient(115deg, #f8fafc 12%, #67e8f9 54%, #fbbf24 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #060911;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(34, 211, 238, 0.55);
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Print layout for CV modal */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-cv,
+  #printable-cv * {
+    visibility: visible;
+  }
+  #printable-cv {
+    position: fixed !important;
+    inset: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+    padding: 24px !important;
+    overflow: visible !important;
+    max-height: none !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+}

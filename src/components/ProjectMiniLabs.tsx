@@ -1,0 +1,524 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCircle2, Eraser, Film, Heart, Layers, Sparkles, Sliders, Cpu } from 'lucide-react';
+import { FILM_SHOTS, Lang, MiniLabType } from '../data/portfolioData';
+import { soundEngine } from '../utils/sound';
+
+interface MiniLabProps {
+  type: MiniLabType;
+  lang: Lang;
+}
+
+export const ProjectMiniLab: React.FC<MiniLabProps> = ({ type, lang }) => {
+  if (type === 'piper-rgbd') return <PiperRgbdLab lang={lang} />;
+  if (type === 'agentscope-tree') return <AgentScopeLab lang={lang} />;
+  if (type === 'vitrine-ruler') return <VitrineRulerLab lang={lang} />;
+  if (type === 'blackboard-pad') return <BlackboardMiniLab lang={lang} />;
+  if (type === 'film-timeline') return <FilmTimelineLab lang={lang} />;
+  if (type === 'tinybreak-pet') return <TinyBreakPetLab lang={lang} />;
+  return null;
+};
+
+/* 1. PiPER RGB-D Interactive Depth Probe */
+const PiperRgbdLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const [probe, setProbe] = useState({ px: 50, py: 45, x: -0.1796, y: -0.1997, z: 0.805 });
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    const v = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    const nearCube = Math.hypot(u - 0.5, v - 0.45) < 0.08;
+    const x = nearCube ? -0.1796 : -0.42 + u * 0.48;
+    const y = nearCube ? -0.1997 : -0.36 + v * 0.34;
+    const z = nearCube ? 0.805 : 0.788 + (1 - v) * 0.03;
+    setProbe({ px: u * 100, py: v * 100, x, y, z });
+  };
+
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs font-mono text-slate-400">
+        <span className="flex items-center gap-1.5 text-cyan-300">
+          <Cpu className="w-3.5 h-3.5" />
+          {lang === 'zh' ? '移动光标探测真实 Isaac Sim RGB-D 深度坐标' : 'Hover to probe real Isaac Sim RGB-D world coordinates'}
+        </span>
+        <span className="text-amber-300">
+          XYZ: ({probe.x.toFixed(4)}, {probe.y.toFixed(4)}, {probe.z.toFixed(4)}) m
+        </span>
+      </div>
+      <div
+        onMouseMove={handleMove}
+        className="relative rounded-xl overflow-hidden border border-cyan-500/30 cursor-crosshair select-none bg-slate-950"
+      >
+        <img src="./assets/piper-detection.png" alt="PiPER RGB-D Detection" className="w-full h-60 object-cover" />
+        {/* Live Probe Reticle */}
+        <div
+          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
+          style={{ left: `${probe.px}%`, top: `${probe.py}%` }}
+        >
+          <div className="w-9 h-9 rounded-full border border-cyan-400/90 flex items-center justify-center shadow-[0_0_16px_rgba(34,211,238,0.65)]">
+            <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          </div>
+          <div className="mt-1 px-2 py-0.5 rounded bg-slate-950/90 border border-cyan-400/50 text-[10px] font-mono text-cyan-200 whitespace-nowrap">
+            Z={probe.z.toFixed(3)}m · IK OK
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* 2. AgentScope 6-Module Architecture Explorer */
+const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const modules = [
+    {
+      id: 'workbench',
+      name: { zh: '工作台 Workbench', en: 'Workbench' },
+      route: '/workbench',
+      stack: 'React + Fastify SSE',
+      desc: {
+        zh: '聚合当前激活任务、最近交付、待确认治理项与个人计划，左下角固定多项目切换器。',
+        en: 'Unified cockpit for active tasks, recent deliverables, pending approvals, and personal plans with pinned project switcher.',
+      },
+      ledger: 'SQLite::tasks, approvals',
+    },
+    {
+      id: 'requirements',
+      name: { zh: '要求与设计 Requirements', en: 'Requirements & Design' },
+      route: '/requirements',
+      stack: 'Structured Extraction',
+      desc: {
+        zh: '按功能 ID 结构化归档功能目标、Agent 长期约束（AGENTS.md）、完成说明与待审核变更。',
+        en: 'Feature-ID indexed specifications, Agent constraints, completion summaries, and pending spec diff reviews.',
+      },
+      ledger: 'SQLite::spec_nodes, audit_queue',
+    },
+    {
+      id: 'tree',
+      name: { zh: '可视化功能树 Feature Tree', en: 'Visual Feature Tree' },
+      route: '/feature-tree',
+      stack: 'Interactive Graph Canvas',
+      desc: {
+        zh: '独立账本驱动的功能层级画布，严格区分受限当前源码匹配与已保存历史路径匹配，绝不静默篡改原库。',
+        en: 'Independent-ledger visual hierarchy canvas distinguishing live source matches vs historical path snapshots without mutating target repos.',
+      },
+      ledger: 'project-knowledge-tree/*.json',
+    },
+    {
+      id: 'memoir',
+      name: { zh: '项目回忆录 Memoir', en: 'Project Memoir' },
+      route: '/memoir',
+      stack: 'Timeline Aggregator',
+      desc: {
+        zh: '按项目周期、月、周回看可核实的阶段成果与真实活跃足迹，拒绝幻觉式总结。',
+        en: 'Verifiable milestone timeline grouped by phase, month, and week backed by real session & commit evidence.',
+      },
+      ledger: 'SQLite::verified_milestones',
+    },
+    {
+      id: 'tools',
+      name: { zh: '工具与档案 Tools', en: 'Tools & Archives' },
+      route: '/tools',
+      stack: 'Git + Transcripts + GitHub',
+      desc: {
+        zh: '原始会话档案读取、GitHub 关联、执行器诊断、Git 版本对比与资料检查点。',
+        en: 'Raw session transcript reader, GitHub linkage, executor diagnostics, Git diff inspector & snapshot checkpoints.',
+      },
+      ledger: 'Fingerprint-checked read-only sync',
+    },
+    {
+      id: 'settings',
+      name: { zh: '治理与设置 Settings', en: 'Sync & Governance' },
+      route: '/settings',
+      stack: 'Whitelist + Fingerprint Guard',
+      desc: {
+        zh: '白名单来源同步（活跃15分/空闲60分策略）、指纹冲突自动暂停保护、模型凭证与界面偏好。',
+        en: 'Whitelisted source sync with full-fingerprint conflict pause protection, model credentials & UI preferences.',
+      },
+      ledger: 'agentscope.config.json',
+    },
+  ];
+
+  const [selected, setSelected] = useState(modules[2]);
+
+  return (
+    <div className="space-y-3">
+      <div className="text-xs font-mono text-emerald-300 flex items-center gap-1.5">
+        <Layers className="w-3.5 h-3.5" />
+        {lang === 'zh' ? '点击左侧六大正式导航模块，检视 AgentScope V2 工程架构' : 'Click any of the 6 V2 navigation modules to inspect AgentScope architecture'}
+      </div>
+      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 rounded-xl border border-emerald-500/25 bg-slate-950/90 p-3">
+        <div className="sm:col-span-5 space-y-1.5">
+          {modules.map((m) => (
+            <button
+              key={m.id}
+              onClick={() => {
+                soundEngine.playTick(720);
+                setSelected(m);
+              }}
+              className={`w-full text-left px-3 py-2 rounded-lg font-mono text-xs transition-all cursor-pointer border ${
+                selected.id === m.id
+                  ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
+                  : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              {m.name[lang]}
+            </button>
+          ))}
+        </div>
+        <div className="sm:col-span-7 rounded-lg bg-slate-900/80 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
+          <div>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span className="font-mono text-xs text-emerald-300 font-semibold">{selected.route}</span>
+              <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-cyan-300">{selected.stack}</span>
+            </div>
+            <h4 className="text-sm font-semibold text-white mb-2">{selected.name[lang]}</h4>
+            <p className="text-xs text-slate-300 leading-relaxed">{selected.desc[lang]}</p>
+          </div>
+          <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <span>STORE: {selected.ledger}</span>
+            <span className="text-emerald-400 flex items-center gap-1">
+              <CheckCircle2 className="w-3.5 h-3.5" /> PORT 5189
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* 3. LA VITRINE Interactive Budget Slider Mini-Demo */
+const VitrineRulerLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const [budgetUsd, setBudgetUsd] = useState(3400);
+  const [currency, setCurrency] = useState<'USD' | 'CNY' | 'EUR'>('USD');
+  const rates = { USD: 1, CNY: 7.22, EUR: 0.92 };
+  const symbols = { USD: '$', CNY: '¥', EUR: '€' };
+
+  const sampleBags = [
+    { name: 'LV Neverfull MM', house: 'Louis Vuitton', usd: 2030 },
+    { name: 'Prada Re-Edition 2005', house: 'Prada', usd: 1990 },
+    { name: 'Celine Triomphe Classique', house: 'Celine', usd: 3950 },
+    { name: 'Loewe Puzzle Small', house: 'Loewe', usd: 3500 },
+    { name: 'Dior Saddle Bag', house: 'Dior', usd: 4400 },
+    { name: 'Chanel Classic Flap M', house: 'Chanel', usd: 10800 },
+  ];
+
+  const fmt = (usd: number) => `${symbols[currency]}${Math.round(usd * rates[currency]).toLocaleString()}`;
+
+  return (
+    <div className="space-y-3 rounded-xl border border-amber-500/25 bg-slate-950/90 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2 text-xs font-mono text-amber-300">
+          <Sliders className="w-3.5 h-3.5" />
+          <span>{lang === 'zh' ? '拖动预算标尺，实时切分橱窗陈列' : 'Slide budget to partition the vitrine in real time'}</span>
+        </div>
+        <div className="flex items-center gap-1">
+          {(['USD', 'CNY', 'EUR'] as const).map((c) => (
+            <button
+              key={c}
+              onClick={() => {
+                soundEngine.playTick(700);
+                setCurrency(c);
+              }}
+              className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
+                currency === c ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'
+              }`}
+            >
+              {c}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="space-y-1.5">
+        <div className="flex justify-between text-xs font-mono">
+          <span className="text-slate-400">{lang === 'zh' ? '你的预算' : 'YOUR BUDGET'}</span>
+          <span className="text-amber-300 font-bold text-sm">{fmt(budgetUsd)}</span>
+        </div>
+        <input
+          type="range"
+          min={1500}
+          max={11500}
+          step={100}
+          value={budgetUsd}
+          onChange={(e) => setBudgetUsd(Number(e.target.value))}
+          className="w-full accent-amber-400 cursor-pointer"
+        />
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {sampleBags.map((bag) => {
+          const inBudget = bag.usd <= budgetUsd;
+          const stretch = !inBudget && bag.usd <= budgetUsd * 1.28;
+          return (
+            <div
+              key={bag.name}
+              className={`p-2.5 rounded-lg border transition-all ${
+                inBudget
+                  ? 'bg-emerald-500/10 border-emerald-400/50'
+                  : stretch
+                  ? 'bg-amber-500/10 border-amber-400/50'
+                  : 'bg-slate-900/50 border-slate-800 opacity-45'
+              }`}
+            >
+              <div className="text-[10px] font-mono text-slate-400 uppercase">{bag.house}</div>
+              <div className="text-xs font-semibold text-slate-100 truncate">{bag.name}</div>
+              <div className="mt-1 flex items-center justify-between text-[11px] font-mono">
+                <span className="text-slate-200">{fmt(bag.usd)}</span>
+                <span
+                  className={
+                    inBudget ? 'text-emerald-400' : stretch ? 'text-amber-300' : 'text-slate-500'
+                  }
+                >
+                  {inBudget
+                    ? lang === 'zh'
+                      ? '预算内'
+                      : 'IN'
+                    : stretch
+                    ? lang === 'zh'
+                      ? '差一点'
+                      : 'STRETCH'
+                    : '—'}
+                </span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};
+
+/* 4. Blackboard Interactive Chalkboard Mini-Pad */
+const BlackboardMiniLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const drawing = useRef(false);
+  const last = useRef<{ x: number; y: number } | null>(null);
+  const [chalk, setChalk] = useState('#f8fafc');
+  const colors = ['#f8fafc', '#fde047', '#67e8f9', '#86efac', '#fda4af', '#fdba74'];
+
+  const clearBoard = () => {
+    soundEngine.playTick(500);
+    const c = canvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+  };
+
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.font = '14px "JetBrains Mono", monospace';
+    ctx.fillText(lang === 'zh' ? '试试在这里用粉笔涂鸦 →' : 'Try sketching with chalk here ->', 18, 30);
+  }, [lang]);
+
+  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * e.currentTarget.width,
+      y: ((e.clientY - rect.top) / rect.height) * e.currentTarget.height,
+    };
+  };
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-1.5">
+          {colors.map((col) => (
+            <button
+              key={col}
+              onClick={() => {
+                soundEngine.playTick(760);
+                setChalk(col);
+              }}
+              className={`w-5 h-5 rounded-full border-2 cursor-pointer transition-transform ${
+                chalk === col ? 'scale-125 border-white' : 'border-slate-700'
+              }`}
+              style={{ backgroundColor: col }}
+              aria-label={`Chalk ${col}`}
+            />
+          ))}
+        </div>
+        <button
+          onClick={clearBoard}
+          className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 cursor-pointer"
+        >
+          <Eraser className="w-3.5 h-3.5" />
+          {lang === 'zh' ? '擦黑板' : 'Erase'}
+        </button>
+      </div>
+      <div className="rounded-xl p-2 bg-gradient-to-br from-amber-900/70 to-amber-950/90 border border-amber-700/60 shadow-inner">
+        <canvas
+          ref={canvasRef}
+          width={640}
+          height={210}
+          onPointerDown={(e) => {
+            drawing.current = true;
+            last.current = getPos(e);
+            e.currentTarget.setPointerCapture(e.pointerId);
+          }}
+          onPointerMove={(e) => {
+            if (!drawing.current || !last.current) return;
+            const c = canvasRef.current;
+            const ctx = c?.getContext('2d');
+            if (!ctx) return;
+            const pos = getPos(e);
+            ctx.strokeStyle = chalk;
+            ctx.lineWidth = 3.2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.shadowColor = chalk;
+            ctx.shadowBlur = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(last.current.x, last.current.y);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.stroke();
+            last.current = pos;
+          }}
+          onPointerUp={() => {
+            drawing.current = false;
+            last.current = null;
+          }}
+          className="w-full h-44 rounded-lg bg-[#163327] cursor-crosshair touch-none block"
+        />
+      </div>
+    </div>
+  );
+};
+
+/* 5. 8:00 AM Interactive 5-Act / 24-Shot Seedance Timeline */
+const FilmTimelineLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const [idx, setIdx] = useState(0);
+  const current = FILM_SHOTS[idx];
+
+  return (
+    <div className="space-y-3 rounded-xl border border-rose-500/25 bg-slate-950/90 p-4">
+      <div className="flex items-center justify-between text-xs font-mono">
+        <span className="text-rose-300 flex items-center gap-1.5">
+          <Film className="w-3.5 h-3.5" />
+          {lang === 'zh' ? '24 组 Seedance V2 镜号交互时间轴' : 'Interactive 24-Shot Seedance V2 Timeline'}
+        </span>
+        <span className="text-slate-400">
+          {current.act} · {current.id}
+        </span>
+      </div>
+      <div className="grid grid-cols-5 gap-1.5">
+        {FILM_SHOTS.map((shot, i) => (
+          <button
+            key={shot.id}
+            onClick={() => {
+              soundEngine.playTick(600 + i * 55);
+              setIdx(i);
+            }}
+            className={`px-2 py-2 rounded-lg font-mono text-[11px] border transition-all cursor-pointer ${
+              i === idx
+                ? 'bg-rose-500/20 border-rose-400 text-rose-200 font-semibold'
+                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+            }`}
+          >
+            <div>{shot.act}</div>
+            <div className="text-[10px] opacity-80">{shot.id}</div>
+          </button>
+        ))}
+      </div>
+      <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-3.5">
+        <div className="text-sm font-semibold text-white mb-1">{current.title[lang]}</div>
+        <p className="text-xs text-slate-300 leading-relaxed">{current.desc[lang]}</p>
+      </div>
+    </div>
+  );
+};
+
+/* 6. Tiny Break Procedural Desktop Pet Toy */
+const TinyBreakPetLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const [petType, setPetType] = useState<'cat' | 'capybara' | 'fox'>('cat');
+  const [intimacy, setIntimacy] = useState(42);
+  const [purr, setPurr] = useState(false);
+
+  const handlePet = () => {
+    soundEngine.playConfirm();
+    setIntimacy((v) => v + 1);
+    setPurr(true);
+    setTimeout(() => setPurr(false), 750);
+  };
+
+  const palette = {
+    cat: { body: '#f59e0b', ear: '#fbbf24', belly: '#fef3c7', label: lang === 'zh' ? '小橘猫' : 'Orange Cat' },
+    capybara: { body: '#92623a', ear: '#784c29', belly: '#d6b492', label: lang === 'zh' ? '水豚' : 'Capybara' },
+    fox: { body: '#ea580c', ear: '#9a3412', belly: '#fff7ed', label: lang === 'zh' ? '小狐狸' : 'Little Fox' },
+  }[petType];
+
+  return (
+    <div className="rounded-xl border border-amber-500/25 bg-slate-950/90 p-4 flex flex-col sm:flex-row items-center gap-4">
+      <button
+        onClick={handlePet}
+        className="relative group w-32 h-32 rounded-2xl bg-slate-900/90 border border-amber-500/30 flex items-center justify-center cursor-pointer hover:border-amber-400 transition-all shrink-0"
+        title={lang === 'zh' ? '点我摸摸头！' : 'Click to pet!'}
+      >
+        {/* 100% Procedural SVG Pet matching Tiny Break zero-bitmap philosophy */}
+        <svg viewBox="0 0 120 120" className={`w-24 h-24 transition-transform ${purr ? 'scale-110 -translate-y-1' : 'group-hover:scale-105'}`}>
+          {/* Ears */}
+          <polygon points="28,46 36,18 54,36" fill={palette.ear} />
+          <polygon points="92,46 84,18 66,36" fill={palette.ear} />
+          {/* Body */}
+          <ellipse cx="60" cy="70" rx="34" ry="30" fill={palette.body} />
+          <ellipse cx="60" cy="78" rx="20" ry="16" fill={palette.belly} />
+          {/* Eyes */}
+          {purr ? (
+            <>
+              <path d="M42 60 Q48 54 54 60" stroke="#1e293b" strokeWidth="3" fill="none" strokeLinecap="round" />
+              <path d="M66 60 Q72 54 78 60" stroke="#1e293b" strokeWidth="3" fill="none" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <circle cx="48" cy="59" r="4" fill="#0f172a" />
+              <circle cx="72" cy="59" r="4" fill="#0f172a" />
+              <circle cx="49.5" cy="57.5" r="1.4" fill="#fff" />
+              <circle cx="73.5" cy="57.5" r="1.4" fill="#fff" />
+            </>
+          )}
+          {/* Nose & Smile */}
+          <polygon points="57,66 63,66 60,70" fill="#fb7185" />
+          <path d="M54 72 Q60 77 66 72" stroke="#1e293b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        </svg>
+        {purr && (
+          <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-mono flex items-center gap-1 animate-bounce">
+            <Heart className="w-3 h-3 fill-white" /> +1
+          </span>
+        )}
+      </button>
+
+      <div className="flex-1 space-y-2.5 text-center sm:text-left">
+        <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-mono text-amber-300">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>{lang === 'zh' ? '零位图程序化渲染体验 · 点它摸摸头' : 'Zero-Bitmap Procedural Pet Demo · Click to Pet'}</span>
+        </div>
+        <div className="text-xs text-slate-300">
+          {lang === 'zh'
+            ? `当前伙伴：${palette.label} · 亲密度 Lv.4 (${intimacy} ★) — 记得每 45 分钟起身活动一下哦！`
+            : `Active Companion: ${palette.label} · Intimacy Lv.4 (${intimacy} ★) — Take a healthy break every 45 min!`}
+        </div>
+        <div className="flex flex-wrap justify-center sm:justify-start gap-1.5">
+          {(['cat', 'capybara', 'fox'] as const).map((k) => (
+            <button
+              key={k}
+              onClick={() => {
+                soundEngine.playTick(740);
+                setPetType(k);
+              }}
+              className={`px-2.5 py-1 rounded-md text-xs font-mono cursor-pointer border ${
+                petType === k
+                  ? 'bg-amber-400/20 border-amber-400 text-amber-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+              }`}
+            >
+              {k === 'cat' ? (lang === 'zh' ? '小橘猫' : 'Cat') : k === 'capybara' ? (lang === 'zh' ? '水豚' : 'Capybara') : lang === 'zh' ? '小狐狸' : 'Fox'}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+};

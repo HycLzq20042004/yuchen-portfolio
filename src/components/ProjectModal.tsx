@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ExternalLink, FlaskConical, Github, Lock, X, CheckCircle2, Layers } from 'lucide-react';
+import { ExternalLink, FlaskConical, Github, Globe, Lock, X, CheckCircle2, Layers } from 'lucide-react';
 import { Lang, ProjectItem } from '../data/portfolioData';
 import { ProjectMiniLab } from './ProjectMiniLabs';
 import { soundEngine } from '../utils/sound';
@@ -224,18 +224,49 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, lang, onClo
               )}
             </div>
 
-            {project.githubUrl && (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-white transition-colors"
-              >
-                <Github className="w-3.5 h-3.5" />
-                <span>{lang === 'zh' ? '在 GitHub 查看' : 'Open on GitHub'}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {project.liveUrl && (
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/60 text-xs font-mono text-emerald-200 transition-colors"
+                >
+                  <Globe className="w-3.5 h-3.5" />
+                  <span>{lang === 'zh' ? '在线打开网页' : 'Open Live Web'}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              {project.extraLinks?.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border text-xs font-mono transition-colors ${
+                    link.kind === 'live'
+                      ? 'bg-cyan-500/15 hover:bg-cyan-500/25 border-cyan-400/50 text-cyan-200'
+                      : 'bg-slate-800/80 hover:bg-slate-700 border-slate-700 text-slate-200'
+                  }`}
+                >
+                  {link.kind === 'live' ? <Globe className="w-3.5 h-3.5" /> : <Github className="w-3.5 h-3.5" />}
+                  <span>{link.label[lang]}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              ))}
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-white transition-colors"
+                >
+                  <Github className="w-3.5 h-3.5" />
+                  <span>{lang === 'zh' ? '在 GitHub 查看' : 'Open on GitHub'}</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
           </div>
         </div>
       </div>

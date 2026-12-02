@@ -61,8 +61,8 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         { type: 'accent', text: 'Available Commands:' },
         { type: 'out', text: '  whoami          - Profile & HKU Robotics mission' },
         { type: 'out', text: '  neofetch        - Hardware/software system summary' },
-        { type: 'out', text: '  ls projects     - List all 14 real shipped projects' },
-        { type: 'out', text: '  open <keyword>  - Launch project modal (e.g. "open piper", "open 8am", "open agentscope")' },
+        { type: 'out', text: '  ls projects     - List all 15 real shipped projects' },
+        { type: 'out', text: '  open <keyword>  - Launch project modal (e.g. "open chartqa", "open piper", "open 8am")' },
         { type: 'out', text: '  cat cv          - Print Education & Industrial Experience' },
         { type: 'out', text: '  cv              - Open interactive printable CV overlay' },
         { type: 'out', text: '  github          - Inspect @HycLzq20042004 stats' },
@@ -86,10 +86,10 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         { type: 'accent', text: '   \\ \\ / / | | | |    -------------------------' },
         { type: 'out', text: '    \\ V /  | |_| |    OS:       Hong Kong / HKU EE (2023-2027)' },
         { type: 'out', text: '     | |   |  _  |    ROBOT:    AgileX PiPER Dual-Arm + Isaac Sim 6.2' },
-        { type: 'out', text: '     |_|   |_| |_|    POLICY:   π0.5 VLA + Isaac Lab Parallel Sim' },
+        { type: 'out', text: '     |_|   |_| |_|    POLICY:   π0.5 VLA + Qwen3.5-2B ChartQA LoRA (83.24%)' },
         { type: 'out', text: '                      SILICON:  Verilog HDL FSM (Vivado) + DJ200 Hardware' },
-        { type: 'out', text: '                      STACK:    Python · TS/React · C#/.NET · Dart · Godot' },
-        { type: 'out', text: '                      SHIPPED:  14+ Systems · 17 GitHub Repos · 900+ Tests' }
+        { type: 'out', text: '                      STACK:    Python/PyTorch · TS/React · C#/.NET · Dart · Godot' },
+        { type: 'out', text: '                      SHIPPED:  15+ Systems · 21 GitHub Repos · 920+ Tests' }
       );
     } else if (lower === 'ls projects' || lower === 'ls') {
       PROJECTS.forEach((p) => {
@@ -157,7 +157,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
 
   if (!open) return null;
 
-  const quickChips = ['neofetch', 'ls projects', 'open piper', 'open agentscope', 'open 8am', 'cat cv', 'github'];
+  const quickChips = ['neofetch', 'ls projects', 'open chartqa', 'open piper', 'open agentscope', 'open 8am', 'cat cv', 'github'];
 
   return (
     <div

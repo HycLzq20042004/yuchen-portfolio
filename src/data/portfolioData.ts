@@ -9,6 +9,7 @@ export type ProjectCategory = 'all' | 'robotics' | 'agentic' | 'games' | 'apps' 
 
 export type MiniLabType =
   | 'piper-rgbd'
+  | 'chartqa-ablation'
   | 'agentscope-tree'
   | 'vitrine-ruler'
   | 'blackboard-pad'
@@ -32,6 +33,8 @@ export interface ProjectItem {
   coverImage?: string;
   gallery?: { src: string; caption: BiText }[];
   githubUrl?: string;
+  liveUrl?: string;
+  extraLinks?: { label: BiText; url: string; kind: 'github' | 'live' }[];
   repoVisibility?: 'public' | 'private' | 'local';
   repoName?: string;
   accent: 'cyan' | 'amber' | 'emerald' | 'rose' | 'violet';
@@ -83,19 +86,19 @@ export const PROFILE = {
     en: 'From FPGA Timing to Bimanual Embodied AI — Shipping Interactive Systems End-to-End.',
   },
   heroBio: {
-    zh: '香港大学电子工程本科生，申请 Robotics & Intelligent Systems 方向硕士。一边在 NVIDIA Isaac Sim / Lab 与真实 PiPER 双臂平台上跑通 VLA π₀.₅ 抓取闭环、在医疗与芯片公司做硬件与 Verilog FPGA 验证；一边持续高产打造 AgentScope 智能体工作台、独立策略游戏、十余款跨平台本地应用与 AI 电影短片。',
-    en: 'HKU Electronic Engineering undergraduate & MSc(Eng) Robotics applicant. Bridging hardware-grounded engineering (NVIDIA Isaac Sim/Lab bimanual PiPER manipulation, π₀.₅ VLA, medical hardware R&D, Verilog HDL FPGA) with relentless full-stack shipping: AgentScope FYP workbench, original strategy games, 10+ local-first apps, and AI short cinema.',
+    zh: '香港大学电子工程本科生，申请 Robotics & Intelligent Systems 方向硕士。一边在 NVIDIA Isaac Sim / Lab 与真实 PiPER 双臂平台上跑通 VLA π₀.₅ 抓取闭环、在 RTX 5080 上完成 Qwen3.5-2B 多模态 ChartQA BF16 LoRA 消融研究，并在医疗与芯片公司做硬件与 Verilog FPGA 验证；一边持续高产打造 AgentScope 智能体工作台、独立策略游戏、十余款跨平台应用与 AI 电影短片。',
+    en: 'HKU Electronic Engineering undergraduate & MSc(Eng) Robotics applicant. Bridging hardware-grounded AI (NVIDIA Isaac Sim/Lab bimanual PiPER manipulation, π₀.₅ VLA, Qwen3.5-2B ChartQA BF16 LoRA ablation, medical hardware R&D, Verilog HDL FPGA) with relentless full-stack shipping: AgentScope FYP workbench, original strategy games, 10+ local-first apps, and AI short cinema.',
   },
   githubStats: {
-    totalRepos: 17,
-    publicRepos: 3,
-    privateRepos: 14,
-    shippedProjects: '14+',
-    automatedTests: '900+',
+    totalRepos: 21,
+    publicRepos: 4,
+    privateRepos: 17,
+    shippedProjects: '16+',
+    automatedTests: '980+',
     languages: [
-      { name: 'TypeScript / JS', pct: 38, color: '#22d3ee' },
-      { name: 'Python / Isaac', pct: 22, color: '#10b981' },
-      { name: 'C# / GDScript', pct: 18, color: '#f59e0b' },
+      { name: 'TypeScript / JS', pct: 35, color: '#22d3ee' },
+      { name: 'Python / PyTorch / Isaac', pct: 26, color: '#10b981' },
+      { name: 'C# / GDScript', pct: 17, color: '#f59e0b' },
       { name: 'Verilog / MATLAB', pct: 12, color: '#a78bfa' },
       { name: 'Dart / Flutter', pct: 10, color: '#fb7185' },
     ],
@@ -328,10 +331,91 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/cobot-magic-workbench',
+    liveUrl: 'https://eddy-yang.github.io/cobot-magic-workbench/',
     repoVisibility: 'public',
     repoName: 'cobot-magic-workbench (Team Fork)',
     accent: 'cyan',
     miniLab: 'piper-rgbd',
+  },
+  {
+    id: 'chartqa-lora',
+    code: 'VLM-02',
+    title: {
+      zh: 'Qwen3.5-2B ChartQA LoRA · 多模态微调与模块范围消融',
+      en: 'Qwen3.5-2B ChartQA LoRA · Controlled BF16 Ablation',
+    },
+    subtitle: {
+      zh: 'HKU ELEC4542 · 消费级 16GB 显存 RTX 5080 Blackwell · Test Acc 76.48% → 83.24% (+6.76 pp)',
+      en: 'HKU ELEC4542 · Consumer 16GB RTX 5080 Blackwell · Test Acc 76.48% -> 83.24% (+6.76 pp)',
+    },
+    category: 'agentic',
+    featured: true,
+    year: '2026',
+    role: {
+      zh: '独立研究与多模态系统实现 (MIT 开源)',
+      en: 'Solo Researcher & Multimodal ML Engineer (Open-Source MIT)',
+    },
+    summary: {
+      zh: '在消费级 16GB 显存 RTX 5080（Blackwell sm_120 / WSL2）上，对混合架构多模态模型 Qwen3.5-2B（18 层 Gated DeltaNet + 6 层全注意力 + 24 层 ViT + 2 层视觉 Merger）开展严格控变量 BF16 LoRA 消融研究。最佳配置 Exp 2 仅微调 0.764% 参数，65 分钟内将完整 2,500 样本测试集准确率从 76.48% 提升至 83.24%，高难 Human 子集暴涨 +10.64 pp，并构建 4.4 GB 低显存 Gradio 实时对比演示系统。',
+      en: 'Controlled BF16 LoRA fine-tuning & module-scope ablation of hybrid Qwen3.5-2B (18L Gated DeltaNet + 6L full attention + 24L ViT + 2L visual merger) on ChartQA (n=2,500 test) engineered for a 16GB RTX 5080 Blackwell GPU. Pareto-optimal Exp 2 trains only 0.764% params in 65 min (6.38 GB peak VRAM), lifting Test Accuracy from 76.48% to 83.24% (+10.64 pp on hard Human reasoning) with a 4.4 GB side-by-side Gradio demo.',
+    },
+    highlights: {
+      zh: [
+        '严格控制变量三组消融（llm_only / llm_and_vision / llm_and_vision_full）：证明仅解冻 2 层 visual.merger（+0.010% 参数、+0.8% 训练时长）即可达到 Pareto 最优，比全量解冻 24 层 ViT 省 26.3% 算力且避免 Augmented OCR 退化（-0.72 pp）。',
+        '全量 2,500 测试样本误差从 588 降至 419（总错误率下降 28.7%），系统输出三维度错误归因分析与 4 张 300 DPI 论文级图表（Fig 1–4 PNG + 矢量 PDF）。',
+        '单基座 BF16 共享 + model.disable_adapter() 动态热切换打造交互式 Gradio 演示（Baseline vs Exp 2 仅占 ~4.4 GB 显存），配套 Windows 托盘直连 WSL2 启动器。',
+        '严谨工程复现：官方 ChartQA Relaxed Accuracy（5% 容差 / 百分号 / 零边界）通过 18/18 pytest 单元测试，完整代码与论文资产已 MIT 开源至 GitHub。',
+      ],
+      en: [
+        'Strict 3-scope ablation proves Exp 2 (hybrid LLM + 2-layer visual.merger, 0.764% trainable) is Pareto-optimal: +10.64 pp on Human reasoning while keeping pretrained ViT frozen to preserve 95.04% Augmented OCR & avoid +26.3% compute overhead.',
+        'Cut full 2,500-sample test errors from 588 to 419 (-28.7%) with 3-axis error attribution and camera-ready 300 DPI PNG/PDF paper figures (Fig 1–4) & LaTeX tables.',
+        'Engineered ~4.4 GB VRAM interactive Gradio A/B demo using single-base BF16 sharing + model.disable_adapter() with a Windows-to-WSL2 desktop launcher.',
+        'Verified official ChartQA Relaxed Accuracy scorer with 18/18 boundary unit tests (pytest); open-sourced under MIT on GitHub.',
+      ],
+    },
+    tech: ['PyTorch BF16', 'Qwen3.5-2B VLM', 'PEFT / LoRA', 'CUDA sm_120', 'ChartQA (n=2500)', 'Gradio Demo', 'Pytest (18)'],
+    metrics: [
+      { label: { zh: '测试集准确率', en: 'Test Relaxed Acc' }, value: '76.48 → 83.24%' },
+      { label: { zh: '高难 Human 提升', en: 'Hard Human Gain' }, value: '+10.64 pp' },
+      { label: { zh: '可训练参数占比', en: 'Trainable Params' }, value: '0.764% (188)' },
+      { label: { zh: '峰值训练显存', en: 'Peak Train VRAM' }, value: '6.38 GB' },
+    ],
+    coverImage: './assets/chartqa-fig1-accuracy.png',
+    gallery: [
+      {
+        src: './assets/chartqa-fig1-accuracy.png',
+        caption: {
+          zh: 'Fig 1 — ChartQA 完整测试集 (n=2,500) 四组模型 Overall / Human / Augmented 准确率对比',
+          en: 'Fig 1 — ChartQA Full Test (n=2,500) Overall / Human / Augmented Accuracy Comparison',
+        },
+      },
+      {
+        src: './assets/chartqa-fig3-pareto.png',
+        caption: {
+          zh: 'Fig 3 — 参数量、训练时长与准确率 Pareto 效率前沿：Exp 2 实现最优平衡',
+          en: 'Fig 3 — Pareto Efficiency Frontier: Exp 2 Achieves Optimal Accuracy-Compute Balance',
+        },
+      },
+      {
+        src: './assets/chartqa-fig2-loss.png',
+        caption: {
+          zh: 'Fig 2 — 严格控制超参下三组 LoRA 范围的 BF16 训练与验证 Loss 收敛曲线',
+          en: 'Fig 2 — Controlled BF16 Training & Validation Loss Convergence Curves Across 3 Scopes',
+        },
+      },
+      {
+        src: './assets/chartqa-fig4-cases.png',
+        caption: {
+          zh: 'Fig 4 — Baseline vs. Exp 2 定性案例对比拼图与三维度错误归因',
+          en: 'Fig 4 — Qualitative Case Studies Collage (Baseline vs. Exp 2) & Error Attribution',
+        },
+      },
+    ],
+    githubUrl: 'https://github.com/HycLzq20042004/qwen3.5-2b-chartqa-lora',
+    repoVisibility: 'public',
+    repoName: 'qwen3.5-2b-chartqa-lora (MIT)',
+    accent: 'violet',
+    miniLab: 'chartqa-ablation',
   },
   {
     id: 'agentscope-fyp',
@@ -376,8 +460,9 @@ export const PROJECTS: ProjectItem[] = [
       { label: { zh: '真实业务验收', en: 'Acceptance Target' }, value: 'Phase 4.6' },
       { label: { zh: '指导教授', en: 'HKU Supervisor' }, value: 'Prof. E. Ngai' },
     ],
-    repoVisibility: 'local',
-    repoName: 'HKU FYP · Local Workbench',
+    githubUrl: 'https://github.com/HycLzq20042004/AgentScope',
+    repoVisibility: 'private',
+    repoName: 'AgentScope (HKU FYP)',
     accent: 'emerald',
     miniLab: 'agentscope-tree',
   },
@@ -442,6 +527,7 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/Tiny-Swords',
+    liveUrl: 'https://hyclzq20042004.github.io/Tiny-Swords/%E6%B8%B8%E6%88%8F%E7%A8%8B%E5%BA%8F/',
     repoVisibility: 'private',
     repoName: 'Tiny-Swords / Oaths',
     accent: 'amber',
@@ -547,6 +633,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: { zh: '数据健康检查', en: 'Data Audit' }, value: '47/47 OK' },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/bag-budget-finder',
+    liveUrl: 'https://hyclzq20042004.github.io/bag-budget-finder/',
     repoVisibility: 'private',
     repoName: 'bag-budget-finder',
     accent: 'amber',
@@ -589,6 +676,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: { zh: '隐私架构', en: 'Privacy' }, value: '100% Local' },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/dont_forget_app',
+    liveUrl: 'https://hyclzq20042004.github.io/dont_forget_app/',
     repoVisibility: 'private',
     repoName: 'dont_forget_app',
     accent: 'emerald',
@@ -669,8 +757,8 @@ export const PROJECTS: ProjectItem[] = [
     tech: ['Godot 4.7', 'C# (.NET 8)', 'Procedural 2D Art', 'Win32 Transparent Window', 'System Tray'],
     metrics: [
       { label: { zh: '外部图片依赖', en: 'Bitmap Assets' }, value: '0 (100% Code)' },
-      { label: { zh: '可解锁伙伴', en: 'Companions' }, value: '6 Animals' },
-      { label: { zh: '已打包版本', en: 'Build Version' }, value: 'v0.4.3 EXE' },
+      { label: { zh: '可解锁伙伴', en: 'Companions' }, value: '8 Animals' },
+      { label: { zh: '最新版本', en: 'Latest Build' }, value: 'v0.8.0' },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/TinyBreak',
     repoVisibility: 'private',
@@ -816,8 +904,9 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/hajimi-clock',
+    liveUrl: 'https://hyclzq20042004.github.io/hajimi-clock/',
     repoVisibility: 'private',
-    repoName: 'hajimi-clock',
+    repoName: 'hajimi-clock (v0.3.0)',
     accent: 'violet',
     miniLab: 'none',
   },
@@ -867,8 +956,9 @@ export const PROJECTS: ProjectItem[] = [
         },
       },
     ],
-    repoVisibility: 'local',
-    repoName: 'personal-intelligence-center',
+    githubUrl: 'https://github.com/HycLzq20042004/personal-intel-hub',
+    repoVisibility: 'private',
+    repoName: 'personal-intel-hub',
     accent: 'emerald',
     miniLab: 'none',
   },
@@ -909,6 +999,19 @@ export const PROJECTS: ProjectItem[] = [
       { label: { zh: '后端依赖', en: 'Cloud Deps' }, value: '0 (IndexedDB)' },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/chi-hao-fan',
+    liveUrl: 'https://hyclzq20042004.github.io/chi-hao-fan/',
+    extraLinks: [
+      {
+        label: { zh: '恋爱回忆 (在线)', en: 'Love Memory Live' },
+        url: 'https://hyclzq20042004.github.io/love-memory-journal/',
+        kind: 'live',
+      },
+      {
+        label: { zh: 'love-memory-journal', en: 'love-memory-journal' },
+        url: 'https://github.com/HycLzq20042004/love-memory-journal',
+        kind: 'github',
+      },
+    ],
     repoVisibility: 'private',
     repoName: 'chi-hao-fan & love-memory-journal',
     accent: 'rose',
@@ -961,9 +1064,69 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/opencode-agent-lab',
+    liveUrl: 'https://hyclzq20042004.github.io/worldcup-friend-predictor/',
+    extraLinks: [
+      {
+        label: { zh: 'Bird Rush (在线)', en: 'Bird Rush Live' },
+        url: 'https://hyclzq20042004.github.io/click-rush-game/',
+        kind: 'live',
+      },
+      {
+        label: { zh: 'worldcup-friend-predictor', en: 'worldcup-friend-predictor' },
+        url: 'https://github.com/HycLzq20042004/worldcup-friend-predictor',
+        kind: 'github',
+      },
+      {
+        label: { zh: 'click-rush-game', en: 'click-rush-game' },
+        url: 'https://github.com/HycLzq20042004/click-rush-game',
+        kind: 'github',
+      },
+    ],
     repoVisibility: 'private',
-    repoName: 'worldcup-friend-predictor / opencode-agent-lab',
+    repoName: 'worldcup-friend-predictor / click-rush-game / opencode-agent-lab',
     accent: 'cyan',
+    miniLab: 'none',
+  },
+  {
+    id: 'codex-nightshift',
+    code: 'AGT-15',
+    title: {
+      zh: 'Codex NightShift · 夜间无人值守工坊',
+      en: 'Codex NightShift · Unattended Overnight Dev Orchestrator',
+    },
+    subtitle: {
+      zh: 'Electron 35 + React + TypeScript + Windows 计划任务 · 多项目夜间 Codex CLI 编排台 (v0.2.0)',
+      en: 'Electron 35 + React + TypeScript + Windows Task Scheduler · Overnight Codex CLI Workbench (v0.2.0)',
+    },
+    category: 'agentic',
+    year: '2026',
+    role: { zh: '独立桌面架构与自动化编排开发', en: 'Solo Desktop Systems & Automation Engineer' },
+    summary: {
+      zh: '面向 Windows 10/11 的 AI 夜间无人值守开发编排桌面工具。将多项目睡前环境终检雷达、Git 分支安全隔离与 SHA-256 冷备、无坑 PowerShell 5.1 执行脚本生成、原生 Windows 计划任务错峰调度与早起验收看板整合为一体化工作台。',
+      en: 'A Windows 10/11 Electron desktop orchestrator for unattended overnight Codex CLI engineering runs: preflight environment radar, isolated-branch & SHA-256 WAL backup safety, syntax-verified PowerShell 5.1 runner generation, native Windows Task Scheduler staggering, and a Morning Dashboard with crash diagnosis.',
+    },
+    highlights: {
+      zh: [
+        '睡前环境终检雷达：只读审计 Windows Update、电源/休眠/RTCWAKE/合盖风险、代理与 TUN 网卡、干净工具链与 codex doctor。',
+        '安全隔离与冷备：工作区脏改动自动阻断、独立分支保护 main/master、纯文件 SQLite WAL 三件套冷备与 SHA-256 零污染校验。',
+        '早起验收看板 v0.2.0：支持崩溃归因诊断、续跑提示词生成、外部任务监控、4 套项目模板预设与沙盒自检。',
+      ],
+      en: [
+        'Preflight radar auditing Windows Update windows, AC/sleep/RTCWAKE/lid policies, proxy/TUN interfaces, clean toolchains & codex doctor.',
+        'Strict branch isolation protecting main/master, dirty-tree guards, file-level SQLite WAL cold backups & SHA-256 manifest verification.',
+        'Morning Dashboard v0.2.0 with crash postmortem diagnosis, resume prompt generator, 4 project templates, port/process radar & sandbox self-test.',
+      ],
+    },
+    tech: ['Electron 35', 'React 18', 'TypeScript', 'Vite 6', 'Vitest', 'PowerShell 5.1', 'Task Scheduler'],
+    metrics: [
+      { label: { zh: '发行版本', en: 'Release' }, value: 'v0.2.0' },
+      { label: { zh: '安全冷备', en: 'Backup Guard' }, value: 'SHA-256 WAL' },
+      { label: { zh: '调度引擎', en: 'Scheduler' }, value: 'Win Task Sched' },
+    ],
+    githubUrl: 'https://github.com/HycLzq20042004/CodexNightShift',
+    repoVisibility: 'private',
+    repoName: 'CodexNightShift (v0.2.0)',
+    accent: 'emerald',
     miniLab: 'none',
   },
 ];
@@ -987,11 +1150,11 @@ export const SKILL_DOMAINS: SkillDomain[] = [
   },
   {
     id: 'agentic',
-    name: { zh: '智能体 & 后端系统', en: 'Agentic & Backend' },
-    score: 91,
+    name: { zh: 'VLM 微调 & 智能体', en: 'VLM & Agentic AI' },
+    score: 93,
     color: '#10b981',
-    items: ['AgentScope Governance', 'Fastify & SQLite', 'Node.js 24 ESM', 'Structured Extraction', 'Playwright Automation', 'OpenCode / Bun'],
-    linkedProjectIds: ['agentscope-fyp', 'intel-center', 'worldcup-and-opencode'],
+    items: ['Qwen3.5-2B BF16 LoRA', 'PyTorch / CUDA sm_120', 'ChartQA Ablation & Gradio', 'AgentScope Governance', 'Fastify & SQLite', 'Playwright Automation'],
+    linkedProjectIds: ['chartqa-lora', 'agentscope-fyp', 'intel-center', 'codex-nightshift', 'worldcup-and-opencode'],
   },
   {
     id: 'fullstack',

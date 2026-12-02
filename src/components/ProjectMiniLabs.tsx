@@ -10,12 +10,251 @@ interface MiniLabProps {
 
 export const ProjectMiniLab: React.FC<MiniLabProps> = ({ type, lang }) => {
   if (type === 'piper-rgbd') return <PiperRgbdLab lang={lang} />;
+  if (type === 'chartqa-ablation') return <ChartQAAblationLab lang={lang} />;
   if (type === 'agentscope-tree') return <AgentScopeLab lang={lang} />;
   if (type === 'vitrine-ruler') return <VitrineRulerLab lang={lang} />;
   if (type === 'blackboard-pad') return <BlackboardMiniLab lang={lang} />;
   if (type === 'film-timeline') return <FilmTimelineLab lang={lang} />;
   if (type === 'tinybreak-pet') return <TinyBreakPetLab lang={lang} />;
   return null;
+};
+
+/* 1B. Qwen3.5-2B ChartQA Interactive LoRA Scope Ablation Explorer */
+const ChartQAAblationLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const runs = [
+    {
+      id: 'baseline',
+      tag: 'Baseline',
+      scope: 'Zero-shot (Frozen)',
+      overall: 76.48,
+      human: 60.8,
+      aug: 92.16,
+      deltaOverall: '0.00 pp',
+      deltaHuman: '0.00 pp',
+      paramsPct: '0.000%',
+      modules: '0',
+      timeMin: '—',
+      vram: '4.28 GB (eval)',
+      errors: 588,
+      activeBlocks: { vit: false, merger: false, llm: false },
+      note: {
+        zh: '零样本基线在模板化 Augmented 问题上已达 92.16%，但在需要多步算术推理与精细读数的 Human 子集仅 60.80%（总错误 588 例）。',
+        en: 'Zero-shot baseline achieves 92.16% on templated Augmented queries but struggles on multi-step Human reasoning (60.80%, 588 total errors).',
+      },
+    },
+    {
+      id: 'exp1',
+      tag: 'Exp 1',
+      scope: 'llm_only',
+      overall: 82.72,
+      human: 70.32,
+      aug: 95.12,
+      deltaOverall: '+6.24 pp',
+      deltaHuman: '+9.52 pp',
+      paramsPct: '0.754%',
+      modules: '186',
+      timeMin: '64.5 min',
+      vram: '6.38 GB',
+      errors: 432,
+      activeBlocks: { vit: false, merger: false, llm: true },
+      note: {
+        zh: '仅微调混合语言骨干（18 层 Gated DeltaNet + 6 层全注意力），迅速打通图表算术推理，Augmented 达最高 95.12%。',
+        en: 'Adapting only the hybrid LLM backbone (18L DeltaNet + 6L full attention) drives a +9.52 pp jump on Human reasoning and peaks Augmented at 95.12%.',
+      },
+    },
+    {
+      id: 'exp2',
+      tag: 'Exp 2 ★',
+      scope: 'llm_and_vision',
+      overall: 83.24,
+      human: 71.44,
+      aug: 95.04,
+      deltaOverall: '+6.76 pp',
+      deltaHuman: '+10.64 pp',
+      paramsPct: '0.764%',
+      modules: '188',
+      timeMin: '65.0 min',
+      vram: '6.38 GB',
+      errors: 419,
+      activeBlocks: { vit: false, merger: true, llm: true },
+      note: {
+        zh: '★ Pareto 最优解：仅多微调 2 层 visual.merger（+0.010% 参数、+0.8% 耗时），保持 24 层 ViT 冻结保护精细 OCR，总错误降至 419（-28.7%），Val 与 Test 双第一！',
+        en: '★ Pareto-Optimal: Adding just 2 visual.merger layers (+0.010% params, +0.8% time) boosts Human +10.64 pp while keeping the 24L ViT frozen to protect OCR, cutting errors 588 -> 419 (-28.7%).',
+      },
+    },
+    {
+      id: 'exp3',
+      tag: 'Exp 3',
+      scope: 'llm_and_vision_full',
+      overall: 83.04,
+      human: 71.76,
+      aug: 94.32,
+      deltaOverall: '+6.56 pp',
+      deltaHuman: '+10.96 pp',
+      paramsPct: '1.044%',
+      modules: '284',
+      timeMin: '82.2 min',
+      vram: '6.50 GB',
+      errors: 424,
+      activeBlocks: { vit: true, merger: true, llm: true },
+      note: {
+        zh: '解冻全部 24 层 ViT 后训练耗时激增 +26.3%（82.2 min），虽然 Human 微涨至 71.76%，但出现轻微过拟合导致 Augmented 倒退 -0.72 pp。',
+        en: 'Unfreezing all 24 ViT blocks adds +26.3% training time (82.2 min) and triggers a -0.72 pp Augmented OCR regression despite marginal Human gain.',
+      },
+    },
+  ];
+
+  const [selected, setSelected] = useState(runs[2]);
+
+  return (
+    <div className="space-y-4 rounded-xl border border-violet-500/30 bg-slate-950/90 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-xs font-mono text-violet-300 flex items-center gap-1.5">
+          <Cpu className="w-3.5 h-3.5" />
+          {lang === 'zh'
+            ? '切换消融配置：实时透视 Qwen3.5-2B 模块解冻范围与 ChartQA 2,500 样本指标'
+            : 'Toggle LoRA scopes to inspect Qwen3.5-2B trainable blocks & n=2,500 ChartQA metrics'}
+        </span>
+        <span className="text-[11px] font-mono text-emerald-300">
+          RTX 5080 (sm_120) · seed=42
+        </span>
+      </div>
+
+      {/* Scope Toggle Pills */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {runs.map((r) => {
+          const active = r.id === selected.id;
+          return (
+            <button
+              key={r.id}
+              onClick={() => {
+                soundEngine.playTick(r.id === 'exp2' ? 840 : 680);
+                setSelected(r);
+              }}
+              className={`p-2.5 rounded-xl border text-left font-mono transition-all cursor-pointer ${
+                active
+                  ? 'bg-violet-500/20 border-violet-400 text-white shadow-[0_0_16px_rgba(167,139,250,0.28)]'
+                  : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <div className="text-xs font-bold flex items-center justify-between">
+                <span>{r.tag}</span>
+                <span className={active ? 'text-cyan-300' : 'text-slate-500'}>{r.overall}%</span>
+              </div>
+              <div className="text-[10px] opacity-80 truncate mt-0.5">{r.scope}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Live Qwen3.5-2B Modular Pipeline Schematic */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs">
+        {[
+          {
+            key: 'vit',
+            name: '24-Layer ViT Encoder',
+            sub: 'Pretrained Visual OCR',
+            on: selected.activeBlocks.vit,
+          },
+          {
+            key: 'merger',
+            name: '2-Layer Visual Merger',
+            sub: 'Cross-Modal Projector',
+            on: selected.activeBlocks.merger,
+          },
+          {
+            key: 'llm',
+            name: 'Hybrid LLM Backbone',
+            sub: '18L DeltaNet + 6L Full Attn',
+            on: selected.activeBlocks.llm,
+          },
+        ].map((blk) => (
+          <div
+            key={blk.key}
+            className={`rounded-xl p-3 border transition-all ${
+              blk.on
+                ? 'bg-emerald-500/12 border-emerald-400/60 text-emerald-200'
+                : 'bg-slate-900/60 border-slate-800 text-slate-400'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-semibold text-[11px]">{blk.name}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
+                  blk.on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-400'
+                }`}
+              >
+                {blk.on ? 'LoRA r=16' : 'FROZEN'}
+              </span>
+            </div>
+            <div className="text-[10px] opacity-75 mt-1">{blk.sub}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Animated Accuracy Bars */}
+      <div className="space-y-2.5 bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 font-mono">
+        {[
+          {
+            label: lang === 'zh' ? 'Test Overall (n=2,500)' : 'Test Overall (n=2,500)',
+            val: selected.overall,
+            delta: selected.deltaOverall,
+            color: 'from-cyan-400 to-violet-400',
+          },
+          {
+            label: lang === 'zh' ? 'Test Human (高难推理)' : 'Test Human (Hard Reasoning)',
+            val: selected.human,
+            delta: selected.deltaHuman,
+            color: 'from-amber-400 to-rose-400',
+          },
+          {
+            label: lang === 'zh' ? 'Test Augmented (OCR 读数)' : 'Test Augmented (OCR)',
+            val: selected.aug,
+            delta: `${(selected.aug - 92.16 >= 0 ? '+' : '')}${(selected.aug - 92.16).toFixed(2)} pp`,
+            color: 'from-emerald-400 to-cyan-400',
+          },
+        ].map((bar) => (
+          <div key={bar.label} className="space-y-1">
+            <div className="flex items-center justify-between text-[11px]">
+              <span className="text-slate-300">{bar.label}</span>
+              <span className="text-white font-bold">
+                {bar.val.toFixed(2)}%{' '}
+                <span className="text-emerald-300 font-normal">({bar.delta})</span>
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+              <div
+                className={`h-full rounded-full bg-gradient-to-r ${bar.color} transition-all duration-300`}
+                style={{ width: `${bar.val}%` }}
+              />
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Efficiency Strip & Insight */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
+        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
+          <div className="text-[9px] text-slate-500">TRAINABLE</div>
+          <div className="text-cyan-300 font-bold">{selected.paramsPct} ({selected.modules})</div>
+        </div>
+        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
+          <div className="text-[9px] text-slate-500">TRAIN TIME</div>
+          <div className="text-amber-300 font-bold">{selected.timeMin}</div>
+        </div>
+        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
+          <div className="text-[9px] text-slate-500">PEAK VRAM</div>
+          <div className="text-emerald-300 font-bold">{selected.vram}</div>
+        </div>
+        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
+          <div className="text-[9px] text-slate-500">TEST ERRORS</div>
+          <div className="text-rose-300 font-bold">{selected.errors} / 2,500</div>
+        </div>
+      </div>
+
+      <p className="text-xs text-slate-300 leading-relaxed">{selected.note[lang]}</p>
+    </div>
+  );
 };
 
 /* 1. PiPER RGB-D Interactive Depth Probe */

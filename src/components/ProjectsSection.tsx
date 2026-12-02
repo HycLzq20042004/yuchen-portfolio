@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowUpRight, FlaskConical, Github, Lock, Sparkles, Layers } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, FlaskConical, Github, Globe, Lock, Sparkles, Layers } from 'lucide-react';
 import { Lang, ProjectCategory, ProjectItem, PROJECTS } from '../data/portfolioData';
 import { SpotlightCard } from './SpotlightCard';
 import { soundEngine } from '../utils/sound';
@@ -105,7 +105,7 @@ const ProceduralCover: React.FC<{ project: ProjectItem }> = ({ project }) => {
         <div className="space-y-1">
           <div className="text-[10px] font-mono text-amber-300">ZERO-BITMAP C#</div>
           <div className="text-xs font-mono text-slate-200">220×220 Transparent</div>
-          <div className="text-[10px] font-mono text-slate-400">6 Procedural Pets</div>
+          <div className="text-[10px] font-mono text-slate-400">8 Procedural Pets · v0.8.0</div>
         </div>
         <svg viewBox="0 0 100 100" className="w-16 h-16 shrink-0">
           <polygon points="24,42 30,18 46,34" fill="#fbbf24" />
@@ -151,7 +151,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   const categories: { id: ProjectCategory; label: { zh: string; en: string } }[] = [
     { id: 'all', label: { zh: '全部作品', en: 'ALL' } },
     { id: 'robotics', label: { zh: '具身机器人', en: 'ROBOTICS' } },
-    { id: 'agentic', label: { zh: '智能体 & 工具', en: 'AGENTIC AI' } },
+    { id: 'agentic', label: { zh: 'VLM & 智能体', en: 'VLM & AI' } },
     { id: 'games', label: { zh: '独立游戏', en: 'INDIE GAMES' } },
     { id: 'apps', label: { zh: '跨端应用', en: 'APPS & TOOLS' } },
     { id: 'cinema', label: { zh: 'AI 电影短片', en: 'AI CINEMA' } },
@@ -180,15 +180,15 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-mono text-xs mb-3">
             <Layers className="w-3.5 h-3.5" />
-            <span>{lang === 'zh' ? 'PROJECT CONSTELLATION // 14 个真实落地系统' : 'PROJECT CONSTELLATION // 14 SHIPPED SYSTEMS'}</span>
+            <span>{lang === 'zh' ? `PROJECT CONSTELLATION // ${PROJECTS.length} 个真实落地系统` : `PROJECT CONSTELLATION // ${PROJECTS.length} SHIPPED SYSTEMS`}</span>
           </div>
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
             {lang === 'zh' ? '做过的项目星阵' : 'Built & Shipped Systems'}
           </h2>
           <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl">
             {lang === 'zh'
-              ? '从 NVIDIA Isaac Sim 双臂机器人仿真、HKU 智能体毕设、零框架策略游戏到跨端 App 与 AI 短片——点击任意卡片检视完整架构，带「交互实验室」标签的项目可直接在网页内把玩！'
-              : 'Spanning NVIDIA Isaac Sim bimanual robotics, AgentScope FYP, zero-dep strategy games, cross-platform local-first apps, and AI short cinema. Click any card for full dossiers & live embedded micro-labs.'}
+              ? '从 NVIDIA Isaac Sim 双臂机器人仿真、Qwen3.5-2B ChartQA 多模态微调消融、HKU 智能体毕设、零框架策略游戏到跨端 App 与 AI 短片——点击任意卡片检视完整架构，带「交互实验室」标签的项目可直接在网页内把玩！'
+              : 'Spanning NVIDIA Isaac Sim bimanual robotics, Qwen3.5-2B ChartQA LoRA ablation, AgentScope FYP, zero-dep strategy games, cross-platform local-first apps, and AI short cinema. Click any card for full dossiers & live embedded micro-labs.'}
           </p>
         </div>
 
@@ -217,11 +217,18 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
         </div>
       </div>
 
-      {/* Flagship Bento Row */}
+      {/* Flagship Bento Row (2 + 3 balanced editorial layout for 5 flagships) */}
       {featured.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
-          {featured.map((p) => {
+        <div
+          className={`grid grid-cols-1 gap-5 mb-6 ${
+            featured.length === 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-2'
+          }`}
+        >
+          {featured.map((p, idx) => {
             const isHighlighted = highlightedIds.includes(p.id);
+            const bentoSpan =
+              featured.length === 5 ? (idx < 2 ? 'lg:col-span-3' : 'lg:col-span-2') : '';
+            const compactFlagship = featured.length === 5 && idx >= 2;
             return (
               <SpotlightCard
                 key={p.id}
@@ -229,22 +236,36 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   soundEngine.playConfirm();
                   onSelectProject(p);
                 }}
-                className={`group cursor-pointer overflow-hidden flex flex-col ${
+                className={`group cursor-pointer overflow-hidden flex flex-col ${bentoSpan} ${
                   isHighlighted ? 'ring-2 ring-cyan-400/80' : ''
                 }`}
               >
                 {/* Visual Cover */}
-                <div className="relative h-56 sm:h-64 w-full overflow-hidden border-b border-slate-800/80 bg-slate-950">
+                <div
+                  className={`relative w-full overflow-hidden border-b border-slate-800/80 bg-slate-950 ${
+                    compactFlagship ? 'h-48 sm:h-52' : 'h-56 sm:h-64'
+                  }`}
+                >
                   {p.coverImage ? (
                     <img
                       src={p.coverImage}
                       alt={p.title[lang]}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className={`w-full h-full group-hover:scale-105 transition-transform duration-500 ${
+                        p.id === 'chartqa-lora'
+                          ? 'object-contain bg-[#f8fafc] pt-10 pb-2 px-3'
+                          : 'object-cover'
+                      }`}
                     />
                   ) : (
                     <ProceduralCover project={p} />
                   )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#080c15] via-transparent to-black/25 pointer-events-none" />
+                  <div
+                    className={`absolute inset-0 pointer-events-none ${
+                      p.id === 'chartqa-lora'
+                        ? 'bg-gradient-to-t from-[#080c15]/30 via-transparent to-[#050811]/35'
+                        : 'bg-gradient-to-t from-[#080c15] via-transparent to-black/25'
+                    }`}
+                  />
                   {/* Top Badges */}
                   <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                     <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-mono backdrop-blur-md ${ACCENT_MAP[p.accent]}`}>
@@ -278,9 +299,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
 
                   {/* Metrics + Tech */}
                   <div className="space-y-3 pt-2 border-t border-slate-800/70">
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                      {p.metrics.slice(0, 4).map((m, idx) => (
-                        <div key={idx} className="rounded-lg bg-slate-900/70 px-2.5 py-1.5 border border-slate-800/80">
+                    <div
+                      className={`grid grid-cols-2 gap-2 ${
+                        compactFlagship ? 'sm:grid-cols-2' : 'sm:grid-cols-4'
+                      }`}
+                    >
+                      {p.metrics.slice(0, compactFlagship ? 2 : 4).map((m, mIdx) => (
+                        <div key={mIdx} className="rounded-lg bg-slate-900/70 px-2.5 py-1.5 border border-slate-800/80">
                           <div className="text-[9px] font-mono text-slate-500 truncate">{m.label[lang]}</div>
                           <div className="text-xs font-mono font-semibold text-slate-100 truncate">{m.value}</div>
                         </div>
@@ -296,6 +321,36 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </span>
                       ))}
                     </div>
+                    {(p.liveUrl || p.githubUrl) && (
+                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/60">
+                        {p.liveUrl && (
+                          <a
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[11px] font-mono transition-colors"
+                          >
+                            <Globe className="w-3 h-3" />
+                            <span>{lang === 'zh' ? '在线网页' : 'Live Web'}</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        )}
+                        {p.githubUrl && (
+                          <a
+                            href={p.githubUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[11px] font-mono transition-colors"
+                          >
+                            <Github className="w-3 h-3" />
+                            <span>GitHub</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </SpotlightCard>
@@ -377,6 +432,52 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                         </span>
                       ))}
                     </div>
+                    {(p.liveUrl || p.githubUrl) && (
+                      <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/60">
+                        {p.liveUrl && (
+                          <a
+                            href={p.liveUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-mono transition-colors"
+                          >
+                            <Globe className="w-2.5 h-2.5" />
+                            <span>{lang === 'zh' ? '在线网页' : 'Live'}</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        )}
+                        {p.extraLinks
+                          ?.filter((l) => l.kind === 'live')
+                          .map((l) => (
+                            <a
+                              key={l.url}
+                              href={l.url}
+                              target="_blank"
+                              rel="noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 text-[10px] font-mono transition-colors"
+                            >
+                              <Globe className="w-2.5 h-2.5" />
+                              <span>{l.label[lang]}</span>
+                              <ExternalLink className="w-2.5 h-2.5" />
+                            </a>
+                          ))}
+                        {p.githubUrl && (
+                          <a
+                            href={p.githubUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[10px] font-mono transition-colors"
+                          >
+                            <Github className="w-2.5 h-2.5" />
+                            <span>GitHub</span>
+                            <ExternalLink className="w-2.5 h-2.5" />
+                          </a>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
               </SpotlightCard>

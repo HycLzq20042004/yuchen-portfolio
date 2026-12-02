@@ -165,6 +165,28 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                   </li>
                 </ul>
               </div>
+              <div>
+                <div className="flex flex-wrap justify-between gap-2">
+                  <div className="font-semibold text-white print:text-black">
+                    {lang === 'zh'
+                      ? 'Qwen3.5-2B ChartQA LoRA — 多模态 BF16 微调与模块范围消融 (HKU ELEC4542 · MIT 开源)'
+                      : 'Qwen3.5-2B ChartQA LoRA — Controlled BF16 Fine-Tuning & Module-Scope Ablation (HKU ELEC4542 · MIT)'}
+                  </div>
+                  <div className="font-mono text-xs text-slate-400">Nov 2026</div>
+                </div>
+                <ul className="mt-1.5 space-y-1 text-xs sm:text-sm text-slate-300 print:text-slate-700 list-disc pl-5">
+                  <li>
+                    {lang === 'zh'
+                      ? '在 16GB 显存 RTX 5080 上对 Qwen3.5-2B 开展严格控变量三组消融（llm_only / llm_and_vision / full），Pareto 最优 Exp 2（0.764% 参数、6.38 GB 峰值显存）将完整 2,500 样本测试集准确率从 76.48% 提至 83.24%（Human +10.64 pp，总错误 -28.7%）。'
+                      : 'Executed controlled 3-scope BF16 LoRA ablation on a 16GB RTX 5080 (sm_120); Pareto-optimal Exp 2 (0.764% params, 6.38 GB peak VRAM) lifted full n=2,500 ChartQA Test Accuracy from 76.48% to 83.24% (+10.64 pp Human, -28.7% errors).'}
+                  </li>
+                  <li>
+                    {lang === 'zh'
+                      ? '构建单基座权重共享的低显存 Gradio 对比演示（~4.4 GB VRAM）、18 项 Relaxed Accuracy 单元测试与 4 张论文级图表。'
+                      : 'Built a ~4.4 GB VRAM side-by-side Gradio demo via single-base adapter toggling, 18/18 pytest metric boundary tests, and camera-ready paper figures.'}
+                  </li>
+                </ul>
+              </div>
             </div>
           </section>
 

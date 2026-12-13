@@ -305,74 +305,74 @@ const PiperRgbdLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   );
 };
 
-/* 2. AgentScope 6-Module Architecture Explorer */
+/* 2. AgentScope Phase 7C 4+2 Architecture Explorer */
 const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   const modules = [
     {
-      id: 'workbench',
-      name: { zh: '工作台 Workbench', en: 'Workbench' },
-      route: '/workbench',
-      stack: 'React + Fastify SSE',
+      id: 'radar',
+      name: { zh: '架构雷达 Architecture Radar', en: 'Architecture Radar' },
+      route: '/radar',
+      stack: 'React + Fastify + Health',
       desc: {
-        zh: '聚合当前激活任务、最近交付、待确认治理项与个人计划，左下角固定多项目切换器。',
-        en: 'Unified cockpit for active tasks, recent deliverables, pending approvals, and personal plans with pinned project switcher.',
+        zh: '集中呈现项目架构健康度、导入向导、当前激活任务、最近交付与个人计划，支持多真实项目一键切换。',
+        en: 'Project architecture health index, onboarding wizard, active tasks, recent deliverables, and personal plans across multiple repos.',
       },
-      ledger: 'SQLite::tasks, approvals',
-    },
-    {
-      id: 'requirements',
-      name: { zh: '要求与设计 Requirements', en: 'Requirements & Design' },
-      route: '/requirements',
-      stack: 'Structured Extraction',
-      desc: {
-        zh: '按功能 ID 结构化归档功能目标、Agent 长期约束（AGENTS.md）、完成说明与待审核变更。',
-        en: 'Feature-ID indexed specifications, Agent constraints, completion summaries, and pending spec diff reviews.',
-      },
-      ledger: 'SQLite::spec_nodes, audit_queue',
+      ledger: 'SQLite::tasks, health_checks',
     },
     {
       id: 'tree',
-      name: { zh: '可视化功能树 Feature Tree', en: 'Visual Feature Tree' },
-      route: '/feature-tree',
-      stack: 'Interactive Graph Canvas',
+      name: { zh: '知识树与护栏 Knowledge & Guardrails', en: 'Knowledge Tree & Guardrails' },
+      route: '/knowledge-tree',
+      stack: 'Interactive Graph + Draft Review',
       desc: {
-        zh: '独立账本驱动的功能层级画布，严格区分受限当前源码匹配与已保存历史路径匹配，绝不静默篡改原库。',
-        en: 'Independent-ledger visual hierarchy canvas distinguishing live source matches vs historical path snapshots without mutating target repos.',
+        zh: '可视化功能层级画布 + 按功能 ID 整理的约束与护栏；接入受控草稿审核与中断断点续抽，绝不静默篡改原库。',
+        en: 'Visual feature hierarchy canvas & feature-ID constraints with controlled draft reviews and resumable extraction checkpoints.',
       },
       ledger: 'project-knowledge-tree/*.json',
     },
     {
-      id: 'memoir',
-      name: { zh: '项目回忆录 Memoir', en: 'Project Memoir' },
-      route: '/memoir',
-      stack: 'Timeline Aggregator',
+      id: 'neural',
+      name: { zh: '神经中枢 Neural Hub (MCP/SSE)', en: 'Neural Hub (MCP / SSE)' },
+      route: '/neural-hub',
+      stack: 'MCP Guardrail + Live SSE',
       desc: {
-        zh: '按项目周期、月、周回看可核实的阶段成果与真实活跃足迹，拒绝幻觉式总结。',
-        en: 'Verifiable milestone timeline grouped by phase, month, and week backed by real session & commit evidence.',
+        zh: '实时观测提炼流水线、Codex 与 Antigravity 双桌面端 MCP 护栏调用脉冲（~/.agentscope/mcp）与回写遥测。',
+        en: 'Live SSE telemetry for extraction pipelines, Codex & Antigravity desktop MCP guardrail calls, and audit writebacks.',
+      },
+      ledger: 'OpenAiLedger + Ajv Schema',
+    },
+    {
+      id: 'memoir',
+      name: { zh: '项目回忆录 Project Memoir', en: 'Project Memoir' },
+      route: '/memoir',
+      stack: 'Verified Timeline',
+      desc: {
+        zh: '按项目周期、月、周回看可核实的阶段成果与真实活跃足迹，所有结论绑定源码与提交证据。',
+        en: 'Verifiable milestone timeline grouped by phase, month, and week backed by source & commit evidence.',
       },
       ledger: 'SQLite::verified_milestones',
     },
     {
-      id: 'tools',
-      name: { zh: '工具与档案 Tools', en: 'Tools & Archives' },
-      route: '/tools',
-      stack: 'Git + Transcripts + GitHub',
+      id: 'engines',
+      name: { zh: '引擎与桌面端接入 Engines & MCP', en: 'Engines & Desktop MCP' },
+      route: '/engines',
+      stack: 'Hybrid Reduce + DPAPI',
       desc: {
-        zh: '原始会话档案读取、GitHub 关联、执行器诊断、Git 版本对比与资料检查点。',
-        en: 'Raw session transcript reader, GitHub linkage, executor diagnostics, Git diff inspector & snapshot checkpoints.',
+        zh: 'API 优先 / Codex 与 Antigravity 订阅兜底的混合 Reduce 策略、本地 Ollama / 云端多供应商模型（DPAPI 加密）一键接入。',
+        en: 'Hybrid Reduce routing (API-first + Codex/Antigravity fallback), local Ollama & cloud multi-provider DPAPI-encrypted credentials.',
       },
-      ledger: 'Fingerprint-checked read-only sync',
+      ledger: 'service/service.json (DPAPI)',
     },
     {
-      id: 'settings',
-      name: { zh: '治理与设置 Settings', en: 'Sync & Governance' },
-      route: '/settings',
-      stack: 'Whitelist + Fingerprint Guard',
+      id: 'toolbox',
+      name: { zh: '高级工具箱 Advanced Toolbox', en: 'Advanced Toolbox' },
+      route: '/toolbox',
+      stack: 'Git + Transcripts + GitHub',
       desc: {
-        zh: '白名单来源同步（活跃15分/空闲60分策略）、指纹冲突自动暂停保护、模型凭证与界面偏好。',
-        en: 'Whitelisted source sync with full-fingerprint conflict pause protection, model credentials & UI preferences.',
+        zh: '原始会话档案读取、GitHub 关联、执行器诊断、Git 代码版本对比与完整资料检查点。',
+        en: 'Raw session archives, GitHub linkage, executor diagnostics, Git diff inspector & snapshot checkpoints.',
       },
-      ledger: 'agentscope.config.json',
+      ledger: 'Fingerprint-checked read-only sync',
     },
   ];
 
@@ -382,7 +382,9 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     <div className="space-y-3">
       <div className="text-xs font-mono text-emerald-300 flex items-center gap-1.5">
         <Layers className="w-3.5 h-3.5" />
-        {lang === 'zh' ? '点击左侧六大正式导航模块，检视 AgentScope V2 工程架构' : 'Click any of the 6 V2 navigation modules to inspect AgentScope architecture'}
+        {lang === 'zh'
+          ? '点击左侧 Phase 7C「深空遥测」4+2 导航模块，检视 AgentScope + MCP 架构'
+          : 'Click any Phase 7C Dark Telemetry 4+2 module to inspect AgentScope + MCP architecture'}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 rounded-xl border border-emerald-500/25 bg-slate-950/90 p-3">
         <div className="sm:col-span-5 space-y-1.5">

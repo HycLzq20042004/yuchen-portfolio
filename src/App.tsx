@@ -143,7 +143,7 @@ export function App() {
                   className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-semibold text-sm shadow-[0_10px_30px_-10px_rgba(34,211,238,0.65)] transition-all"
                 >
                   <Sparkles className="w-4 h-4" />
-                  <span>{lang === 'zh' ? '探索 15 个交互项目' : 'Explore 15 Projects'}</span>
+                  <span>{lang === 'zh' ? `探索 ${PROJECTS.length} 个交互项目` : `Explore ${PROJECTS.length} Projects`}</span>
                   <ArrowDown className="w-4 h-4" />
                 </a>
 
@@ -175,8 +175,8 @@ export function App() {
                 {[
                   {
                     k: lang === 'zh' ? '仿真与真机' : 'ROBOTICS',
-                    v: 'Isaac + π₀.₅',
-                    sub: 'PiPER Dual-Arm',
+                    v: 'Isaac + MuJoCo',
+                    sub: '3 Public PiPER Repos',
                     color: 'text-cyan-300',
                   },
                   {
@@ -187,14 +187,14 @@ export function App() {
                   },
                   {
                     k: lang === 'zh' ? '落地作品' : 'SHIPPED',
-                    v: '15+ Builds',
-                    sub: '21 GitHub Repos',
+                    v: `${PROJECTS.length} Builds`,
+                    sub: `${PROFILE.githubStats.totalRepos} GitHub Repos`,
                     color: 'text-emerald-300',
                   },
                   {
                     k: lang === 'zh' ? '工程验证' : 'VERIFIED',
-                    v: '920+ Checks',
-                    sub: 'Unit / E2E / Leaf',
+                    v: `${PROFILE.githubStats.automatedTests} Checks`,
+                    sub: 'Unit / E2E / Smoke',
                     color: 'text-violet-300',
                   },
                 ].map((stat) => (

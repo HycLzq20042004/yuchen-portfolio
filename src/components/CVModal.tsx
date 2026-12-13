@@ -44,7 +44,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
         {/* Top Toolbar (hidden on print) */}
         <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-slate-800 print:hidden">
           <div className="font-mono text-xs text-cyan-300">
-            CURRICULUM VITAE // {lang === 'zh' ? '最新中文版 (2026.11)' : 'LATEST ENGLISH CV (NOV 2026)'}
+            CURRICULUM VITAE // {lang === 'zh' ? '最新中文版 (2026.12)' : 'LATEST ENGLISH CV (DEC 2026)'}
           </div>
           <div className="flex items-center gap-2">
             <button
@@ -132,8 +132,8 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                 <div className="flex flex-wrap justify-between gap-2">
                   <div className="font-semibold text-white print:text-black">
                     {lang === 'zh'
-                      ? 'Emerge Robotics — AgileX PiPER 双臂机器人仿真与 VLA 操控'
-                      : 'Emerge Robotics — Bimanual Robotic Manipulation (HKU InnoWing)'}
+                      ? 'Emerge Robotics — AgileX PiPER 双臂仿真栈（Isaac Sim v2 / MuJoCo / Isaac Lab v3.0 · 3 开源仓库）'
+                      : 'Emerge Robotics — AgileX PiPER Bimanual Stack (Isaac Sim v2 / MuJoCo / Isaac Lab v3.0 · 3 Public Repos)'}
                   </div>
                   <div className="font-mono text-xs text-slate-400">2026 – Present</div>
                 </div>
@@ -141,6 +141,11 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                   {EXPERIENCES[0].bullets[lang].map((b, i) => (
                     <li key={i}>{b}</li>
                   ))}
+                  <li>
+                    {lang === 'zh'
+                      ? '开源三套独立机器人仿真与控制仓库：piper-digital-twin-v2（1:1 Tracer2 USD、GPU 叠衣服仿真与 50ms 数据集采集）、piper-mujoco-twin（原生 MuJoCo 网页示教台 + ZeroMQ/HTTP 远程 4090 VLA 协议与 500ms 看门狗）、piper-reach（Isaac Lab v3.0 / Newton 512 并行 PPO 任务套件）。'
+                      : 'Open-sourced 3 standalone robotics repos: piper-digital-twin-v2 (1:1 Tracer2 USD, PhysX GPU cloth folding & 50ms dataset capture), piper-mujoco-twin (native MuJoCo web console + ZeroMQ/HTTP remote 4090 VLA bridge & 500ms watchdog), and piper-reach (Isaac Lab v3.0 / Newton 512-env PPO suite).'}
+                  </li>
                 </ul>
               </div>
               <div>
@@ -160,8 +165,8 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                   </li>
                   <li>
                     {lang === 'zh'
-                      ? '推进本地 Fastify / SQLite 后端与结构化信息提炼流程，在合成数据、Mock 模型及《裂土之誓》真实副本中完成闭环验收。'
-                      : 'Contribute to a local Fastify/SQLite backend and structured information-extraction workflow; validated core flows using synthetic data, mock models, and real codebase acceptance.'}
+                      ? '演进至 Phase 7C「深空遥测」4+2 架构，构建稳定桌面端 MCP 护栏服务（服务 Codex 与 Antigravity）、混合 Reduce 路由（OpenAiLedger 审计 + Ajv 校验 + DPAPI 密钥加密）及断点续抽知识树内核。'
+                      : 'Evolved to Phase 7C Dark Telemetry 4+2 architecture featuring a stable desktop MCP guardrail server (Codex & Antigravity), hybrid Reduce routing (OpenAiLedger + Ajv + DPAPI) & resumable knowledge-tree extraction.'}
                   </li>
                 </ul>
               </div>
@@ -221,16 +226,16 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300 print:text-slate-700">
               <div>
-                <strong className="text-white print:text-black">Robotics & VLA: </strong>
-                NVIDIA Isaac Sim, Isaac Lab, Digital-Twin Workcells, π₀.₅ VLA Workflow, Real-Robot Demo Collection
+                <strong className="text-white print:text-black">Robotics &amp; VLA: </strong>
+                NVIDIA Isaac Sim 6.2 (GPU Cloth), Isaac Lab v3.0 (Newton / MJWarp), MuJoCo, ZeroMQ VLA, π₀.₅, Real-Robot Teleop
               </div>
               <div>
-                <strong className="text-white print:text-black">Digital & Hardware: </strong>
-                Verilog HDL, FSM, Xilinx Vivado, Oscilloscope, Multimeter, FPGA/MCU Flashing, KiCad PCB, PSpice
+                <strong className="text-white print:text-black">VLM &amp; Hardware: </strong>
+                PyTorch BF16 LoRA (Qwen3.5-2B), Verilog HDL, FSM, Xilinx Vivado, Oscilloscope, FPGA/MCU Flashing, KiCad PCB
               </div>
               <div>
-                <strong className="text-white print:text-black">Software & Full-Stack: </strong>
-                Python, TypeScript, React 19, Fastify, SQLite, C# (.NET 8), Godot 4.7, Dart/Flutter, Electron
+                <strong className="text-white print:text-black">Software &amp; Systems: </strong>
+                Python, TypeScript, React 19, Fastify, SQLite, MCP, C# / .NET 8 WPF, Godot 4.7, Dart/Flutter, Electron
               </div>
               <div>
                 <strong className="text-white print:text-black">Data & Media Tools: </strong>

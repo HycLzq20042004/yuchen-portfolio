@@ -54,13 +54,13 @@ export const SkillTelemetrySection: React.FC<SkillTelemetrySectionProps> = ({
     return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
   }).join(' ');
 
-  // Real 2026 shipping timeline milestones from actual repo dates (Jun -> Nov 2026)
+  // Real 2026 shipping timeline milestones from actual repo dates (Jun -> Dec 2026)
   const buildTimeline = [
-    { month: '2026.06', label: 'click-rush · Tuodao Medical Hardware R&D Start', intensity: 3 },
     { month: '2026.07', label: '10+ Shipped Apps: QuickShelf, TinyBreak, Hajimi, Blackboard, LA VITRINE, Dont Forget, Apocalypse Godot', intensity: 5 },
     { month: '2026.08', label: 'Tuodao Medical >90°C Thermal & SDI Wrap · Tiled War Maps', intensity: 4 },
-    { month: '2026.10', label: 'Oaths of the Shattered Lands Rename · Isaac Sim PiPER Official v2 Workcell', intensity: 5 },
-    { month: '2026.11', label: 'Qwen3.5-2B ChartQA LoRA (76.48%→83.24%, MIT) · 8:00 AM AI Short Film · Personal Intel Hub · AgentScope Phase 4.6 · VLA π₀.₅', intensity: 5 },
+    { month: '2026.10', label: 'Oaths of the Shattered Lands · Isaac Sim PiPER Workcell', intensity: 5 },
+    { month: '2026.11', label: 'Qwen3.5-2B ChartQA LoRA (76.48%→83.24%, MIT) · 8:00 AM AI Short Film · Personal Intel Hub · VLA π₀.₅', intensity: 5 },
+    { month: '2026.12', label: '3 Public PiPER Repos (Isaac v2 Cloth / MuJoCo / Isaac Lab v3.0) · AgentScope 7C MCP · QuickShelf v3.0 · TinyBreak v2.0 · Bird Rush v4.3', intensity: 5 },
   ];
 
   return (

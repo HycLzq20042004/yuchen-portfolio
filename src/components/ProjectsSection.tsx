@@ -49,8 +49,8 @@ const ProceduralCover: React.FC<{ project: ProjectItem }> = ({ project }) => {
           ))}
         </svg>
         <div className="text-[10px] font-mono text-slate-400 flex justify-between">
-          <span>React + Fastify + SQLite · PORT 5189</span>
-          <span className="text-emerald-300">Phase 4.6 Verified</span>
+          <span>React + Fastify + MCP · PORT 5189</span>
+          <span className="text-emerald-300">Phase 7C Dark Telemetry</span>
         </div>
       </div>
     );
@@ -105,7 +105,7 @@ const ProceduralCover: React.FC<{ project: ProjectItem }> = ({ project }) => {
         <div className="space-y-1">
           <div className="text-[10px] font-mono text-amber-300">ZERO-BITMAP C#</div>
           <div className="text-xs font-mono text-slate-200">220×220 Transparent</div>
-          <div className="text-[10px] font-mono text-slate-400">8 Procedural Pets · v0.8.0</div>
+          <div className="text-[10px] font-mono text-slate-400">12 Procedural Pets · v2.0.0</div>
         </div>
         <svg viewBox="0 0 100 100" className="w-16 h-16 shrink-0">
           <polygon points="24,42 30,18 46,34" fill="#fbbf24" />
@@ -116,6 +116,33 @@ const ProceduralCover: React.FC<{ project: ProjectItem }> = ({ project }) => {
           <circle cx="60" cy="54" r="3.2" fill="#0f172a" />
           <path d="M44 63 Q50 68 56 63" stroke="#0f172a" strokeWidth="2" fill="none" strokeLinecap="round" />
         </svg>
+      </div>
+    );
+  }
+
+  if (project.id === 'piper-reach') {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-[#06181a] via-[#091220] to-[#050912] px-4 pt-11 pb-3.5 flex flex-col justify-between dot-matrix">
+        <div className="flex items-center justify-between gap-2">
+          <div className="space-y-0.5">
+            <div className="text-[10px] font-mono text-emerald-300">ISAAC LAB v3.0 · NEWTON</div>
+            <div className="text-xs font-mono font-bold text-white">512 Parallel Envs PPO</div>
+          </div>
+          <div className="grid grid-cols-4 gap-1">
+            {Array.from({ length: 8 }).map((_, i) => (
+              <span
+                key={i}
+                className={`w-2.5 h-2.5 rounded-xs border ${
+                  i % 3 === 0 ? 'bg-cyan-400/50 border-cyan-300' : 'bg-emerald-400/30 border-emerald-400/60'
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span>Reach · Pick-Place · Vision · Dual-Ball</span>
+          <span className="text-cyan-300">60/120 Hz</span>
+        </div>
       </div>
     );
   }
@@ -187,8 +214,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </h2>
           <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl">
             {lang === 'zh'
-              ? '从 NVIDIA Isaac Sim 双臂机器人仿真、Qwen3.5-2B ChartQA 多模态微调消融、HKU 智能体毕设、零框架策略游戏到跨端 App 与 AI 短片——点击任意卡片检视完整架构，带「交互实验室」标签的项目可直接在网页内把玩！'
-              : 'Spanning NVIDIA Isaac Sim bimanual robotics, Qwen3.5-2B ChartQA LoRA ablation, AgentScope FYP, zero-dep strategy games, cross-platform local-first apps, and AI short cinema. Click any card for full dossiers & live embedded micro-labs.'}
+              ? '从 Isaac Sim 6.2 GPU 叠衣服仿真、原生 MuJoCo 远程 VLA、Isaac Lab v3.0 并行 RL、Qwen3.5-2B ChartQA 消融，到 AgentScope MCP 毕设、独立游戏、原生桌面工具与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
+              : 'Spanning Isaac Sim 6.2 GPU cloth folding, native MuJoCo + 4090 VLA, Isaac Lab v3.0 RL, Qwen3.5-2B ChartQA LoRA, AgentScope MCP FYP, indie games, native desktop tools & AI cinema. Click any card for full dossiers & live embedded labs.'}
           </p>
         </div>
 
@@ -393,6 +420,10 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       <span className="px-2 py-0.5 rounded bg-[#050811]/88 border border-cyan-400/65 text-cyan-200 text-[10px] font-mono backdrop-blur-md shadow-md flex items-center gap-1">
                         <Sparkles className="w-2.5 h-2.5 text-cyan-300" />
                         {lang === 'zh' ? '可交互' : 'INTERACTIVE'}
+                      </span>
+                    ) : p.repoVisibility === 'public' ? (
+                      <span className="px-2 py-0.5 rounded bg-[#050811]/88 border border-emerald-400/60 text-emerald-300 text-[10px] font-mono shadow-md flex items-center gap-1">
+                        <Github className="w-2.5 h-2.5" /> Public
                       </span>
                     ) : p.repoVisibility === 'private' ? (
                       <span className="px-2 py-0.5 rounded bg-[#050811]/88 border border-slate-700 text-slate-300 text-[10px] font-mono shadow-md flex items-center gap-1">

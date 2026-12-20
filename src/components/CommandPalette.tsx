@@ -163,8 +163,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'zh'
-                ? `搜索 ${PROJECTS.length} 个项目、MuJoCo、ChartQA、CV、终端…`
-                : `Search ${PROJECTS.length} projects, MuJoCo, ChartQA, CV, terminal...`
+                ? `搜索 ${PROJECTS.length} 个项目、PiPER、Cocos、ChartQA、CV、终端…`
+                : `Search ${PROJECTS.length} projects, PiPER, Cocos, ChartQA, CV, terminal...`
             }
             className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 outline-none font-mono"
           />

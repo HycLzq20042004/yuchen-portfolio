@@ -143,8 +143,8 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                   ))}
                   <li>
                     {lang === 'zh'
-                      ? '开源三套独立机器人仿真与控制仓库：piper-digital-twin-v2（1:1 Tracer2 USD、GPU 叠衣服仿真与 50ms 数据集采集）、piper-mujoco-twin（原生 MuJoCo 网页示教台 + ZeroMQ/HTTP 远程 4090 VLA 协议与 500ms 看门狗）、piper-reach（Isaac Lab v3.0 / Newton 512 并行 PPO 任务套件）。'
-                      : 'Open-sourced 3 standalone robotics repos: piper-digital-twin-v2 (1:1 Tracer2 USD, PhysX GPU cloth folding & 50ms dataset capture), piper-mujoco-twin (native MuJoCo web console + ZeroMQ/HTTP remote 4090 VLA bridge & 500ms watchdog), and piper-reach (Isaac Lab v3.0 / Newton 512-env PPO suite).'}
+                      ? '开源三套独立机器人仿真与控制仓库：piper-digital-twin-v2（1:1 四臂 Tracer2 USD、闭环双臂 T 恤揉团-展开-收袖-Bézier 翻下摆-撤手复查与 50ms HDF5 采集）、piper-mujoco-twin（原生 MuJoCo 网页示教台 + ZeroMQ/HTTP 远程 4090 VLA 协议与 500ms 看门狗）、piper-reach（Isaac Lab v3.0 / Newton 512 并行 PPO 任务套件）。'
+                      : 'Open-sourced 3 standalone robotics repos: piper-digital-twin-v2 (1:1 4-arm Tracer2 USD, closed-loop dual-arm T-shirt scrambling/unfolding/Bézier folding & post-release verified 50ms HDF5 capture), piper-mujoco-twin (native MuJoCo web console + ZeroMQ/HTTP remote 4090 VLA bridge & 500ms watchdog), and piper-reach (Isaac Lab v3.0 / Newton 512-env PPO suite).'}
                   </li>
                 </ul>
               </div>
@@ -165,8 +165,8 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                   </li>
                   <li>
                     {lang === 'zh'
-                      ? '演进至 Phase 7C「深空遥测」4+2 架构，构建稳定桌面端 MCP 护栏服务（服务 Codex 与 Antigravity）、混合 Reduce 路由（OpenAiLedger 审计 + Ajv 校验 + DPAPI 密钥加密）及断点续抽知识树内核。'
-                      : 'Evolved to Phase 7C Dark Telemetry 4+2 architecture featuring a stable desktop MCP guardrail server (Codex & Antigravity), hybrid Reduce routing (OpenAiLedger + Ajv + DPAPI) & resumable knowledge-tree extraction.'}
+                      ? '演进至 Phase 7C「深空遥测」4+2 架构，构建 3D 旋转架构神经球、源码锚定行级 Stop Review（TS/Python/C#/Godot）、隔离副本定时值守、工作区与待审队列原子保护点回退及稳定桌面端 MCP 护栏服务（Codex & Antigravity）。'
+                      : 'Evolved to Phase 7C Dark Telemetry 4+2 architecture with a 3D Architecture Globe, source-anchored exact-line Stop Review (TS/Python/C#/Godot), isolated Scheduled Night Watch, atomic workspace+review Checkpoints rollback & desktop MCP guardrail server.'}
                   </li>
                 </ul>
               </div>
@@ -235,7 +235,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
               </div>
               <div>
                 <strong className="text-white print:text-black">Software &amp; Systems: </strong>
-                Python, TypeScript, React 19, Fastify, SQLite, MCP, C# / .NET 8 WPF, Godot 4.7, Dart/Flutter, Electron
+                Python, TypeScript, React 19, Fastify, SQLite WAL, WebSocket, MCP, C# / .NET 8 WPF, Cocos Creator 3.8, Godot 4.7, Flutter, Electron
               </div>
               <div>
                 <strong className="text-white print:text-black">Data & Media Tools: </strong>

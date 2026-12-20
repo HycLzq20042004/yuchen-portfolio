@@ -60,7 +60,7 @@ export const SkillTelemetrySection: React.FC<SkillTelemetrySectionProps> = ({
     { month: '2026.08', label: 'Tuodao Medical >90°C Thermal & SDI Wrap · Tiled War Maps', intensity: 4 },
     { month: '2026.10', label: 'Oaths of the Shattered Lands · Isaac Sim PiPER Workcell', intensity: 5 },
     { month: '2026.11', label: 'Qwen3.5-2B ChartQA LoRA (76.48%→83.24%, MIT) · 8:00 AM AI Short Film · Personal Intel Hub · VLA π₀.₅', intensity: 5 },
-    { month: '2026.12', label: '3 Public PiPER Repos (Isaac v2 Cloth / MuJoCo / Isaac Lab v3.0) · AgentScope 7C MCP · QuickShelf v3.0 · TinyBreak v2.0 · Bird Rush v4.3', intensity: 5 },
+    { month: '2026.12', label: 'PiPER v2 Dual-Arm T-Shirt Unfold/Fold · 3 Public PiPER Repos · AgentScope 3D Globe & Checkpoints · Bird Rush v5.7.1 + Cocos/WeChat v0.7.1 · QuickShelf v3.0 · Hajimi v0.4.0', intensity: 5 },
   ];
 
   return (

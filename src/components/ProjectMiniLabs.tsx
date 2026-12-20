@@ -309,82 +309,82 @@ const PiperRgbdLab: React.FC<{ lang: Lang }> = ({ lang }) => {
 const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   const modules = [
     {
-      id: 'radar',
-      name: { zh: '架构雷达 Architecture Radar', en: 'Architecture Radar' },
-      route: '/radar',
-      stack: 'React + Fastify + Health',
+      id: 'globe',
+      name: { zh: '架构中枢 Architecture Globe', en: 'Architecture Globe (3D)' },
+      route: '#/',
+      stack: '3D Neural Sphere + Diff Queue',
       desc: {
-        zh: '集中呈现项目架构健康度、导入向导、当前激活任务、最近交付与个人计划，支持多真实项目一键切换。',
-        en: 'Project architecture health index, onboarding wizard, active tasks, recent deliverables, and personal plans across multiple repos.',
+        zh: '按真实目录逐层展开的 3D 旋转神经球：单击锁定球心并平滑缩放至 92% 视口，切换变动热点与护栏覆盖，集中处理红绿结构差异审核。',
+        en: 'Interactive 3D rotatable neural globe aligned 1:1 with real directories — click-to-lock zoom, churn heatmaps, guardrail overlays & red/green diff review queue.',
       },
-      ledger: 'SQLite::tasks, health_checks',
+      ledger: 'SQLite::managed_features, diff_queue',
     },
     {
-      id: 'tree',
-      name: { zh: '知识树与护栏 Knowledge & Guardrails', en: 'Knowledge Tree & Guardrails' },
-      route: '/knowledge-tree',
-      stack: 'Interactive Graph + Draft Review',
+      id: 'features',
+      name: { zh: '功能图谱与约束 Feature Atlas', en: 'Feature Atlas & Guardrails' },
+      route: '#/features',
+      stack: 'Tree + Canvas + Stop Review',
       desc: {
-        zh: '可视化功能层级画布 + 按功能 ID 整理的约束与护栏；接入受控草稿审核与中断断点续抽，绝不静默篡改原库。',
-        en: 'Visual feature hierarchy canvas & feature-ID constraints with controlled draft reviews and resumable extraction checkpoints.',
+        zh: '目录、画布与详情共用节点 ID，展示 Agent 约束、功能说明与源码验证状态；Stop Review 锚定精确修改行并拦截反转分支误判。',
+        en: 'Synchronized directory tree, canvas & guardrail cards backed by source-anchored Stop Review across TS, Python, C# & Godot .tscn.',
       },
       ledger: 'project-knowledge-tree/*.json',
     },
     {
-      id: 'neural',
-      name: { zh: '神经中枢 Neural Hub (MCP/SSE)', en: 'Neural Hub (MCP / SSE)' },
-      route: '/neural-hub',
-      stack: 'MCP Guardrail + Live SSE',
+      id: 'nightshift',
+      name: { zh: '定时值守 Night Watch', en: 'Scheduled Night Watch' },
+      route: '#/nightshift',
+      stack: 'Codex + Antigravity Isolated',
       desc: {
-        zh: '实时观测提炼流水线、Codex 与 Antigravity 双桌面端 MCP 护栏调用脉冲（~/.agentscope/mcp）与回写遥测。',
-        en: 'Live SSE telemetry for extraction pipelines, Codex & Antigravity desktop MCP guardrail calls, and audit writebacks.',
+        zh: '按本机计划在隔离项目副本中调度 Codex 或 Antigravity 执行夜间任务，绝不干扰当前桌面会话，产出变更统一回到架构中枢待审。',
+        en: 'Schedules unattended Codex & Antigravity CLI runs in isolated project copies with live numbered logs and post-run diff review.',
       },
-      ledger: 'OpenAiLedger + Ajv Schema',
+      ledger: 'SQLite::nightshift_jobs',
     },
     {
-      id: 'memoir',
+      id: 'records',
       name: { zh: '项目回忆录 Project Memoir', en: 'Project Memoir' },
-      route: '/memoir',
-      stack: 'Verified Timeline',
+      route: '#/records',
+      stack: 'Real Git Revision Ranges',
       desc: {
-        zh: '按项目周期、月、周回看可核实的阶段成果与真实活跃足迹，所有结论绑定源码与提交证据。',
-        en: 'Verifiable milestone timeline grouped by phase, month, and week backed by source & commit evidence.',
+        zh: '按项目周期、月、周回看可核实的阶段成果与活跃足迹，仅记录真实捕获的 Git 提交区间与对话主题，杜绝无依据汇总。',
+        en: 'Verifiable milestone timeline grouped by phase, month, and week anchored to real Git revision ranges and confirmed conversation subjects.',
       },
-      ledger: 'SQLite::verified_milestones',
+      ledger: 'SQLite::verified_memoirs',
     },
     {
-      id: 'engines',
-      name: { zh: '引擎与桌面端接入 Engines & MCP', en: 'Engines & Desktop MCP' },
-      route: '/engines',
-      stack: 'Hybrid Reduce + DPAPI',
+      id: 'settings',
+      name: { zh: '模型接入 Models & MCP', en: 'Models & Desktop MCP' },
+      route: '#/settings',
+      stack: 'Hybrid Reduce + DPAPI + MCP',
       desc: {
-        zh: 'API 优先 / Codex 与 Antigravity 订阅兜底的混合 Reduce 策略、本地 Ollama / 云端多供应商模型（DPAPI 加密）一键接入。',
-        en: 'Hybrid Reduce routing (API-first + Codex/Antigravity fallback), local Ollama & cloud multi-provider DPAPI-encrypted credentials.',
+        zh: 'API 优先 / Codex 与 Antigravity 订阅兜底的混合 Reduce 路由（OpenAiLedger 审计 + Ajv 严格校验 + DPAPI 加密 Key）及稳定桌面端 MCP。',
+        en: 'Hybrid Reduce routing (API-first + Codex/Antigravity fallback, OpenAiLedger + Ajv + DPAPI) and stable ~/.agentscope/mcp desktop server.',
       },
       ledger: 'service/service.json (DPAPI)',
     },
     {
-      id: 'toolbox',
-      name: { zh: '高级工具箱 Advanced Toolbox', en: 'Advanced Toolbox' },
-      route: '/toolbox',
-      stack: 'Git + Transcripts + GitHub',
+      id: 'tools',
+      name: { zh: '设置与工具 Checkpoints & Git', en: 'Tools & Atomic Checkpoints' },
+      route: '#/tools',
+      stack: 'Atomic Workspace Rollback',
       desc: {
-        zh: '原始会话档案读取、GitHub 关联、执行器诊断、Git 代码版本对比与完整资料检查点。',
-        en: 'Raw session archives, GitHub linkage, executor diagnostics, Git diff inspector & snapshot checkpoints.',
+        zh: '本机保护点同步快照工作区文件、功能图谱与待审队列，确认回退前自动留存当前版本再联动恢复；配套原始会话、Git 分支与一键诊断。',
+        en: 'Local Checkpoints snapshot workspace files + pending reviews together for atomic rollback, alongside raw transcripts, Git branches & diagnostics.',
       },
-      ledger: 'Fingerprint-checked read-only sync',
+      ledger: 'Local Checkpoints + Backup API',
     },
   ];
 
-  const [selected, setSelected] = useState(modules[2]);
+  const [selected, setSelected] = useState(modules[0]);
 
   return (
     <div className="space-y-3">
       <div className="text-xs font-mono text-emerald-300 flex items-center gap-1.5">
         <Layers className="w-3.5 h-3.5" />
         {lang === 'zh'
-          ? '点击左侧 Phase 7C「深空遥测」4+2 导航模块，检视 AgentScope + MCP 架构'
-          : 'Click any Phase 7C Dark Telemetry 4+2 module to inspect AgentScope + MCP architecture'}
+          ? '点击左侧 Phase 7C「深空遥测」4+2 工作台模块，检视 3D 架构球、MCP 与保护点回退设计'
+          : 'Click any Phase 7C Dark Telemetry 4+2 module to inspect the 3D Globe, MCP & Checkpoint architecture'}
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 rounded-xl border border-emerald-500/25 bg-slate-950/90 p-3">
         <div className="sm:col-span-5 space-y-1.5">

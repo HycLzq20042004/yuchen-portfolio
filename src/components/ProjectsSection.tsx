@@ -49,8 +49,8 @@ const ProceduralCover: React.FC<{ project: ProjectItem }> = ({ project }) => {
           ))}
         </svg>
         <div className="text-[10px] font-mono text-slate-400 flex justify-between">
-          <span>React + Fastify + MCP · PORT 5189</span>
-          <span className="text-emerald-300">Phase 7C Dark Telemetry</span>
+          <span>3D Globe + MCP · PORT 5189</span>
+          <span className="text-emerald-300">Phase 7C · Checkpoints</span>
         </div>
       </div>
     );
@@ -214,8 +214,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </h2>
           <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl">
             {lang === 'zh'
-              ? '从 Isaac Sim 6.2 GPU 叠衣服仿真、原生 MuJoCo 远程 VLA、Isaac Lab v3.0 并行 RL、Qwen3.5-2B ChartQA 消融，到 AgentScope MCP 毕设、独立游戏、原生桌面工具与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
-              : 'Spanning Isaac Sim 6.2 GPU cloth folding, native MuJoCo + 4090 VLA, Isaac Lab v3.0 RL, Qwen3.5-2B ChartQA LoRA, AgentScope MCP FYP, indie games, native desktop tools & AI cinema. Click any card for full dossiers & live embedded labs.'}
+              ? '从 Isaac Sim 6.2 闭环双臂 T 恤展开整叠、原生 MuJoCo 远程 VLA、Isaac Lab v3.0 并行 RL、Qwen3.5-2B ChartQA 消融，到 AgentScope 3D 架构球/保护点回退、Cocos 微信小游戏联机重构、原生桌面工具与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
+              : 'Spanning Isaac Sim 6.2 closed-loop dual-arm T-shirt folding, native MuJoCo + 4090 VLA, Isaac Lab v3.0 RL, Qwen3.5-2B ChartQA LoRA, AgentScope 3D Globe/Checkpoints FYP, Cocos/WeChat multiplayer rebuilds, native desktop tools & AI cinema. Click any card for full dossiers & live embedded labs.'}
           </p>
         </div>
 
@@ -407,7 +407,13 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                     <img
                       src={p.coverImage}
                       alt={p.title[lang]}
-                      className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                      className={`w-full h-full group-hover:scale-105 transition-transform duration-500 ${
+                        p.id === 'tiny-break'
+                          ? 'object-contain bg-[#182235] py-1'
+                          : p.id === 'bird-rush-cocos'
+                          ? 'object-cover object-center'
+                          : 'object-cover object-top'
+                      }`}
                     />
                   ) : (
                     <ProceduralCover project={p} />

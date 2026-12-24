@@ -235,7 +235,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
               </div>
               <div>
                 <strong className="text-white print:text-black">Software &amp; Systems: </strong>
-                Python, TypeScript, React 19, Fastify, SQLite WAL, WebSocket, MCP, C# / .NET 8 WPF, Cocos Creator 3.8, Godot 4.7, Flutter, Electron
+                Python, C++ / UE 5.9, TypeScript, React 19, Fastify, SQLite WAL, WebSocket, MCP, Sherpa-ONNX ASR, C# / .NET 8 WPF, Cocos 3.8, Godot 4.7, Flutter
               </div>
               <div>
                 <strong className="text-white print:text-black">Data & Media Tools: </strong>

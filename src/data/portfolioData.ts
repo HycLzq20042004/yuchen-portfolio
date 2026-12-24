@@ -11,6 +11,7 @@ export type MiniLabType =
   | 'piper-rgbd'
   | 'chartqa-ablation'
   | 'agentscope-tree'
+  | 'cantolife-menu'
   | 'vitrine-ruler'
   | 'blackboard-pad'
   | 'film-timeline'
@@ -86,20 +87,20 @@ export const PROFILE = {
     en: 'From FPGA Timing to Bimanual Embodied AI — Shipping Interactive Systems End-to-End.',
   },
   heroBio: {
-    zh: '香港大学电子工程本科生，申请 Robotics & Intelligent Systems 方向硕士。一边在 NVIDIA Isaac Sim 6.2 / Isaac Lab v3.0 与原生 MuJoCo 上开源 PiPER 双臂数字孪生（闭环双臂 T 恤揉团-展开-整叠与撤手复查、512 并行 RL 与远程 4090 VLA π₀.₅ 闭环），并在 RTX 5080 上完成 Qwen3.5-2B ChartQA BF16 LoRA 消融研究；一边深耕医疗硬件与 Verilog FPGA 验证，持续高产交付 AgentScope 3D 架构球/MCP 治理工作台、Cocos 微信小游戏联机重构、独立游戏、原生桌面工具与 AI 短片。',
-    en: 'HKU Electronic Engineering undergraduate & MSc(Eng) Robotics applicant. Building open-source bimanual robotics across Isaac Sim 6.2 (closed-loop dual-arm T-shirt unfolding & folding), native MuJoCo + 4090 remote VLA π₀.₅, Isaac Lab v3.0 PPO, and Qwen3.5-2B ChartQA BF16 LoRA — grounded in medical hardware R&D & Verilog FPGA, alongside AgentScope 3D Globe/MCP workbench, Cocos/WeChat multiplayer rebuilds, indie games, native desktop tools & AI cinema.',
+    zh: '香港大学电子工程本科生，申请 Robotics & Intelligent Systems 方向硕士。一边在 NVIDIA Isaac Sim 6.2 / Isaac Lab v3.0 与原生 MuJoCo 上开源 PiPER 双臂数字孪生（闭环双臂 T 恤揉团-展开-整叠与撤手复查、512 并行 RL 与远程 4090 VLA π₀.₅ 闭环），并在 RTX 5080 上完成 Qwen3.5-2B ChartQA BF16 LoRA 消融研究；一边深耕医疗硬件与 Verilog FPGA 验证，持续高产交付 AgentScope 3D 架构球/MCP 治理工作台、UE 5.9 + Sherpa-ONNX 粤语 RPG、Cocos 微信小游戏联机重构、原生桌面工具与 AI 短片。',
+    en: 'HKU Electronic Engineering undergraduate & MSc(Eng) Robotics applicant. Building open-source bimanual robotics across Isaac Sim 6.2 (closed-loop dual-arm T-shirt unfolding & folding), native MuJoCo + 4090 remote VLA π₀.₅, Isaac Lab v3.0 PPO, and Qwen3.5-2B ChartQA BF16 LoRA — grounded in medical hardware R&D & Verilog FPGA, alongside AgentScope 3D Globe/MCP workbench, UE 5.9 + Sherpa-ONNX Cantonese ASR RPG, Cocos/WeChat multiplayer rebuilds, native desktop tools & AI cinema.',
   },
   githubStats: {
     totalRepos: 24,
     publicRepos: 6,
     privateRepos: 18,
-    shippedProjects: '20',
-    automatedTests: '2,000+',
+    shippedProjects: '21',
+    automatedTests: '2,100+',
     languages: [
-      { name: 'TypeScript / JS', pct: 35, color: '#22d3ee' },
+      { name: 'TypeScript / JS', pct: 34, color: '#22d3ee' },
       { name: 'Python / Robotics / VLM', pct: 30, color: '#10b981' },
-      { name: 'C# / GDScript', pct: 15, color: '#f59e0b' },
-      { name: 'Verilog / MATLAB', pct: 11, color: '#a78bfa' },
+      { name: 'C++ / C# / GDScript', pct: 17, color: '#f59e0b' },
+      { name: 'Verilog / MATLAB', pct: 10, color: '#a78bfa' },
       { name: 'Dart / Flutter', pct: 9, color: '#fb7185' },
     ],
   },
@@ -464,14 +465,14 @@ export const PROJECTS: ProjectItem[] = [
       zh: [
         '3D 旋转架构神经球与功能图谱双向定位：按真实目录逐层展开（单击锁定球心拉近至 92% 视口），统一路径栏与红绿差异审核队列，集中把关结构建议与增量草案。',
         '本机保护点与原子联动回退：同步快照工作区文件、功能图谱、待审队列与增量基线，支持一键直开登记项目（打开 AgentScope 快捷方式）与安全确认回退。',
-        '源码依据锚定的跨语言 Stop Review：支持 TypeScript / Python / C# partial 类型与 Godot .tscn 索引，锚定精确修改行并自动拦截反转布尔分支摘要，拒绝幻觉规则入库。',
-        '稳定桌面端 MCP 护栏（~/.agentscope/mcp/agentscope-mcp.mjs）、隔离副本定时值守（Codex / Antigravity）、独立于 Hook 的 Codex Commit 同步及混合 Reduce 路由（OpenAiLedger + Ajv + DPAPI）。',
+        '源码依据锚定的跨语言任务导航与 Stop Review：覆盖 TypeScript / Go / JS / Python / C# partial 类型与 Godot .tscn，精准解析已核实修改位点与包所有权边界（rule-scope），隔离共享 HTML 噪声并拦截反转布尔分支摘要。',
+        '稳定桌面端 MCP 护栏（~/.agentscope/mcp/agentscope-mcp.mjs，按任务精简上下文并防重复审规则）、隔离副本定时值守（Codex / Antigravity）、独立 Codex Commit 同步及混合 Reduce 路由（OpenAiLedger + Ajv + DPAPI）。',
       ],
       en: [
         '3D Interactive Architecture Globe & Feature Atlas: expands along real folder hierarchies with click-to-lock zoom, unified breadcrumb navigation, and red/green diff review queues.',
         'Local Checkpoints & Atomic Rollback: snapshots workspace files, feature trees, pending reviews & baselines together with pre-rollback safety backups and direct project launch shortcuts.',
-        'Source-Grounded Stop Review across TS, Python, C# partial types & Godot .tscn: anchors reviews in exact edited lines and rejects inverted boolean branch summaries before publishing rules.',
-        'Desktop MCP guardrail server (~/.agentscope/mcp), isolated-copy Scheduled Night Watch (Codex / Antigravity), independent Codex commit sync & hybrid Reduce (OpenAiLedger + Ajv + DPAPI).',
+        'Source-Grounded Cross-Language Task Navigation & Stop Review: resolves verified edit sites across TS, Go, JS, Python, C# & Godot .tscn, enforces package ownership & shared-HTML rule scoping, and rejects inverted boolean branch summaries.',
+        'Desktop MCP guardrail server (~/.agentscope/mcp with task-budgeted context & deduplicated rule reviews), isolated-copy Scheduled Night Watch (Codex / Antigravity), independent Codex commit sync & hybrid Reduce (OpenAiLedger + Ajv + DPAPI).',
       ],
     },
     tech: ['React', 'TypeScript', 'Fastify', 'SQLite', '3D Globe + MCP', 'Atomic Checkpoints', 'Ajv + DPAPI'],
@@ -786,33 +787,33 @@ export const PROJECTS: ProjectItem[] = [
       en: 'Willow Valley (Bird Rush Cocos) · WeChat Minigame & WS Rooms',
     },
     subtitle: {
-      zh: 'Cocos Creator 3.8.8 + TypeScript (80+ 模块) + 微信五分包 + Node.js 24 WebSocket / SQLite WAL 联机房间服 (v0.7.1)',
-      en: 'Cocos Creator 3.8.8 + TypeScript (80+ Modules) + WeChat 5-Subpackage + Node 24 WebSocket / SQLite WAL Room Server',
+      zh: 'Cocos Creator 3.8.8 + TypeScript (80+ 模块) + 微信五分包 + Node.js 24 WebSocket / SQLite WAL 联机房间服 (v0.7.9)',
+      en: 'Cocos Creator 3.8.8 + TypeScript (80+ Modules) + WeChat 5-Subpackage + Node 24 WebSocket / SQLite WAL Room Server (v0.7.9)',
     },
     category: 'games',
     year: '2026',
-    role: { zh: '独立引擎迁移、联机后端与小游戏工程 (v0.7.1)', en: 'Solo Engine Migration, Multiplayer Server & Minigame Engineer' },
+    role: { zh: '独立引擎迁移、联机后端与小游戏工程 (v0.7.9)', en: 'Solo Engine Migration, Multiplayer Server & Minigame Engineer (v0.7.9)' },
     summary: {
-      zh: '将网页版 Bird Rush 完整重构迁移至 Cocos Creator 3.8.8 引擎并面向微信小游戏与多端实机交付（v0.7.1）：80+ TypeScript 核心脚本与共享 2048×1984 64 格像素图集承载 18 处连续大世界；自研 Node.js 24 + WebSocket + SQLite WAL 联机房间服，跑通同屏双人荒野狩猎、好友包裹邮寄、服务端三版防损坏备份与微信 3.38 MiB 主包五分包打包校验。',
-      en: 'Full Cocos Creator 3.8.8 + TypeScript engine rebuild of Bird Rush targeting WeChat Mini-Games & multi-platform play (v0.7.1): 80+ TS modules rendering 18 continuous-world locations from a shared 2048×1984 64-cell pixel atlas, paired with a custom Node.js 24 WebSocket + SQLite WAL room server for dual-resident co-op expeditions, parcel mail, crash-safe backups & 3.38 MiB WeChat 5-subpackage export.',
+      zh: '将网页版 Bird Rush 完整重构迁移至 Cocos Creator 3.8.8 引擎并面向微信小游戏与多端实机交付（迭代至 v0.7.9）：80+ TypeScript 模块与 17 张运行图集（1,710 取样矩形逐像素校验）承载 18 处连续大世界与 12 座可入内商铺；过道分层缓存将店内纹理上传由 72–75 次骤降至 3–6 次，配套 Node 24 WebSocket + SQLite WAL 联机房间服与 64 项全通过自动测试。',
+      en: 'Full Cocos Creator 3.8.8 + TypeScript engine rebuild of Bird Rush targeting WeChat Mini-Games & multi-platform play (v0.7.9): 80+ TS modules & 17 verified atlases (1,710 sampled rects) powering 18 continuous-world locations and 12 walkable shops; aisle-cached rendering cuts interior HUD texture uploads from 72–75 down to 3–6, backed by Node 24 WebSocket + SQLite WAL rooms & 64 passing automated tests.',
     },
     highlights: {
       zh: [
-        'Cocos Creator 3.8.8 连续大世界架构（v0.7.1）：80+ TypeScript 模块与自研图集/像素管线覆盖柳树镇、猎人小屋、24 格排队播种浇水农田、四档星级品质与雪风冰原等 18 处昼夜四季变化场景，含深处三路线探险与掉落行囊导航寻回。',
-        'Node.js 24 + WebSocket + SQLite WAL 权威房间服：实时位置/采集/狩猎同步驻留内存低延迟运转，好友关系、信箱星级包裹投递与每人三版校验存档持久化至 WAL SQLite，通过 21 项数据库/断电重连测试与双浏览器实机 WebSocket 联机验收。',
-        '微信小游戏工程化导出：主包严控 3.38 MiB + 五分包（合计 16.57 MiB），按 2026 微信小游戏文档接入按需隐私授权与相册导出，配套 11 种视口分辨率 176 次田格点击矩阵及 7 组核心玩法 + 10 组真实构建浏览器验收。',
+        '连续大世界与 12 座可入内商街（v0.7.5–v0.7.9）：覆盖车行 4 展台、宠物屋 5 排 27 种伙伴、家具铺 11 排 88 件展示、博物馆、邮局遗失包裹归还、下班顺风车偶遇与小屋/五座牧场圈舍卫生清扫（有机肥与雇工联动）；306 条道路中心线与栅栏碰撞全验。',
+        '极致渲染与资源工程化：按过道缓存店内背景与展架，两轮实测 HUD 纹理上传从 72–75 次降至 3–6 次（-92%+）；17 张图集 1,710 个取样矩形 + 23 段 BGM / 23 段音效逐项解码与 RGBA 一致性核验。',
+        'Node 24 WebSocket + SQLite WAL 联机房间服与微信分包：内存态低延迟双人狩猎/同树惊鸟唯一目标同步 + WAL 持久化好友/信箱/三版校验存档，64 项自动化测试全通过；微信主包 3.51 MiB + 五分包静态与资源核验通过。',
       ],
       en: [
-        'Cocos Creator 3.8.8 continuous-world rebuild (v0.7.1): 80+ TS modules & custom 2048×1984 pixel-atlas pipeline spanning 18 day/night/seasonal locations, queued tap-to-sow farming, 4-tier quality & 3-branch wilderness expeditions with lost-pack recovery.',
-        'Node.js 24 + WebSocket + SQLite WAL room server: low-latency in-memory co-op hunting & shared-world sync backed by transactional SQLite WAL for friends, starred parcel mail & checksummed 3-slot backups (21 DB/crash tests + dual-context WS E2E).',
-        'WeChat Mini-Game build pipeline: 3.38 MiB main package + 5 subpackages (16.57 MiB total), privacy-gated album export, 11-viewport 176-tile tap matrix & 17 automated gameplay/browser release verification suites.',
+        'Continuous world & 12 walkable town buildings (v0.7.5–v0.7.9): 4-bay car showroom, 5-aisle pet shop, 88-item furniture store, museum, lost-parcel post office, commuter rideshare, cottage/5-pen barn sanitation & organic fertilizer, plus 306 road-centerline & fence collision checks.',
+        'Rendering & Asset Discipline: aisle-level background/shelf caching slashes interior texture uploads from 72–75 down to 3–6 (-92%+); 17 atlases (1,710 frame rects) & 23 BGM / 23 SFX verified for RGBA & decode integrity.',
+        'Node 24 WebSocket + SQLite WAL Room Server & WeChat Export: low-latency co-op hunting & shared tree-flushing synced in memory with WAL-persisted mail & checksummed backups (64/64 tests passing), packaged into a 3.51 MiB WeChat main bundle + 5 subpackages.',
       ],
     },
-    tech: ['Cocos Creator 3.8.8', 'TypeScript (80+)', 'WeChat Minigame', 'Node 24 WebSocket', 'SQLite WAL', '2048px Atlas'],
+    tech: ['Cocos Creator 3.8.8', 'TypeScript (80+)', 'WeChat Minigame', 'Node 24 WebSocket', 'SQLite WAL', '64 Auto Tests'],
     metrics: [
-      { label: { zh: '当前迭代版本', en: 'Release Build' }, value: 'v0.7.1 Verified' },
-      { label: { zh: '微信主包 / 分包', en: 'WeChat Bundle' }, value: '3.38 MiB + 5 Sub' },
-      { label: { zh: '连续大世界', en: 'World Scale' }, value: '18 Zones · 80+ TS' },
+      { label: { zh: '当前迭代版本', en: 'Release Build' }, value: 'v0.7.9 Verified' },
+      { label: { zh: '店内重绘优化', en: 'Texture Uploads' }, value: '75 → 3 (-92%)' },
+      { label: { zh: '自动测试 / 商铺', en: 'Tests / Shops' }, value: '64 Pass · 12 Shops' },
     ],
     coverImage: './assets/birdrush-cocos-town.jpg',
     gallery: [
@@ -833,8 +834,8 @@ export const PROJECTS: ProjectItem[] = [
       {
         src: './assets/birdrush-cocos-farm.jpg',
         caption: {
-          zh: '我的农场（v0.7.1）— 24 格排队播种浇水农田、风车谷仓与 2048×1984 共享像素图集',
-          en: 'My Farm (v0.7.1) — 24-Plot Queued Sowing/Watering, Windmill Barn & Shared 2048×1984 Atlas',
+          zh: '我的农场 — 24 格排队播种浇水农田、风车谷仓与 2048×1984 共享像素图集',
+          en: 'My Farm — 24-Plot Queued Sowing/Watering, Windmill Barn & Shared 2048×1984 Atlas',
         },
       },
       {
@@ -846,9 +847,74 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     repoVisibility: 'local',
-    repoName: 'bird-rush-cocos (v0.7.1)',
+    repoName: 'bird-rush-cocos (v0.7.9)',
     accent: 'emerald',
     miniLab: 'none',
+  },
+  {
+    id: 'cantolife',
+    code: 'GAM-11',
+    title: {
+      zh: '《粤境人生》CantoLife · 3D 港式街景离线语音学粤语',
+      en: 'CantoLife · 3D Hong Kong Offline-ASR Cantonese RPG',
+    },
+    subtitle: {
+      zh: 'Unreal Engine 5.9 (C++) + Three.js / WebAssembly 共享内核 + Sherpa-ONNX SenseVoice 离线粤语识别',
+      en: 'Unreal Engine 5.9 (C++) + Three.js / WebAssembly Shared Core + Sherpa-ONNX SenseVoice Offline Cantonese ASR',
+    },
+    category: 'games',
+    year: '2026',
+    role: { zh: '独立 3D 游戏引擎、语音识别管线与交互设计', en: 'Solo 3D Engine, Offline ASR Pipeline & Interaction Designer' },
+    summary: {
+      zh: '沉浸式香港深水埗 3D 粤语实景口语学习游戏：同时构建 Unreal Engine 5.9 C++ 客户端与共享数据的 Three.js + WebAssembly 3D 即玩预览，步行穿过霓虹招牌与港式红的士林立的「榕安街」，走进「旺記茶餐廳」向昌叔开口落单；本地回环运行 Sherpa-ONNX SenseVoice INT8 粤语语音识别，音频全程不落盘。',
+      en: 'Immersive 3D Sham Shui Po Hong Kong Cantonese immersion RPG built across an Unreal Engine 5.9 C++ project and a shared-data Three.js + WebAssembly playable preview: stroll neon-lit Yung On Street past red HK taxis into Wong Kee Cha Chaan Teng, converse with Uncle Cheung, and speak real Cantonese evaluated locally via Sherpa-ONNX SenseVoice INT8 with zero cloud or disk PCM writes.',
+    },
+    highlights: {
+      zh: [
+        '双端共享数据 3D 架构：Unreal Engine 5.9 C++（AWongGameMode / AWongHUD / IVoiceCapture）与 Three.js InstancedMesh + WebAssembly 逻辑核共用同一套 District.tsv 街区几何与 Lines.tsv 对话语料，零外部贴图实时渲染港式霓虹灯牌与茶餐厅卡座。',
+        '零云端隐私离线粤语 ASR（Voice/serve.py）：本机 127.0.0.1:18742 回环服务加载 SHA-256 校验的 sherpa-onnx SenseVoice INT8（language="yue"）+ OpenCC 简繁转换，支持同音词容错反馈，16kHz PCM 语音仅在内存处理绝不落盘。',
+        '沉浸式口语教学闭环：内嵌地道粤语示范音频、0.75× 慢速跟读、粤拼（Jyutping）标音、8 秒跟读自听回放与旺記茶餐廳真实菜单点单埋单流程。',
+      ],
+      en: [
+        'Dual-runtime 3D architecture: Unreal Engine 5.9 C++ (AWongGameMode, AWongHUD, IVoiceCapture) & Three.js InstancedMesh + WebAssembly preview share one District.tsv/Lines.tsv dataset for procedural HK neon signs, red taxis & Wong Kee booths.',
+        'Zero-cloud loopback Cantonese ASR (127.0.0.1:18742): runs SHA-256-verified Sherpa-ONNX SenseVoice INT8 (language="yue") + OpenCC with homophone-aware feedback while ensuring raw 16kHz PCM audio never touches disk.',
+        'Practical speaking loop: authentic Cantonese NPC voice lines, 0.75× slow playback, Jyutping romanization, self-playback comparison, and interactive Cha Chaan Teng ordering & checkout.',
+      ],
+    },
+    tech: ['Unreal Engine 5.9 (C++)', 'Three.js + WASM', 'Sherpa-ONNX ASR', 'SenseVoice INT8 yue', 'OpenCC', 'Loopback HTTP'],
+    metrics: [
+      { label: { zh: '离线粤语识别', en: 'Offline ASR' }, value: 'SenseVoice INT8' },
+      { label: { zh: '双端 3D 架构', en: '3D Runtimes' }, value: 'UE 5.9 + Three/WASM' },
+      { label: { zh: '语音隐私策略', en: 'Audio Privacy' }, value: 'RAM-Only Loopback' },
+    ],
+    coverImage: './assets/cantolife-street.jpg',
+    gallery: [
+      {
+        src: './assets/cantolife-street.jpg',
+        caption: {
+          zh: '深水埗・榕安街 3D 实机渲染 — 旺記茶餐廳、港式竖排招牌、红色市区的士与第三人称步行探索',
+          en: 'Sham Shui Po Yung On Street 3D Capture — Wong Kee Cha Chaan Teng, HK Neon Signs & Red Taxi',
+        },
+      },
+      {
+        src: './assets/cantolife-voice.jpg',
+        caption: {
+          zh: '离线粤语跟读识别实测 — 本地 SenseVoice INT8 识别「一位唔該」并实时给出关键词与粤拼反馈',
+          en: 'Offline Cantonese ASR Feedback — Local SenseVoice INT8 Recognizing "一位唔該" with Jyutping & 0.75× Playback',
+        },
+      },
+      {
+        src: './assets/cantolife-menu.jpg',
+        caption: {
+          zh: '旺記茶餐廳点单场景 — 菠萝油、西多士、干炒牛河、冻奶茶全粤语点单互动与卡座小橘猫',
+          en: 'Wong Kee Cha Chaan Teng Menu — Cantonese Ordering Loop for Pineapple Bun, Beef Hor Fun & Iced Milk Tea',
+        },
+      },
+    ],
+    repoVisibility: 'local',
+    repoName: 'CantoLife (UE 5.9 + ASR)',
+    accent: 'rose',
+    miniLab: 'cantolife-menu',
   },
   {
     id: 'la-vitrine',
@@ -986,41 +1052,48 @@ export const PROJECTS: ProjectItem[] = [
       en: 'Tiny Break · Procedural C# Desktop Companion',
     },
     subtitle: {
-      zh: 'Godot 4.7 + C# (.NET 8) · v2.0.0「陪它长大」· 零位图纯代码绘制 12 位伙伴',
-      en: 'Godot 4.7 + C# (.NET 8) · v2.0.0 Growth & Physics · 12 Zero-Bitmap Procedural Companions',
+      zh: 'Godot 4.7 + C# (.NET 8) · v2.4.0「动物的家 · 回窝睡觉 · 陪你长大」· 零位图纯代码绘制 12 位伙伴',
+      en: 'Godot 4.7 + C# (.NET 8) · v2.4.0 Animal Home, Wallpaper Nest & 4-Stage Growth · 12 Zero-Bitmap Pets',
     },
     category: 'games',
     year: '2026',
-    role: { zh: '独立程序化图形与客户端开发', en: 'Solo Procedural Graphics & C# Engineer' },
+    role: { zh: '独立程序化图形与客户端开发 (v2.4.0)', en: 'Solo Procedural Graphics & C# Engineer (v2.4.0)' },
     summary: {
-      zh: '基于 Godot 4.7 + C# (.NET 8) 打造的 Windows 逐像素透明桌宠，已迭代至 v2.0.0「陪它长大」：零外部位图，纯代码绘制 12 位伙伴（含三阶段成长造型、18 件装扮与 14 件穿透家具），融合甩出弹跳/扒窗口顶边物理、桌面生命互动、久坐提醒与番茄专注。',
-      en: 'Windows 220×220 per-pixel transparent desktop pet built with Godot 4.7 + C# (.NET 8), evolved to v2.0.0: 12 100%-code-drawn companions with 3 growth stages, feeding/playing & 10 intimacy levels, throw-and-bounce / window-climbing physics, desktop life reactions, 18 outfits & 14 click-through furniture items.',
+      zh: '基于 Godot 4.7 + C# (.NET 8) 打造的 Windows 逐像素透明桌宠，已持续迭代至 v2.4.0：零外部位图，纯代码绘制 12 位伙伴 4 阶段成长造型，并新增三主题「动物的家」小屋布置、最多 3 只宝宝同屏玩耍、讲故事与窗台开花、全家福 PNG 相册、一键生成桌面小屋壁纸「回窝睡觉」与 Open-Meteo 实时天气联动。',
+      en: 'Windows 220×220 per-pixel transparent desktop pet built with Godot 4.7 + C# (.NET 8), evolved to v2.4.0: 12 100%-code-drawn companions across 4 growth morphologies, 3-theme Animal Home interior decorating, up to 3 simultaneous desktop pets, storytime & windowsill blooms, PNG family album, dynamic desktop-wallpaper nest sleeping & Open-Meteo live weather sync.',
     },
     highlights: {
       zh: [
-        'v2.0.0「陪它长大」：12 位纯代码绘制伙伴（小橘猫、泡泡蛙、烤薯龙、咸鱼总监、尖叫萝卜 + 7 位解锁伙伴），7 天/30 天三阶段成长造型、每日免费喂食、10 级亲密度互动。',
-        'v1.0–v1.1 桌面物理与生命感：快速甩出沿屏反弹落到任务栏、扒窗口顶边随窗轻晃、绕鼠转圈冒星星、空闲鼠标旁打盹、回收站吃纸团与 Ctrl+V 变分身。',
-        '健康陪伴与系统集成：45 分钟自适应久坐提醒、8 种休息引导、番茄专注、18 件装扮 + 14 件多槽位穿透家具、Windows 零 RGBA 透明修复与跨进程鼠标穿透、全局热键 Ctrl+Alt+T 与 v8 防污染 JSON 存档。',
+        'v2.4.0 四阶段成长与形态演化：12 位纯代码伙伴均拥有幼年期（奶嘴围兜）、成长期（背带裤）、青春期（校服书包）与成熟期专属外观与招牌微表情，成长装束免费解锁。',
+        'v2.1–v2.3 动物的家、动态桌面壁纸与多宠同屏：三套主题小屋自由拖拽摆放家具并可渲染为 Windows 桌面壁纸（记住三只宝宝各自窝位，点击「回窝睡觉」自动归巢）；支持最多 3 只宝宝到桌面互动、Open-Meteo 实况天气（雨伞/围巾）、讲故事、窗台开花与全员「拍全家福」PNG 导出。',
+        '桌面物理与健康陪伴：甩出沿屏反弹/扒窗口顶边、回收站吃纸团与 Ctrl+V 分身、45 分钟自适应久坐提醒、8 种休息引导、4 种程序化专注声景、18 件装扮 + 14 件穿透家具与 v8 防污染存档。',
       ],
       en: [
-        'v2.0.0 Growth System: 12 procedural code-drawn pets with 3 age morphologies (7d/30d), feeding/birthday cakes, and 10 intimacy unlock animations.',
-        'v1.0–v1.1 Desktop Physics & Life: throw-and-bounce off screen edges, cling to moving window tops, mouse-circle dizziness, idle naps, recycle-bin paper eating & Ctrl+V cloning.',
-        'Wellness & Shell Integration: adaptive 45-min break reminders, 8 guided rest activities, 18 outfits + 14 multi-slot furniture, zero-RGBA transparency & cross-process mouse passthrough, Ctrl+Alt+T hotkey & v8 save migration.',
+        'v2.4.0 Four-Stage Procedural Growth: all 12 code-drawn companions evolve across Baby, Young, Teen & Adult forms with bespoke ears, tails, wings, outfits & signature preview animations.',
+        'v2.1–v2.3 Animal Home, Wallpaper Nests & Multi-Pet Desktop: decorate 3-theme interiors, export the room as a Windows desktop wallpaper remembering 3 nest beds for "Sleep in Nest", invite up to 3 pets onto the desktop, sync Open-Meteo live weather, tell stories, bloom windowsill flowers & shoot PNG family portraits.',
+        'Physics & Wellness: throw-and-bounce & window-perching physics, adaptive 45-min break reminders, 8 guided rest activities, procedural focus soundscapes, 18 outfits + 14 click-through furniture & v8 JSON migration.',
       ],
     },
-    tech: ['Godot 4.7', 'C# (.NET 8)', 'Procedural 2D Art', 'Win32 Physics Overlay', 'v2.0.0'],
+    tech: ['Godot 4.7', 'C# (.NET 8)', 'Procedural 2D Art', 'Dynamic Wallpaper', 'Open-Meteo Weather', 'v2.4.0'],
     metrics: [
       { label: { zh: '外部图片依赖', en: 'Bitmap Assets' }, value: '0 (100% Code)' },
-      { label: { zh: '纯代码伙伴', en: 'Companions' }, value: '12 Animals' },
-      { label: { zh: '最新版本', en: 'Latest Build' }, value: 'v2.0.0' },
+      { label: { zh: '伙伴与成长阶段', en: 'Pets & Stages' }, value: '12 Pets × 4 Ages' },
+      { label: { zh: '最新版本', en: 'Latest Build' }, value: 'v2.4.0' },
     ],
     coverImage: './assets/tinybreak-trio.png',
     gallery: [
       {
         src: './assets/tinybreak-trio.png',
         caption: {
-          zh: 'Tiny Break v2.0.0 实机透明渲染 — 零位图纯 C# 代码绘制的烤薯龙、小橘猫与泡泡蛙打伞合影',
-          en: 'Tiny Break v2.0.0 Live Render — 100% Code-Drawn Procedural Dragon, Cat & Frog Under Umbrellas',
+          zh: 'Tiny Break 实机透明渲染 — 零位图纯 C# 代码绘制的烤薯龙、小橘猫与泡泡蛙雨天打伞合影',
+          en: 'Tiny Break Live Render — 100% Code-Drawn Procedural Dragon, Cat & Frog Under Umbrellas',
+        },
+      },
+      {
+        src: './assets/tinybreak-ages.jpg',
+        caption: {
+          zh: 'v2.4.0「陪你长大」四阶段成长图鉴 — 幼年期 / 成长期 / 青春期 / 成熟期纯代码造型演化',
+          en: 'v2.4.0 Four-Stage Procedural Growth Sheet — Baby, Young, Teen & Adult Morphologies',
         },
       },
     ],
@@ -1253,21 +1326,21 @@ export const PROJECTS: ProjectItem[] = [
     },
     highlights: {
       zh: [
-        'Dexie (IndexedDB) 本地存储照片 Blob 与缩略图，零云端依赖，支持含图 Base64 JSON 全量备份与恢复。',
-        '《吃好饭》自动按饭友/餐厅归档并内置温暖手账/餐厅菜单/生活杂志三套长图模板。',
+        'Dexie (IndexedDB) 本地存储照片 Blob 与缩略图，零云端依赖，支持含图 Base64 JSON 覆盖/合并双模式备份恢复与子路径安全 PWA 离线缓存。',
+        '《吃好饭》自动按饭友/餐厅归档、防抖草稿与全屏灯箱预览，内置 5 套真实模板（温暖手账 / 餐厅菜单 / 生活杂志 / 深夜食堂 / 胶片食记），通过 55 项 Playwright 端到端验收（0 报错）。',
         '《恋爱回忆记录》内置确定性 6 时段高光筛选算法（星标 > 有图 > 时间）+ 余温手账/胶片情书/清透日记三套可微调模板。',
       ],
       en: [
-        'Dexie (IndexedDB) stores photo blobs & thumbnails 100% locally with full JSON backup/restore including embedded images.',
-        'Chi Hao Fan auto-indexes dining companions & restaurants with 3 shareable templates (Journal / Menu / Magazine).',
+        'Dexie (IndexedDB) stores photo blobs & thumbnails 100% locally with Base64 JSON overwrite/merge backups and subpath-safe PWA Service Worker caching.',
+        'Chi Hao Fan auto-indexes dining companions & restaurants with debounced drafts, photo lightbox & 5 templates (Journal / Menu / Magazine / Midnight Diner / Film Strip), passing 55 Playwright E2E checks.',
         'Love Memory implements deterministic 6-bucket highlight curation & live pre-export editor across 3 cinematic themes.',
       ],
     },
-    tech: ['React 18', 'TypeScript', 'Dexie / IndexedDB', 'html-to-image (2× PNG)', 'date-fns', 'E2E Verified'],
+    tech: ['React 18', 'TypeScript', 'Dexie / IndexedDB', 'PWA Service Worker', 'html-to-image (2× PNG)', '55 E2E Pass'],
     metrics: [
-      { label: { zh: '长图排版模板', en: 'Editorial Templates' }, value: '6 Themes' },
+      { label: { zh: '长图排版模板', en: 'Editorial Templates' }, value: '8 Themes' },
       { label: { zh: '导出清晰度', en: 'Export Scale' }, value: '2× Retina PNG' },
-      { label: { zh: '后端依赖', en: 'Cloud Deps' }, value: '0 (IndexedDB)' },
+      { label: { zh: '端到端验收', en: 'Playwright E2E' }, value: '55 Pass · PWA' },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/chi-hao-fan',
     liveUrl: 'https://hyclzq20042004.github.io/chi-hao-fan/',
@@ -1412,8 +1485,8 @@ export const SKILL_DOMAINS: SkillDomain[] = [
     name: { zh: 'VLM 微调 & 智能体', en: 'VLM & Agentic AI' },
     score: 94,
     color: '#10b981',
-    items: ['Qwen3.5-2B BF16 LoRA', 'PyTorch / CUDA sm_120', 'ChartQA Ablation & Gradio', 'AgentScope 3D Globe & MCP', 'Atomic Checkpoints & Fastify', 'Playwright Automation'],
-    linkedProjectIds: ['chartqa-lora', 'agentscope-fyp', 'intel-center', 'codex-nightshift', 'worldcup-and-opencode'],
+    items: ['Qwen3.5-2B BF16 LoRA', 'PyTorch / CUDA sm_120', 'Sherpa-ONNX Offline ASR', 'AgentScope 3D Globe & MCP', 'Atomic Checkpoints & Fastify', 'Playwright Automation'],
+    linkedProjectIds: ['chartqa-lora', 'agentscope-fyp', 'cantolife', 'intel-center', 'codex-nightshift', 'worldcup-and-opencode'],
   },
   {
     id: 'fullstack',
@@ -1426,10 +1499,10 @@ export const SKILL_DOMAINS: SkillDomain[] = [
   {
     id: 'gamedev',
     name: { zh: '游戏引擎 & 图形学', en: 'Games & Graphics' },
-    score: 92,
+    score: 94,
     color: '#a78bfa',
-    items: ['Cocos Creator 3.8.8 & WeChat', 'Godot 4.7 (GDScript / C#)', 'HTML5 Canvas & WebSocket Rooms', 'Procedural 2D & Atlas Pipeline', 'Tiled TMX & EventBus Arch'],
-    linkedProjectIds: ['oaths-shattered-lands', 'bird-rush', 'bird-rush-cocos', 'apocalypse-godot', 'tiny-break'],
+    items: ['Unreal Engine 5.9 (C++)', 'Three.js + WebAssembly', 'Cocos Creator 3.8.8 & WeChat', 'Godot 4.7 (GDScript / C#)', 'HTML5 Canvas & WebSocket Rooms', 'Procedural 2D/3D & Atlas Pipeline'],
+    linkedProjectIds: ['oaths-shattered-lands', 'bird-rush', 'bird-rush-cocos', 'cantolife', 'apocalypse-godot', 'tiny-break'],
   },
   {
     id: 'cinema',

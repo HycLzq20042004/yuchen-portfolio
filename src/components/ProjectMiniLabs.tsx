@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Eraser, Film, Heart, Layers, Sparkles, Sliders, Cpu } from 'lucide-react';
+import { CheckCircle2, Eraser, Film, Heart, Layers, Sparkles, Sliders, Cpu, Volume2 } from 'lucide-react';
 import { FILM_SHOTS, Lang, MiniLabType } from '../data/portfolioData';
 import { soundEngine } from '../utils/sound';
 
@@ -12,6 +12,7 @@ export const ProjectMiniLab: React.FC<MiniLabProps> = ({ type, lang }) => {
   if (type === 'piper-rgbd') return <PiperRgbdLab lang={lang} />;
   if (type === 'chartqa-ablation') return <ChartQAAblationLab lang={lang} />;
   if (type === 'agentscope-tree') return <AgentScopeLab lang={lang} />;
+  if (type === 'cantolife-menu') return <CantoLifeMenuLab lang={lang} />;
   if (type === 'vitrine-ruler') return <VitrineRulerLab lang={lang} />;
   if (type === 'blackboard-pad') return <BlackboardMiniLab lang={lang} />;
   if (type === 'film-timeline') return <FilmTimelineLab lang={lang} />;
@@ -420,6 +421,176 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
               <CheckCircle2 className="w-3.5 h-3.5" /> PORT 5189
             </span>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+/* 2B. CantoLife Interactive Wong Kee Cha Chaan Teng Cantonese Phrase & Ordering Lab */
+const CantoLifeMenuLab: React.FC<{ lang: Lang }> = ({ lang }) => {
+  const phrases = [
+    {
+      id: 'seat',
+      canto: '一位，唔該。',
+      jyutping: 'jat1 wai2, m4 goi1',
+      gloss: { zh: '一位，谢谢。', en: 'Table for one, please.' },
+      npc: '靚仔，幾多位呀？坐入面，睇吓餐牌先！',
+      price: 0,
+      tag: { zh: '入座', en: 'Seat' },
+    },
+    {
+      id: 'bread',
+      canto: '唔該，一個菠蘿油。',
+      jyutping: 'm4 goi1, jat1 go3 bo1 lo4 jau4',
+      gloss: { zh: '菠萝油', en: 'Pineapple Bun w/ Butter' },
+      npc: '菠蘿油呀？趁熱食，唔好等嚿牛油溶晒呀！',
+      price: 16,
+      tag: { zh: 'HK$16', en: 'HK$16' },
+    },
+    {
+      id: 'toast',
+      canto: '我要一份西多士。',
+      jyutping: 'ngo5 jiu3 jat1 fan6 sai1 do1 si2',
+      gloss: { zh: '西多士', en: 'HK French Toast' },
+      npc: '煉奶自己落，唔好當湯飲喎！',
+      price: 24,
+      tag: { zh: 'HK$24', en: 'HK$24' },
+    },
+    {
+      id: 'noodles',
+      canto: '要一碟乾炒牛河。',
+      jyutping: 'jiu3 jat1 dip6 gon1 caau2 ngau4 ho2',
+      gloss: { zh: '干炒牛河', en: 'Dry-Fried Beef Hor Fun' },
+      npc: '鑊氣夠晒，隔籬枱都聞到呀！',
+      price: 58,
+      tag: { zh: 'HK$58', en: 'HK$58' },
+    },
+    {
+      id: 'tea',
+      canto: '一杯凍奶茶，唔該。',
+      jyutping: 'jat1 bui1 dung3 naai5 caa4, m4 goi1',
+      gloss: { zh: '冻奶茶', en: 'Iced HK Milk Tea' },
+      npc: '凍奶茶一杯！飲完包你眼光光！',
+      price: 22,
+      tag: { zh: 'HK$22', en: 'HK$22' },
+    },
+    {
+      id: 'bill',
+      canto: '唔該，埋單。',
+      jyutping: 'm4 goi1, maai4 daan1',
+      gloss: { zh: '麻烦结账。', en: 'Check / Bill, please.' },
+      npc: '多謝晒！得閒嚟飲茶呀！',
+      price: 0,
+      tag: { zh: '埋單', en: 'Bill' },
+    },
+  ];
+
+  const [active, setActive] = useState(phrases[1]);
+  const [trayIds, setTrayIds] = useState<string[]>(['bread', 'tea']);
+  const [slowMode, setSlowMode] = useState(false);
+
+  const speakPhrase = (text: string, slow: boolean) => {
+    soundEngine.playTick(slow ? 620 : 780);
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-HK';
+        utter.rate = slow ? 0.75 : 1.0;
+        window.speechSynthesis.speak(utter);
+      } catch {
+        // Fallback silently if browser voice unavailable
+      }
+    }
+  };
+
+  const toggleItem = (p: (typeof phrases)[number]) => {
+    setActive(p);
+    soundEngine.playConfirm();
+    if (p.price > 0) {
+      setTrayIds((prev) => (prev.includes(p.id) ? prev.filter((id) => id !== p.id) : [...prev, p.id]));
+    }
+  };
+
+  const totalHkd = phrases.filter((p) => trayIds.includes(p.id)).reduce((sum, p) => sum + p.price, 0);
+
+  return (
+    <div className="space-y-3 rounded-xl border border-rose-500/30 bg-slate-950/90 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
+        <span className="text-rose-300 flex items-center gap-1.5">
+          <Volume2 className="w-3.5 h-3.5" />
+          {lang === 'zh'
+            ? '旺記茶餐廳（深水埗）交互粤语点单台 · 点击餐牌试听粤拼与昌叔回应'
+            : 'Wong Kee Cha Chaan Teng Lab · Click menu phrases for Jyutping & Uncle Cheung replies'}
+        </span>
+        <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200">
+          {lang === 'zh' ? `当前账单 HK$${totalHkd}` : `Bill: HK$${totalHkd}`}
+        </span>
+      </div>
+
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        {phrases.map((p) => {
+          const isCurrent = active.id === p.id;
+          const ordered = trayIds.includes(p.id);
+          return (
+            <button
+              key={p.id}
+              onClick={() => toggleItem(p)}
+              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                isCurrent
+                  ? 'bg-rose-500/18 border-rose-400 text-white shadow-[0_0_16px_rgba(251,113,133,0.22)]'
+                  : ordered
+                  ? 'bg-amber-500/10 border-amber-400/45 text-amber-100'
+                  : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1 text-xs font-semibold">
+                <span className="truncate">{p.gloss[lang]}</span>
+                <span className="text-[10px] font-mono text-amber-300 shrink-0">{p.tag[lang]}</span>
+              </div>
+              <div className="text-[11px] text-slate-400 truncate mt-0.5">{p.canto}</div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="rounded-xl bg-[#0B1C1B]/95 border border-emerald-500/35 p-3.5 space-y-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-base font-bold text-white">{active.canto}</div>
+            <div className="text-xs font-mono text-cyan-300 mt-0.5">{active.jyutping}</div>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => {
+                setSlowMode(false);
+                speakPhrase(active.canto, false);
+              }}
+              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-[11px] font-mono text-emerald-200 cursor-pointer"
+            >
+              ▶ {lang === 'zh' ? '听示范' : 'Speak'}
+            </button>
+            <button
+              onClick={() => {
+                setSlowMode(true);
+                speakPhrase(active.canto, true);
+              }}
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono cursor-pointer ${
+                slowMode
+                  ? 'bg-amber-400/20 border-amber-400 text-amber-200'
+                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
+              }`}
+            >
+              0.75× {lang === 'zh' ? '慢读' : 'Slow'}
+            </button>
+          </div>
+        </div>
+        <div className="pt-2 border-t border-emerald-500/20 text-xs text-slate-200 flex items-start gap-2">
+          <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono text-[10px] shrink-0">
+            昌叔
+          </span>
+          <span className="leading-relaxed">{active.npc}</span>
         </div>
       </div>
     </div>

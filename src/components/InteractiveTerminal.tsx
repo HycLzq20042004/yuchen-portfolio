@@ -62,7 +62,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         { type: 'out', text: '  whoami          - Profile & HKU Robotics mission' },
         { type: 'out', text: '  neofetch        - Hardware/software system summary' },
         { type: 'out', text: `  ls projects     - List all ${PROJECTS.length} real shipped projects` },
-        { type: 'out', text: '  open <keyword>  - Launch project modal (e.g. "open piper", "open cocos", "open chartqa", "open bird")' },
+        { type: 'out', text: '  open <keyword>  - Launch project modal (e.g. "open piper", "open canto", "open cocos", "open chartqa")' },
         { type: 'out', text: '  cat cv          - Print Education & Industrial Experience' },
         { type: 'out', text: '  cv              - Open interactive printable CV overlay' },
         { type: 'out', text: '  github          - Inspect @HycLzq20042004 stats' },
@@ -88,7 +88,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         { type: 'out', text: '     | |   |  _  |    ROBOT:    PiPER v2 T-Shirt Unfold/Fold + MuJoCo Twin + Isaac Lab v3.0 (Public)' },
         { type: 'out', text: '     |_|   |_| |_|    MODELS:   π0.5 VLA + Qwen3.5-2B ChartQA LoRA (83.24%, MIT)' },
         { type: 'out', text: '                      AGENTIC:  AgentScope 3D Globe/Checkpoints/MCP + Codex NightShift v0.3' },
-        { type: 'out', text: '                      GAMES:    Bird Rush v5.7.1 + Cocos/WeChat v0.7.1 (WS/SQLite) + Oaths' },
+        { type: 'out', text: '                      GAMES:    CantoLife (UE5.9 + ASR) · Bird Rush v5.7.1 / Cocos v0.7.9 · TinyBreak v2.4' },
         { type: 'out', text: '                      SILICON:  Verilog HDL FSM (Vivado) + DJ200 Medical Hardware' },
         { type: 'out', text: `                      SHIPPED:  ${PROJECTS.length} Systems · ${PROFILE.githubStats.totalRepos} GitHub Repos (${PROFILE.githubStats.publicRepos} Public) · ${PROFILE.githubStats.automatedTests} Tests` }
       );
@@ -158,7 +158,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
 
   if (!open) return null;
 
-  const quickChips = ['neofetch', 'ls projects', 'open piper', 'open mujoco', 'open chartqa', 'open agentscope', 'open cocos', 'open bird', 'cat cv', 'github'];
+  const quickChips = ['neofetch', 'ls projects', 'open piper', 'open canto', 'open cocos', 'open chartqa', 'open agentscope', 'open tiny', 'cat cv', 'github'];
 
   return (
     <div

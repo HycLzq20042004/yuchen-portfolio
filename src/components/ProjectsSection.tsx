@@ -214,8 +214,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </h2>
           <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl">
             {lang === 'zh'
-              ? '从 Isaac Sim 6.2 闭环双臂 T 恤展开整叠、原生 MuJoCo 远程 VLA、Isaac Lab v3.0 并行 RL、Qwen3.5-2B ChartQA 消融，到 AgentScope 3D 架构球/保护点回退、Cocos 微信小游戏联机重构、原生桌面工具与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
-              : 'Spanning Isaac Sim 6.2 closed-loop dual-arm T-shirt folding, native MuJoCo + 4090 VLA, Isaac Lab v3.0 RL, Qwen3.5-2B ChartQA LoRA, AgentScope 3D Globe/Checkpoints FYP, Cocos/WeChat multiplayer rebuilds, native desktop tools & AI cinema. Click any card for full dossiers & live embedded labs.'}
+              ? '从 Isaac Sim 6.2 闭环双臂 T 恤展开整叠、原生 MuJoCo 远程 VLA、Isaac Lab v3.0 并行 RL、Qwen3.5-2B ChartQA 消融，到 AgentScope 3D 架构球/保护点回退、UE 5.9 离线粤语 RPG、Cocos 微信小游戏联机重构、原生桌面工具与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
+              : 'Spanning Isaac Sim 6.2 closed-loop dual-arm T-shirt folding, native MuJoCo + 4090 VLA, Isaac Lab v3.0 RL, Qwen3.5-2B ChartQA LoRA, AgentScope 3D Globe/Checkpoints FYP, UE 5.9 offline-ASR Cantonese RPG, Cocos/WeChat multiplayer rebuilds, native desktop tools & AI cinema. Click any card for full dossiers & live embedded labs.'}
           </p>
         </div>
 
@@ -410,7 +410,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       className={`w-full h-full group-hover:scale-105 transition-transform duration-500 ${
                         p.id === 'tiny-break'
                           ? 'object-contain bg-[#182235] py-1'
-                          : p.id === 'bird-rush-cocos'
+                          : p.id === 'bird-rush-cocos' || p.id === 'cantolife'
                           ? 'object-cover object-center'
                           : 'object-cover object-top'
                       }`}

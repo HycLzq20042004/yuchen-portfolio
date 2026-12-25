@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUpRight, ExternalLink, FlaskConical, Github, Globe, Lock, Sparkles, Layers } from 'lucide-react';
 import { Lang, ProjectCategory, ProjectItem, PROJECTS } from '../data/portfolioData';
 import { SpotlightCard } from './SpotlightCard';
@@ -147,6 +148,30 @@ const ProceduralCover: React.FC<{ project: ProjectItem }> = ({ project }) => {
     );
   }
 
+  if (project.id === 'harness-lab') {
+    return (
+      <div className="w-full h-full bg-gradient-to-br from-[#061816] via-[#091220] to-[#050912] px-4 pt-11 pb-3.5 flex flex-col justify-between dot-matrix">
+        <div className="grid grid-cols-3 gap-1.5 font-mono text-[9px]">
+          {[
+            { name: 'CODEX', score: '94 pts', c: 'border-cyan-400/60 text-cyan-200' },
+            { name: 'OPENCODE', score: '91 pts', c: 'border-emerald-400/60 text-emerald-200' },
+            { name: 'CLI RUN', score: '88 pts', c: 'border-amber-400/60 text-amber-200' },
+          ].map((col) => (
+            <div key={col.name} className={`rounded-lg bg-slate-950/90 border px-2 py-2 text-center ${col.c}`}>
+              <div className="font-bold">{col.name}</div>
+              <div className="text-[8px] opacity-75 mt-0.5">WORKTREE</div>
+              <div className="mt-1 text-white font-semibold">{col.score}</div>
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
+          <span>TASK-CONTRACT: DENY-WINS</span>
+          <span className="text-emerald-300">BUN ARENA</span>
+        </div>
+      </div>
+    );
+  }
+
   // Generic crisp telemetry blueprint fallback for QuickShelf / Dont Forget / Apocalypse Godot / Memory Suite
   return (
     <div className="w-full h-full bg-gradient-to-br from-[#0a1222] via-[#090d18] to-[#060911] px-4 pt-11 pb-3.5 flex flex-col justify-between dot-matrix">
@@ -214,12 +239,12 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
           </h2>
           <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl">
             {lang === 'zh'
-              ? '从 Isaac Sim 6.2 闭环双臂 T 恤展开整叠、原生 MuJoCo 远程 VLA、Isaac Lab v3.0 并行 RL、Qwen3.5-2B ChartQA 消融，到 AgentScope 3D 架构球/保护点回退、UE 5.9 离线粤语 RPG、Cocos 微信小游戏联机重构、原生桌面工具与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
-              : 'Spanning Isaac Sim 6.2 closed-loop dual-arm T-shirt folding, native MuJoCo + 4090 VLA, Isaac Lab v3.0 RL, Qwen3.5-2B ChartQA LoRA, AgentScope 3D Globe/Checkpoints FYP, UE 5.9 offline-ASR Cantonese RPG, Cocos/WeChat multiplayer rebuilds, native desktop tools & AI cinema. Click any card for full dossiers & live embedded labs.'}
+              ? '从 Isaac Sim 6.2 闭环双臂 T 恤展开整叠、MuJoCo VLA、参数化 CAD 滑翔机、Qwen3.5-2B ChartQA 消融，到 AgentScope 3D 架构球、harness-lab 并行竞技场、Godot 4.7 六区香港 3D 粤语 RPG、Cocos v0.8.8 与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
+              : 'Spanning Isaac Sim 6.2 closed-loop T-shirt folding, MuJoCo VLA, parametric CAD/STL gliders, Qwen3.5-2B ChartQA LoRA, AgentScope 3D Globe, harness-lab Parallel Arena, Godot 4.7 6-district HK Cantonese RPG, Cocos v0.8.8 & AI cinema. Click any card for dossiers & live embedded labs.'}
           </p>
         </div>
 
-        {/* Category Filter Bar */}
+        {/* Animated Category Filter Bar with layoutId sliding indicator */}
         <div className="flex flex-wrap lg:flex-nowrap gap-1.5 shrink-0">
           {categories.map((cat) => {
             const active = filter === cat.id;
@@ -230,14 +255,23 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                   soundEngine.playTick(active ? 540 : 720);
                   setFilter(cat.id);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg font-mono text-[11px] whitespace-nowrap transition-all cursor-pointer border ${
+                className={`relative px-2.5 py-1.5 rounded-lg font-mono text-[11px] whitespace-nowrap transition-colors cursor-pointer border border-transparent ${
                   active
-                    ? 'bg-cyan-500/20 border-cyan-400/70 text-cyan-200 shadow-[0_0_16px_rgba(34,211,238,0.2)]'
+                    ? 'text-cyan-100'
                     : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                 }`}
               >
-                {cat.label[lang]}{' '}
-                <span className={active ? 'text-cyan-300' : 'text-slate-500'}>({counts[cat.id] || 0})</span>
+                {active && (
+                  <motion.span
+                    layoutId="active-filter-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                    className="absolute inset-0 rounded-lg bg-cyan-500/20 border border-cyan-400/70 shadow-[0_0_16px_var(--accent-shadow)]"
+                  />
+                )}
+                <span className="relative z-10">
+                  {cat.label[lang]}{' '}
+                  <span className={active ? 'text-cyan-300' : 'text-slate-500'}>({counts[cat.id] || 0})</span>
+                </span>
               </button>
             );
           })}
@@ -245,8 +279,14 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       </div>
 
       {/* Flagship Bento Row (2 + 3 balanced editorial layout for 5 flagships) */}
+      <AnimatePresence mode="popLayout">
       {featured.length > 0 && (
-        <div
+        <motion.div
+          key={`feat-${filter}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className={`grid grid-cols-1 gap-5 mb-6 ${
             featured.length === 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-2'
           }`}
@@ -383,12 +423,21 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </SpotlightCard>
             );
           })}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
 
       {/* Full Grid of Remaining Projects */}
+      <AnimatePresence mode="popLayout">
       {regular.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <motion.div
+          key={`reg-${filter}`}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
+        >
           {regular.map((p) => {
             const isHighlighted = highlightedIds.includes(p.id);
             return (
@@ -410,6 +459,8 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                       className={`w-full h-full group-hover:scale-105 transition-transform duration-500 ${
                         p.id === 'tiny-break'
                           ? 'object-contain bg-[#182235] py-1'
+                          : p.id === 'foam-glider'
+                          ? 'object-contain bg-[#f8fafc] pt-7 pb-1 px-2'
                           : p.id === 'bird-rush-cocos' || p.id === 'cantolife'
                           ? 'object-cover object-center'
                           : 'object-cover object-top'
@@ -520,8 +571,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
               </SpotlightCard>
             );
           })}
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </section>
   );
 };

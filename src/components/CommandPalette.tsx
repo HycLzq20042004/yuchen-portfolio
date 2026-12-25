@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowRight, FileText, Github, Globe, Search, Terminal, Volume2, X, Layers } from 'lucide-react';
 import { Lang, PROFILE, ProjectItem, PROJECTS } from '../data/portfolioData';
 import { soundEngine } from '../utils/sound';
@@ -144,17 +145,26 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, filtered, activeIdx, onClose]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/75 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-2xl bg-[#0A101C] border border-cyan-500/40 shadow-[0_30px_90px_-15px_rgba(0,229,255,0.3)] overflow-hidden"
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="cmd-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/75 backdrop-blur-sm"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: -12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-xl rounded-2xl bg-[#0A101C] border border-cyan-500/40 shadow-[0_30px_90px_-15px_var(--accent-shadow)] overflow-hidden"
+          >
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-slate-800">
           <Search className="w-4 h-4 text-cyan-400 shrink-0" />
           <input
@@ -163,8 +173,8 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
               lang === 'zh'
-                ? `搜索 ${PROJECTS.length} 个项目、PiPER、CantoLife、Cocos、ChartQA、CV…`
-                : `Search ${PROJECTS.length} projects, PiPER, CantoLife, Cocos, ChartQA, CV...`
+                ? `搜索 ${PROJECTS.length} 个项目、CantoLife、Harness、Glider、ChartQA、CV…`
+                : `Search ${PROJECTS.length} projects, CantoLife, Harness, Glider, ChartQA, CV...`
             }
             className="w-full bg-transparent text-sm text-white placeholder:text-slate-500 outline-none font-mono"
           />
@@ -206,9 +216,11 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
 
         <div className="px-4 py-2 border-t border-slate-800 bg-slate-950/70 flex items-center justify-between text-[10px] font-mono text-slate-500">
           <span>↑↓ Navigate · ↵ Run · Esc Close</span>
-          <span className="text-cyan-400/80">YH-CMD v1.0</span>
+          <span className="text-cyan-400/80">YH-CMD v2.0</span>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

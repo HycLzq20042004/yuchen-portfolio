@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Copy, Github, Globe, Printer, X } from 'lucide-react';
 import { EXPERIENCES, Lang, PROFILE } from '../data/portfolioData';
 import { soundEngine } from '../utils/sound';
@@ -22,8 +23,6 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  if (!open) return null;
-
   const handleCopy = () => {
     navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
     soundEngine.playConfirm();
@@ -32,15 +31,26 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md"
-      onClick={onClose}
-    >
-      <div
-        id="printable-cv"
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0A0F1A] border border-cyan-500/30 shadow-2xl"
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="cv-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            id="printable-cv"
+            initial={{ opacity: 0, scale: 0.95, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 10 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 32 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0A0F1A] border border-cyan-500/30 shadow-2xl"
+          >
         {/* Top Toolbar (hidden on print) */}
         <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-slate-800 print:hidden">
           <div className="font-mono text-xs text-cyan-300">
@@ -235,16 +245,18 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
               </div>
               <div>
                 <strong className="text-white print:text-black">Software &amp; Systems: </strong>
-                Python, C++ / UE 5.9, TypeScript, React 19, Fastify, SQLite WAL, WebSocket, MCP, Sherpa-ONNX ASR, C# / .NET 8 WPF, Cocos 3.8, Godot 4.7, Flutter
+                Python, TypeScript, Bun (Harness Lab), React 19, Fastify, SQLite WAL, WebSocket, MCP, Sherpa-ONNX ASR, C# / .NET 8 WPF, Godot 4.7 (3D/C#), Cocos 3.8, Flutter v1.0
               </div>
               <div>
-                <strong className="text-white print:text-black">Data & Media Tools: </strong>
-                MATLAB Image Processing, LabVIEW, AutoCAD, Linux/SSH, Playwright, Seedance V2 AI Video Pipeline
+                <strong className="text-white print:text-black">Data &amp; Media Tools: </strong>
+                MATLAB Image Processing, LabVIEW, AutoCAD, OpenSCAD / Parametric STL, Linux/SSH, Playwright, Seedance V2 AI Video Pipeline
               </div>
             </div>
           </section>
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

@@ -1,14 +1,36 @@
 @import "tailwindcss";
 
 @layer base {
-  :root {
+  :root,
+  [data-accent="cyan"] {
     --bg-obsidian: #05070c;
     --bg-panel: #0b101b;
     --bg-elevated: #111827;
-    --accent-cyan: #22d3ee;
-    --accent-amber: #f59e0b;
-    --accent-emerald: #10b981;
+    --accent-main: #22d3ee;
+    --accent-secondary: #10b981;
+    --accent-tertiary: #f59e0b;
+    --accent-glow: rgba(34, 211, 238, 0.48);
+    --accent-aura: rgba(34, 211, 238, 0.085);
+    --accent-shadow: rgba(0, 229, 255, 0.24);
     --border-hairline: rgba(148, 163, 184, 0.14);
+  }
+
+  [data-accent="amber"] {
+    --accent-main: #f59e0b;
+    --accent-secondary: #fb7185;
+    --accent-tertiary: #22d3ee;
+    --accent-glow: rgba(245, 158, 11, 0.5);
+    --accent-aura: rgba(245, 158, 11, 0.085);
+    --accent-shadow: rgba(245, 158, 11, 0.24);
+  }
+
+  [data-accent="emerald"] {
+    --accent-main: #10b981;
+    --accent-secondary: #38bdf8;
+    --accent-tertiary: #a78bfa;
+    --accent-glow: rgba(16, 185, 129, 0.5);
+    --accent-aura: rgba(16, 185, 129, 0.085);
+    --accent-shadow: rgba(16, 185, 129, 0.24);
   }
 
   html {
@@ -22,8 +44,9 @@
     overflow-x: hidden;
     background-color: #05070c;
     background-image:
-      radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.08), transparent 40%),
-      radial-gradient(circle at 86% 14%, rgba(245, 158, 11, 0.06), transparent 36%);
+      radial-gradient(circle at 18% 0%, var(--accent-aura), transparent 42%),
+      radial-gradient(circle at 86% 14%, rgba(245, 158, 11, 0.055), transparent 36%);
+    transition: background-image 0.4s ease;
   }
 
   code, pre, .font-mono {
@@ -35,8 +58,8 @@
 .telemetry-grid {
   background-size: 44px 44px;
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
 }
 
 .dot-matrix {
@@ -44,12 +67,15 @@
   background-size: 22px 22px;
 }
 
-/* Specular spotlight card border */
+/* Holographic specular tilt card with reactive border & sheen */
 .spotlight-card {
   position: relative;
-  background: linear-gradient(155deg, rgba(16, 23, 38, 0.88) 0%, rgba(8, 12, 20, 0.94) 100%);
+  background: linear-gradient(155deg, rgba(16, 23, 38, 0.9) 0%, rgba(8, 12, 20, 0.96) 100%);
   border: 1px solid rgba(148, 163, 184, 0.14);
-  transition: border-color 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 0.28s ease;
 }
 
 .spotlight-card::before {
@@ -59,9 +85,9 @@
   border-radius: inherit;
   padding: 1px;
   background: radial-gradient(
-    420px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(34, 211, 238, 0.48),
-    rgba(245, 158, 11, 0.18) 38%,
+    440px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+    var(--accent-glow),
+    rgba(245, 158, 11, 0.22) 38%,
     transparent 70%
   );
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -70,14 +96,37 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.25s ease;
+  z-index: 2;
 }
 
-.spotlight-card:hover::before {
+/* Iridescent holographic glass sheen layer */
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    360px circle at var(--holo-pos, 50% 50%),
+    rgba(255, 255, 255, 0.065),
+    var(--accent-aura) 32%,
+    transparent 68%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  z-index: 1;
+}
+
+.spotlight-card:hover::before,
+.spotlight-card:hover::after {
   opacity: 1;
 }
 
 .spotlight-card:hover {
-  box-shadow: 0 20px 55px -24px rgba(0, 229, 255, 0.22);
+  border-color: rgba(148, 163, 184, 0.28);
+  box-shadow:
+    0 24px 60px -22px var(--accent-shadow),
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset;
 }
 
 /* Subtle CRT / HUD scanline accent */
@@ -91,12 +140,33 @@
   );
 }
 
-/* Animated gradient text */
+/* Animated dynamic theme gradient text */
 .text-telemetry-gradient {
-  background: linear-gradient(115deg, #f8fafc 12%, #67e8f9 54%, #fbbf24 95%);
+  background: linear-gradient(115deg, #f8fafc 10%, var(--accent-main) 52%, var(--accent-tertiary) 95%);
+  background-size: 180% auto;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+  animation: gradientShift 8s ease-in-out infinite;
+}
+
+@keyframes gradientShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* Smooth infinite telemetry marquee */
+@keyframes marqueeScroll {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+.marquee-track {
+  animation: marqueeScroll 38s linear infinite;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
 }
 
 /* Custom sleek scrollbar */
@@ -115,22 +185,13 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(34, 211, 238, 0.55);
+  background: var(--accent-main);
 }
 
 @keyframes pulse-ring {
-  0% {
-    transform: scale(0.95);
-    opacity: 0.7;
-  }
-  70% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.6);
-    opacity: 0;
-  }
+  0% { transform: scale(0.95); opacity: 0.7; }
+  70% { transform: scale(1.65); opacity: 0; }
+  100% { transform: scale(1.65); opacity: 0; }
 }
 
 .animate-pulse-ring {
@@ -138,18 +199,23 @@
 }
 
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fadeIn {
   animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .text-telemetry-gradient,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
+  .spotlight-card {
+    transition: none !important;
+  }
 }
 
 /* Print layout for CV modal */

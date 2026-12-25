@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Check, Copy, ExternalLink, FileText, Github, Mail, Radar, Terminal } from 'lucide-react';
 import { Lang, PROFILE, PROJECTS, SKILL_DOMAINS, SkillDomain } from '../data/portfolioData';
 import { SpotlightCard } from './SpotlightCard';
+import { CountUpNumber } from './InteractiveFX';
 import { soundEngine } from '../utils/sound';
 
 interface SkillTelemetrySectionProps {
@@ -60,7 +61,7 @@ export const SkillTelemetrySection: React.FC<SkillTelemetrySectionProps> = ({
     { month: '2026.08', label: 'Tuodao Medical >90°C Thermal & SDI Wrap · Tiled War Maps', intensity: 4 },
     { month: '2026.10', label: 'Oaths of the Shattered Lands · Isaac Sim PiPER Workcell', intensity: 5 },
     { month: '2026.11', label: 'Qwen3.5-2B ChartQA LoRA (76.48%→83.24%, MIT) · 8:00 AM AI Short Film · Personal Intel Hub · VLA π₀.₅', intensity: 5 },
-    { month: '2026.12', label: 'PiPER v2 Dual-Arm T-Shirt Unfold/Fold · CantoLife (UE 5.9 + Sherpa-ONNX ASR) · AgentScope 3D Globe/MCP · Bird Rush v5.7.1 + Cocos v0.7.9 · TinyBreak v2.4.0 · Hajimi v0.4.0', intensity: 5 },
+    { month: '2026.12', label: 'PiPER v2 T-Shirt Fold · CantoLife v7.0 (Godot 4.7 · 6 HK 3D Districts + ASR) · Bird Rush Cocos v0.8.8 (1,812 Tiles) · Harness Lab · PaperWing CAD/STL · VoteHub · TinyBreak v2.4.0', intensity: 5 },
   ];
 
   return (
@@ -252,22 +253,28 @@ export const SkillTelemetrySection: React.FC<SkillTelemetrySectionProps> = ({
               </a>
             </div>
 
-            {/* Real Stats Trio */}
+            {/* Real Stats Trio with Roll-Up Counters */}
             <div className="grid grid-cols-3 gap-2">
               <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 font-mono">
-                <div className="text-xl font-bold text-cyan-300">{PROFILE.githubStats.totalRepos}</div>
+                <div className="text-xl font-bold text-cyan-300">
+                  <CountUpNumber value={PROFILE.githubStats.totalRepos} />
+                </div>
                 <div className="text-[10px] text-slate-400">
                   {lang === 'zh' ? 'GitHub 仓库' : 'GitHub Repos'}
                 </div>
               </div>
               <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 font-mono">
-                <div className="text-xl font-bold text-amber-300">{PROFILE.githubStats.shippedProjects}</div>
+                <div className="text-xl font-bold text-amber-300">
+                  <CountUpNumber value={PROJECTS.length} />
+                </div>
                 <div className="text-[10px] text-slate-400">
                   {lang === 'zh' ? '落地系统' : 'Shipped Apps'}
                 </div>
               </div>
               <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 font-mono">
-                <div className="text-xl font-bold text-emerald-300">{PROFILE.githubStats.automatedTests}</div>
+                <div className="text-xl font-bold text-emerald-300">
+                  <CountUpNumber value={2300} suffix="+" />
+                </div>
                 <div className="text-[10px] text-slate-400">
                   {lang === 'zh' ? '自动化用例' : 'Auto Checks'}
                 </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, X } from 'lucide-react';
 import { EXPERIENCES, Lang, PROFILE, ProjectItem, PROJECTS } from '../data/portfolioData';
 import { soundEngine } from '../utils/sound';
@@ -62,7 +63,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         { type: 'out', text: '  whoami          - Profile & HKU Robotics mission' },
         { type: 'out', text: '  neofetch        - Hardware/software system summary' },
         { type: 'out', text: `  ls projects     - List all ${PROJECTS.length} real shipped projects` },
-        { type: 'out', text: '  open <keyword>  - Launch project modal (e.g. "open piper", "open canto", "open cocos", "open chartqa")' },
+        { type: 'out', text: '  open <keyword>  - Launch project modal (e.g. "open piper", "open canto", "open harness", "open glider")' },
         { type: 'out', text: '  cat cv          - Print Education & Industrial Experience' },
         { type: 'out', text: '  cv              - Open interactive printable CV overlay' },
         { type: 'out', text: '  github          - Inspect @HycLzq20042004 stats' },
@@ -88,7 +89,8 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         { type: 'out', text: '     | |   |  _  |    ROBOT:    PiPER v2 T-Shirt Unfold/Fold + MuJoCo Twin + Isaac Lab v3.0 (Public)' },
         { type: 'out', text: '     |_|   |_| |_|    MODELS:   π0.5 VLA + Qwen3.5-2B ChartQA LoRA (83.24%, MIT)' },
         { type: 'out', text: '                      AGENTIC:  AgentScope 3D Globe/Checkpoints/MCP + Codex NightShift v0.3' },
-        { type: 'out', text: '                      GAMES:    CantoLife (UE5.9 + ASR) · Bird Rush v5.7.1 / Cocos v0.7.9 · TinyBreak v2.4' },
+        { type: 'out', text: '                      GAMES:    CantoLife v7.0 (6 HK 3D) · Bird Rush Cocos v0.8.8 · TinyBreak v2.4' },
+        { type: 'out', text: '                      INFRA:    Harness Lab (Worktree Arena) · PaperWing V0.1 CAD/STL · VoteHub' },
         { type: 'out', text: '                      SILICON:  Verilog HDL FSM (Vivado) + DJ200 Medical Hardware' },
         { type: 'out', text: `                      SHIPPED:  ${PROJECTS.length} Systems · ${PROFILE.githubStats.totalRepos} GitHub Repos (${PROFILE.githubStats.publicRepos} Public) · ${PROFILE.githubStats.automatedTests} Tests` }
       );
@@ -156,19 +158,28 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
     setInput('');
   };
 
-  if (!open) return null;
-
-  const quickChips = ['neofetch', 'ls projects', 'open piper', 'open canto', 'open cocos', 'open chartqa', 'open agentscope', 'open tiny', 'cat cv', 'github'];
+  const quickChips = ['neofetch', 'ls projects', 'open piper', 'open canto', 'open cocos', 'open harness', 'open glider', 'open chartqa', 'cat cv', 'github'];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-black/75 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl rounded-2xl bg-[#050911] border border-emerald-500/40 shadow-[0_30px_90px_-15px_rgba(16,185,129,0.28)] overflow-hidden flex flex-col max-h-[80vh]"
-      >
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          key="term-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.16 }}
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-black/75 backdrop-blur-sm"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.94, y: 18 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 14 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 30 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-3xl rounded-2xl bg-[#050911] border border-emerald-500/40 shadow-[0_30px_90px_-15px_rgba(16,185,129,0.28)] overflow-hidden flex flex-col max-h-[80vh]"
+          >
         {/* Titlebar */}
         <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800">
           <div className="flex items-center gap-2 font-mono text-xs text-emerald-300">
@@ -231,7 +242,9 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
             className="w-full bg-transparent text-white outline-none placeholder:text-slate-600"
           />
         </form>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

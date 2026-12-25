@@ -1,10 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import { motion, useScroll, useSpring } from 'framer-motion';
 import { Command, FileText, Terminal, Volume2, VolumeX, Globe, Github } from 'lucide-react';
 import { Lang, PROFILE } from '../data/portfolioData';
+import { AccentTheme } from './InteractiveFX';
 import { soundEngine } from '../utils/sound';
 
 interface NavbarHUDProps {
   lang: Lang;
+  accent: AccentTheme;
+  onChangeAccent: (a: AccentTheme) => void;
   onToggleLang: () => void;
   onOpenCommand: () => void;
   onOpenTerminal: () => void;
@@ -13,8 +17,16 @@ interface NavbarHUDProps {
   onToggleSound: () => void;
 }
 
+const ACCENT_DOTS: { id: AccentTheme; color: string; title: string }[] = [
+  { id: 'cyan', color: '#22d3ee', title: 'Cyan Telemetry' },
+  { id: 'amber', color: '#f59e0b', title: 'Amber Silicon' },
+  { id: 'emerald', color: '#10b981', title: 'Emerald Matrix' },
+];
+
 export const NavbarHUD: React.FC<NavbarHUDProps> = ({
   lang,
+  accent,
+  onChangeAccent,
   onToggleLang,
   onOpenCommand,
   onOpenTerminal,
@@ -23,18 +35,42 @@ export const NavbarHUD: React.FC<NavbarHUDProps> = ({
   onToggleSound,
 }) => {
   const [scrolled, setScrolled] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState('#workcell');
   const [clock, setClock] = useState('');
 
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 32,
+    restDelta: 0.001,
+  });
+
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setProgress(max > 0 ? Math.min(100, (window.scrollY / max) * 100) : 0);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Scroll-spy for animated nav pill indicator
+  useEffect(() => {
+    const ids = ['workcell', 'projects', 'hardware', 'skills'];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveSection(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: '-28% 0px -48% 0px', threshold: [0.1, 0.35, 0.65] }
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -73,7 +109,10 @@ export const NavbarHUD: React.FC<NavbarHUDProps> = ({
         {/* Left Identity Monogram */}
         <a
           href="#workcell"
-          onClick={() => soundEngine.playTick(720)}
+          onClick={() => {
+            setActiveSection('#workcell');
+            soundEngine.playTick(720);
+          }}
           className="flex items-center gap-3 group shrink-0"
         >
           <div className="relative w-9 h-9 rounded-lg bg-gradient-to-br from-cyan-500/20 to-amber-500/20 border border-cyan-400/40 flex items-center justify-center font-mono font-bold text-sm text-cyan-300 group-hover:border-cyan-300 transition-colors">
@@ -89,27 +128,64 @@ export const NavbarHUD: React.FC<NavbarHUDProps> = ({
             <div className="text-[10px] font-mono text-slate-400 flex items-center gap-1.5">
               <span className="text-cyan-400">HKU·EE</span>
               <span>•</span>
-              <span>HKT {clock}</span>
+              <span className="tabular-nums">HKT {clock}</span>
             </div>
           </div>
         </a>
 
-        {/* Center Nav */}
-        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/60 border border-slate-800/90 rounded-full px-2 py-1 backdrop-blur-md">
-          {navItems.map((item) => (
-            <a
-              key={item.href}
-              href={item.href}
-              onClick={() => soundEngine.playTick(640)}
-              className="px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wider text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 transition-colors"
-            >
-              {item.label}
-            </a>
-          ))}
+        {/* Center Nav with Framer Motion sliding pill */}
+        <nav className="hidden lg:flex items-center gap-1 bg-slate-900/60 border border-slate-800/90 rounded-full px-1.5 py-1 backdrop-blur-md">
+          {navItems.map((item) => {
+            const active = activeSection === item.href;
+            return (
+              <a
+                key={item.href}
+                href={item.href}
+                onClick={() => {
+                  setActiveSection(item.href);
+                  soundEngine.playTick(640);
+                }}
+                className={`relative px-3.5 py-1.5 rounded-full text-xs font-mono tracking-wider transition-colors ${
+                  active ? 'text-white' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="active-nav-pill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-cyan-500/20 border border-cyan-400/55 shadow-[0_0_16px_-4px_var(--accent-glow)]"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </a>
+            );
+          })}
         </nav>
 
         {/* Right Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2">
+          {/* Live Theme Accent Switcher */}
+          <div
+            className="hidden xl:flex items-center gap-1 px-2 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800"
+            title={lang === 'zh' ? '切换遥测主题色' : 'Switch telemetry accent'}
+          >
+            {ACCENT_DOTS.map((d) => (
+              <button
+                key={d.id}
+                onClick={() => {
+                  soundEngine.playTick(d.id === 'cyan' ? 760 : d.id === 'amber' ? 680 : 840);
+                  onChangeAccent(d.id);
+                }}
+                aria-label={d.title}
+                title={d.title}
+                className={`w-3 h-3 rounded-full transition-transform cursor-pointer ${
+                  accent === d.id ? 'scale-125 ring-2 ring-white/80' : 'opacity-55 hover:opacity-100'
+                }`}
+                style={{ backgroundColor: d.color }}
+              />
+            ))}
+          </div>
+
           <button
             onClick={() => {
               soundEngine.playTick(760);
@@ -183,11 +259,12 @@ export const NavbarHUD: React.FC<NavbarHUDProps> = ({
           </a>
         </div>
       </div>
-      {/* Scroll Telemetry Progress Rail */}
+
+      {/* Spring-smoothed Scroll Telemetry Progress Rail */}
       <div className="h-[2px] w-full bg-slate-900/60 overflow-hidden">
-        <div
-          className="h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-[width] duration-100"
-          style={{ width: `${progress}%` }}
+        <motion.div
+          className="h-full origin-left bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400"
+          style={{ scaleX: smoothProgress }}
         />
       </div>
     </header>

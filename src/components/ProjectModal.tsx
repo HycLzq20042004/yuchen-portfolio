@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ExternalLink, FlaskConical, Github, Globe, Lock, X, CheckCircle2, Layers } from 'lucide-react';
 import { Lang, ProjectItem } from '../data/portfolioData';
 import { ProjectMiniLab } from './ProjectMiniLabs';
@@ -28,20 +29,30 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, lang, onClo
     return () => window.removeEventListener('keydown', onKey);
   }, [project, onClose]);
 
-  if (!project) return null;
-
-  const hasLab = project.miniLab !== 'none';
-  const gallery = project.gallery ?? [];
+  const hasLab = project ? project.miniLab !== 'none' : false;
+  const gallery = project?.gallery ?? [];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md animate-fadeIn"
-      onClick={onClose}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#090E18] border border-cyan-500/30 shadow-[0_30px_90px_-15px_rgba(0,229,255,0.28)]"
-      >
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          key="project-modal-backdrop"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            key={project.id}
+            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 10 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#090E18] border border-cyan-500/30 shadow-[0_30px_90px_-15px_var(--accent-shadow)]"
+          >
         {/* Sticky Modal Header */}
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-[#090E18]/95 backdrop-blur-xl border-b border-slate-800">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -269,7 +280,9 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, lang, onClo
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

@@ -22,12 +22,15 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
       const rect = el.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
+      const px = x / rect.width;
+      const py = y / rect.height;
       el.style.setProperty('--mouse-x', `${x}px`);
       el.style.setProperty('--mouse-y', `${y}px`);
+      el.style.setProperty('--holo-pos', `${(px * 100).toFixed(1)}% ${(py * 100).toFixed(1)}%`);
       if (tilt) {
-        const px = (x / rect.width - 0.5) * 2; // -1 to 1
-        const py = (y / rect.height - 0.5) * 2;
-        el.style.transform = `perspective(900px) rotateX(${(-py * 3.5).toFixed(2)}deg) rotateY(${(px * 3.5).toFixed(2)}deg) translateY(-2px)`;
+        const dx = (px - 0.5) * 2;
+        const dy = (py - 0.5) * 2;
+        el.style.transform = `perspective(1050px) rotateX(${(-dy * 4.2).toFixed(2)}deg) rotateY(${(dx * 4.2).toFixed(2)}deg) translateY(-3px) scale3d(1.006, 1.006, 1.006)`;
       }
     }
     onMouseMove?.(e);
@@ -35,8 +38,11 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
 
   const handleMouseLeave = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = ref.current;
-    if (el && tilt) {
-      el.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg) translateY(0px)';
+    if (el) {
+      el.style.setProperty('--holo-pos', '50% 50%');
+      if (tilt) {
+        el.style.transform = 'perspective(1050px) rotateX(0deg) rotateY(0deg) translateY(0px) scale3d(1, 1, 1)';
+      }
     }
     onMouseLeave?.(e);
   };

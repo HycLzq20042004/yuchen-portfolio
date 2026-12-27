@@ -36,6 +36,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
     },
   ]);
   const outputRef = useRef<HTMLDivElement | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const output = outputRef.current;
@@ -43,9 +44,15 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
   }, [lines, open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      inputRef.current?.blur();
+      return;
+    }
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        inputRef.current?.blur();
+        onClose();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -254,6 +261,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         >
           <span className="text-emerald-400 shrink-0">yuchen<span className="hidden sm:inline">@hku-robotics</span>:~$</span>
           <input
+            ref={inputRef}
             autoFocus
             aria-label={lang === 'zh' ? '输入终端指令' : 'Terminal command'}
             autoCapitalize="off" autoComplete="off" spellCheck={false}

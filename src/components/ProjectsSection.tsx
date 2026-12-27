@@ -254,7 +254,7 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
       <div className={'work-cards ' + (list ? 'list' : 'grid-view')} key={filter}>
         {items.map(p => {
           const name = (projectNames[p.id] || p.title)[lang];
-          const image = p.id === 'piper-robotics' ? './assets/piper-workcell.png' : p.coverImage;
+          const image = p.coverImage;
           return (
             <SpotlightCard key={p.id} tilt={!list}
               className={'work-card' + (highlightedIds.includes(p.id) ? ' matched' : '')}>
@@ -293,7 +293,9 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
                   {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" title={zh ? '打开在线版' : 'Live demo'}><Globe size={16}/></a>}
                   {p.extraLinks?.filter(link => link.kind === 'live').map(link =>
                     <a key={link.url} href={link.url} title={link.label[lang]} target="_blank" rel="noreferrer"><Globe size={16}/></a>)}
-                  {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer" title={name + ' · GitHub'}><Github size={16}/></a>}
+                  {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer"
+                    aria-label={name + ' · GitHub' + (p.repoVisibility === 'private' ? (zh ? '（私有仓库）' : ' (Private repo)') : '')}
+                    title={name + ' · GitHub' + (p.repoVisibility === 'private' ? (zh ? '（私有仓库）' : ' (Private repo)') : '')}><Github size={16}/></a>}
                 </div>
               </div>
             </SpotlightCard>

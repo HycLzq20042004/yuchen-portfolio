@@ -109,9 +109,12 @@ function Overview({ project, lang }: Details) {
     <div className="case-links">
       {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">
         {zh ? '访问在线版' : 'Live project'}<ArrowUpRight size={16}/></a>}
-      {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer"><Github size={16}/> GitHub</a>}
+      {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer"
+        title={project.repoVisibility === 'private' ? (zh ? '私有仓库，需登录作者 GitHub 账号访问' : 'Private repository — requires owner GitHub access') : undefined}>
+        <Github size={16}/> {project.repoVisibility === 'private' ? (zh ? 'GitHub（私有）' : 'GitHub (Private)') : 'GitHub'}
+      </a>}
       {project.extraLinks?.map(item => <a key={item.url} href={item.url} target="_blank" rel="noreferrer">
-        {item.label[lang]}<ArrowUpRight size={16}/></a>)}
+        {item.label[lang]}{item.kind === 'github' && project.repoVisibility === 'private' ? (zh ? '（私有）' : ' (Private)') : ''}<ArrowUpRight size={16}/></a>)}
       {project.repoName && !project.githubUrl && <span>
         {project.repoVisibility === 'private' ? (zh ? '私有仓库' : 'Private repo') : (zh ? '本地项目' : 'Local project')} · {project.repoName}
       </span>}

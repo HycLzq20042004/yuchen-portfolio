@@ -39,7 +39,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md"
+          className="cv-print-root fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md"
           onClick={onClose}
         >
           <motion.div
@@ -49,11 +49,11 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#101113] border border-cyan-500/30 shadow-2xl"
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#101113] border border-[var(--edge)] shadow-2xl"
           >
         {/* Top Toolbar (hidden on print) */}
         <div className="cv-tools sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#101113]/95 backdrop-blur-xl border-b border-slate-800 print:hidden">
-          <div className="font-mono text-xs text-cyan-300">
+          <div className="font-mono text-xs text-[var(--accent-main)]">
             CURRICULUM VITAE // {lang === 'zh' ? '最新中文版 (2026.12)' : 'LATEST ENGLISH CV (DEC 2026)'}
           </div>
           <div className="flex items-center gap-2">
@@ -62,7 +62,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                 soundEngine.playTick(700);
                 onToggleLang();
               }}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-amber-300 cursor-pointer"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 hover:text-white cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5" />
               {lang === 'zh' ? 'EN' : '中文'}
@@ -76,7 +76,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
             </button>
             <button
               onClick={() => window.print()}
-              className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-xs font-mono text-cyan-200 hover:bg-cyan-500/30 cursor-pointer"
+              className="flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[var(--accent-main)]/60 bg-[var(--accent-aura)] text-xs font-mono text-[var(--accent-main)] hover:brightness-110 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{lang === 'zh' ? '打印 / 存 PDF' : 'Print / PDF'}</span>
@@ -100,20 +100,20 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
               <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-white print:text-black">
                 {lang === 'zh' ? '黄宇辰 · Yuchen Huang' : 'YUCHEN HUANG'}
               </h2>
-              <p className="text-xs sm:text-sm text-cyan-300 print:text-slate-700 font-mono mt-1">
+              <p className="text-xs sm:text-sm text-[var(--accent-main)] print:text-slate-700 font-mono mt-1">
                 {lang === 'zh'
                   ? '香港大学电子工程 (BEng) · 申请 MSc(Eng) Robotics and Intelligent Systems'
                   : 'BEng Electronic Engineering, HKU · MSc(Eng) Robotics and Intelligent Systems Applicant'}
               </p>
             </div>
-            <div className="text-xs font-mono text-slate-400 print:text-slate-600 space-y-0.5 sm:text-right">
+            <div className="text-xs font-mono text-slate-400 print:text-slate-600 space-y-0.5 sm:text-right sm:shrink-0 sm:whitespace-nowrap">
               <div>{PROFILE.location[lang]}</div>
               <div>{PROFILE.email}</div>
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 text-cyan-300 print:text-slate-800 hover:underline"
+                className="inline-flex items-center gap-1 text-[var(--accent-main)] print:text-slate-800 hover:underline"
               >
                 <Github className="w-3 h-3" /> github.com/{PROFILE.handle}
               </a>
@@ -122,7 +122,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
 
           {/* Education */}
           <section className="space-y-1.5">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 print:text-slate-800">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--accent-main)] print:text-slate-800">
               {lang === 'zh' ? '教育背景 · EDUCATION' : 'EDUCATION'}
             </h3>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -136,7 +136,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
 
           {/* Flagship Projects */}
           <section className="space-y-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 print:text-slate-800">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--accent-main)] print:text-slate-800">
               {lang === 'zh' ? '核心科研与技术项目 · SELECTED PROJECTS' : 'SELECTED ROBOTICS & TECHNICAL PROJECTS'}
             </h3>
             <div className="space-y-3">
@@ -209,7 +209,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
 
           {/* Industrial Internships */}
           <section className="space-y-3">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 print:text-slate-800">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--accent-main)] print:text-slate-800">
               {lang === 'zh' ? '产业实习经历 · INDUSTRIAL EXPERIENCE' : 'INDUSTRIAL EXPERIENCE'}
             </h3>
             <div className="space-y-4">
@@ -217,7 +217,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
                 <div key={exp.id}>
                   <div className="flex flex-wrap justify-between gap-2">
                     <div className="font-semibold text-white print:text-black">
-                      {exp.org[lang]} — <span className="text-cyan-300 print:text-slate-800">{exp.role[lang]}</span>
+                      {exp.org[lang]} — <span className="text-[var(--accent-main)] print:text-slate-800">{exp.role[lang]}</span>
                     </div>
                     <div className="font-mono text-xs text-slate-400">{exp.period}</div>
                   </div>
@@ -233,7 +233,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
 
           {/* Technical Skills */}
           <section className="space-y-1.5">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-amber-400 print:text-slate-800">
+            <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-[var(--accent-main)] print:text-slate-800">
               {lang === 'zh' ? '专业技能 · TECHNICAL SKILLS' : 'TECHNICAL SKILLS'}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-300 print:text-slate-700">

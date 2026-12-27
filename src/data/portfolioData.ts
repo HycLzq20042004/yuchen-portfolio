@@ -92,8 +92,8 @@ export const PROFILE = {
   },
   githubStats: {
     totalRepos: 24,
-    publicRepos: 6,
-    privateRepos: 18,
+    publicRepos: 7,
+    privateRepos: 17,
     shippedProjects: '23',
     automatedTests: '2,300+',
     languages: [
@@ -1315,7 +1315,7 @@ export const PROJECTS: ProjectItem[] = [
       },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/personal-intel-hub',
-    repoVisibility: 'private',
+    repoVisibility: 'public',
     repoName: 'personal-intel-hub',
     accent: 'emerald',
     miniLab: 'none',
@@ -1465,7 +1465,7 @@ export const PROJECTS: ProjectItem[] = [
       { label: { zh: '支持代理', en: 'Adapters' }, value: 'Codex · OpenCode' },
     ],
     githubUrl: 'https://github.com/HycLzq20042004/opencode-agent-lab',
-    repoVisibility: 'local',
+    repoVisibility: 'private',
     repoName: 'harness-lab (Bun/TS)',
     accent: 'emerald',
     miniLab: 'none',

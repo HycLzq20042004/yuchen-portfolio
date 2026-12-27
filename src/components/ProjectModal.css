@@ -47,7 +47,12 @@
 .case-picture > button:last-child:not(.case-zoom) { right: 12px; left: auto; }
 .case-picture > button:not(.case-zoom):hover, .case-zoom:hover span { color: var(--accent-main); }
 .case-gallery figcaption { color: var(--muted); margin-top: 10px; font-size: 13px; line-height: 1.65; align-items: baseline; }
-.case-thumbs { gap: 8px; overflow-x: auto; padding: 4px; margin: 9px -4px 0; }
+.case-thumbs {
+  gap: 8px; overflow-x: auto; padding: 4px; margin: 9px -4px 0;
+  scrollbar-width: thin; scrollbar-color: #3a3c42 transparent;
+}
+.case-thumbs::-webkit-scrollbar { height: 4px; }
+.case-thumbs::-webkit-scrollbar-thumb { background: #3a3c42; border-radius: 999px; }
 .case-thumbs button { border-radius: 5px; overflow: hidden; opacity: .6; flex: none; }
 .case-thumbs img { width: 64px; height: 39px; object-fit: cover; }
 .case-thumbs button[aria-pressed=true] { opacity: 1; outline: 2px solid var(--accent-main); outline-offset: 2px; }

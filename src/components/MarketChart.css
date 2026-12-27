@@ -57,3 +57,14 @@
   margin-bottom: 4px;
   border-bottom: 1px solid #ffffff1a;
 }
+
+@media (max-width: 520px) {
+  .mc-tip {
+    width: min(210px, 100% - 10px);
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .mc-prices {
+    gap: 0 9px;
+  }
+}

@@ -14,10 +14,21 @@
 :root[data-accent="amber"] {
   --accent-main: #ff793d;
   --accent-glow: #ff793d60;
+  --accent-aura: rgb(255 121 61 / 11%);
   --accent-shadow: #ff793d25;
 }
-:root[data-accent="emerald"] { --accent-main: #41d5a0; }
-:root[data-accent="cyan"] { --accent-main: #46d6ef; }
+:root[data-accent="emerald"] {
+  --accent-main: #41d5a0;
+  --accent-glow: #41d5a060;
+  --accent-aura: rgb(65 213 160 / 11%);
+  --accent-shadow: #41d5a025;
+}
+:root[data-accent="cyan"] {
+  --accent-main: #46d6ef;
+  --accent-glow: #46d6ef60;
+  --accent-aura: rgb(70 214 239 / 11%);
+  --accent-shadow: #46d6ef25;
+}
 html { scroll-padding-top: var(--bar); }
 body { margin: 0; background: var(--page); }
 body:has(dialog[open]), body:has(.fixed.inset-0.z-50) { overflow: hidden; }
@@ -335,6 +346,6 @@ main > section:is(#hardware, #skills) { border-top: 1px solid var(--edge); }
   #printable-cv h2 { font-size: 20px; }
 }
 @media (min-width: 761px) and (max-width: 924px) {
-  .intro-bio { max-width: 23em; }
+  .intro-bio { max-width: 22em; }
   .intro-art img { mask-image: linear-gradient(90deg, transparent, black 32%); }
 }

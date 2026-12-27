@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AudioLines, Check, ChevronRight, Crosshair, GitBranch, LockKeyhole, Minus, Plus, RotateCcw, Volume2 } from 'lucide-react';
-import { FILM_SHOTS, Lang, MiniLabType } from '../data/portfolioData';
+import { Lang, MiniLabType } from '../data/portfolioData';
 import { BlackboardMiniLab, FilmTimelineLab, TinyBreakPetLab } from './CreativeLabs';
 import './ProjectMiniLabs.css';
 

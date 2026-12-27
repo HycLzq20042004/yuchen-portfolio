@@ -220,22 +220,45 @@
 
 /* Print layout for CV modal */
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    margin: 12mm;
   }
-  #printable-cv,
-  #printable-cv * {
-    visibility: visible;
-  }
-  #printable-cv {
-    position: fixed !important;
-    inset: 0 !important;
+  html,
+  body {
     background: #ffffff !important;
     color: #0f172a !important;
-    padding: 24px !important;
     overflow: visible !important;
+  }
+  .portfolio-app {
+    min-height: 0 !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .portfolio-app > :not(.cv-print-root) {
+    display: none !important;
+  }
+  .cv-print-root {
+    position: static !important;
+    display: block !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    backdrop-filter: none !important;
+    opacity: 1 !important;
+  }
+  #printable-cv {
+    position: static !important;
+    width: auto !important;
+    max-width: none !important;
     max-height: none !important;
+    overflow: visible !important;
     border: none !important;
+    border-radius: 0 !important;
     box-shadow: none !important;
+    transform: none !important;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  #printable-cv > div:last-child {
+    padding: 0 !important;
   }
 }

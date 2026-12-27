@@ -8,5 +8,14 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        // Refresh the historical snapshot independently of the framework and UI.
+        manualChunks: {
+          runtime: ['react', 'react-dom/client', 'framer-motion'],
+          'market-data': ['./src/data/market.json'],
+        },
+      },
+    },
   },
 })

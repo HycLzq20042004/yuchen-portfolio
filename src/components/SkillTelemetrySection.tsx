@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { Check, Copy, ExternalLink, FileText, Github, Mail, Radar, Terminal } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowUpRight, Check, Copy, FileText, Github, Mail, Terminal } from 'lucide-react';
 import { Lang, PROFILE, PROJECTS, SKILL_DOMAINS, SkillDomain } from '../data/portfolioData';
-import { SpotlightCard } from './SpotlightCard';
 import { CountUpNumber } from './InteractiveFX';
 import { soundEngine } from '../utils/sound';
+import './Engineering.css';
 
 interface SkillTelemetrySectionProps {
   lang: Lang;
@@ -13,364 +13,144 @@ interface SkillTelemetrySectionProps {
   onOpenTerminal: () => void;
 }
 
-export const SkillTelemetrySection: React.FC<SkillTelemetrySectionProps> = ({
-  lang,
-  onHighlightProjects,
-  onSelectProjectById,
-  onOpenCV,
-  onOpenTerminal,
-}) => {
-  const [activeDomain, setActiveDomain] = useState<SkillDomain>(SKILL_DOMAINS[0]);
-  const [copiedEmail, setCopiedEmail] = useState(false);
+const milestones = [
+  ['07', '交付 10+ 款应用', '10+ shipped apps', 'QuickShelf, TinyBreak, Hajimi, Blackboard, LA VITRINE, Dont Forget, Apocalypse Godot'],
+  ['08', '佗道医疗 >90°C 高温与 SDI 测试', 'Tuodao Medical >90°C thermal & SDI tests', 'Tiled War Maps'],
+  ['10', '《裂土之誓》', 'Oaths of the Shattered Lands', 'Isaac Sim PiPER Workcell'],
+  ['11', '8:00 AM AI 短片与个人情报中心', '8:00 AM AI film & Personal Intel Hub', 'Qwen3.5-2B ChartQA LoRA (76.48% → 83.24%, MIT) · VLA π₀.₅'],
+  ['12', 'PiPER v2 叠衣仿真', 'PiPER v2 T-shirt folding', 'CantoLife v7.0 (Godot 4.7 · 6 HK 3D districts + ASR) · Bird Rush Cocos v0.8.8 (1,812 tiles) · Harness Lab · PaperWing CAD/STL · VoteHub · TinyBreak v2.4.0'],
+];
+const labels = {
+  zh: ['具身智能', '硬件', '智能体', '跨端应用', '游戏', '影视'],
+  en: ['Robotics', 'Hardware', 'Agents', 'Apps', 'Games', 'Media'],
+};
 
-  const handleSelectDomain = (d: SkillDomain) => {
+function point(index: number, ratio: number) {
+  const angle = -Math.PI / 2 + index * 2 * Math.PI / SKILL_DOMAINS.length;
+  return { x: 166 + Math.cos(angle) * 100 * ratio, y: 140 + Math.sin(angle) * 100 * ratio };
+}
+function polygon(radius?: number) {
+  return SKILL_DOMAINS.map((d, i) => {
+    const { x, y } = point(i, radius ?? d.score / 100);
+    return x + ',' + y;
+  }).join(' ');
+}
+
+export function SkillTelemetrySection({
+  lang, onHighlightProjects, onSelectProjectById, onOpenCV, onOpenTerminal,
+}: SkillTelemetrySectionProps) {
+  const zh = lang === 'zh';
+  const [active, setActive] = useState(SKILL_DOMAINS[0]);
+  const [copyState, setCopyState] = useState<'ready' | 'copied' | 'error'>('ready');
+
+  const select = (d: SkillDomain) => {
     soundEngine.playTick(720);
-    setActiveDomain(d);
+    setActive(d);
     onHighlightProjects(d.linkedProjectIds);
   };
-
-  const copyEmail = () => {
-    navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
-    soundEngine.playConfirm();
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 1800);
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopyState('copied');
+      soundEngine.playConfirm();
+    } catch {
+      setCopyState('error');
+    }
+    setTimeout(() => setCopyState('ready'), 2000);
   };
-
-  // Compute SVG Hexagon Radar polygon coordinates
-  const cx = 150;
-  const cy = 140;
-  const maxR = 96;
-  const N = SKILL_DOMAINS.length;
-
-  const getPoint = (index: number, ratio: number) => {
-    const angle = -Math.PI / 2 + (index * Math.PI * 2) / N;
-    return {
-      x: cx + Math.cos(angle) * maxR * ratio,
-      y: cy + Math.sin(angle) * maxR * ratio,
-    };
-  };
-
-  const dataPolygon = SKILL_DOMAINS.map((d, i) => {
-    const pt = getPoint(i, d.score / 100);
-    return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
-  }).join(' ');
-
-  // Real 2026 shipping timeline milestones from actual repo dates (Jun -> Dec 2026)
-  const buildTimeline = [
-    { month: '2026.07', label: '10+ Shipped Apps: QuickShelf, TinyBreak, Hajimi, Blackboard, LA VITRINE, Dont Forget, Apocalypse Godot', intensity: 5 },
-    { month: '2026.08', label: 'Tuodao Medical >90°C Thermal & SDI Wrap · Tiled War Maps', intensity: 4 },
-    { month: '2026.10', label: 'Oaths of the Shattered Lands · Isaac Sim PiPER Workcell', intensity: 5 },
-    { month: '2026.11', label: 'Qwen3.5-2B ChartQA LoRA (76.48%→83.24%, MIT) · 8:00 AM AI Short Film · Personal Intel Hub · VLA π₀.₅', intensity: 5 },
-    { month: '2026.12', label: 'PiPER v2 T-Shirt Fold · CantoLife v7.0 (Godot 4.7 · 6 HK 3D Districts + ASR) · Bird Rush Cocos v0.8.8 (1,812 Tiles) · Harness Lab · PaperWing CAD/STL · VoteHub · TinyBreak v2.4.0', intensity: 5 },
-  ];
 
   return (
-    <section id="skills" className="py-20 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
-      <div className="mb-10">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 font-mono text-xs mb-3">
-          <Radar className="w-3.5 h-3.5" />
-          <span>{lang === 'zh' ? 'CAPABILITY RADAR & GITHUB TELEMETRY' : 'CAPABILITY RADAR & GITHUB TELEMETRY'}</span>
-        </div>
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-          {lang === 'zh' ? '全栈能力雷达与 GitHub 工程脉冲' : 'Engineering Matrix & GitHub Pulse'}
-        </h2>
+    <section id="skills" className="eng-section">
+      <div className="folio-section-head">
+        <h2>{zh ? '技能与开源' : 'Skills & GitHub'}</h2>
+        <span className="folio-index">SKILLS & GITHUB</span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left: Interactive Radar + Domain Skills */}
-        <SpotlightCard tilt={false} className="lg:col-span-7 p-5 sm:p-6">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-            {/* Interactive SVG Radar */}
-            <div className="md:col-span-6 flex flex-col items-center">
-              <svg viewBox="0 0 300 280" className="w-full max-w-[290px] overflow-visible">
-                {/* Concentric Hex Grids */}
-                {[0.33, 0.66, 1].map((r) => {
-                  const pts = SKILL_DOMAINS.map((_, i) => {
-                    const p = getPoint(i, r);
-                    return `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
-                  }).join(' ');
-                  return (
-                    <polygon
-                      key={r}
-                      points={pts}
-                      fill="none"
-                      stroke="rgba(148,163,184,0.18)"
-                      strokeWidth="1"
-                    />
-                  );
-                })}
-                {/* Spokes */}
-                {SKILL_DOMAINS.map((_, i) => {
-                  const p = getPoint(i, 1);
-                  return (
-                    <line
-                      key={i}
-                      x1={cx}
-                      y1={cy}
-                      x2={p.x}
-                      y2={p.y}
-                      stroke="rgba(148,163,184,0.16)"
-                      strokeWidth="1"
-                    />
-                  );
-                })}
-
-                {/* Filled Capability Shape */}
-                <polygon
-                  points={dataPolygon}
-                  fill="rgba(34,211,238,0.18)"
-                  stroke="#22d3ee"
-                  strokeWidth="2"
-                />
-
-                {/* Interactive Vertices */}
-                {SKILL_DOMAINS.map((d, i) => {
-                  const pt = getPoint(i, d.score / 100);
-                  const lbl = getPoint(i, 1.24);
-                  const isActive = activeDomain.id === d.id;
-                  return (
-                    <g
-                      key={d.id}
-                      onClick={() => handleSelectDomain(d)}
-                      onMouseEnter={() => handleSelectDomain(d)}
-                      className="cursor-pointer"
-                    >
-                      <circle
-                        cx={pt.x}
-                        cy={pt.y}
-                        r={isActive ? 7 : 4.5}
-                        fill={d.color}
-                        stroke="#05070c"
-                        strokeWidth="2"
-                      />
-                      {isActive && (
-                        <circle
-                          cx={pt.x}
-                          cy={pt.y}
-                          r={13}
-                          fill="none"
-                          stroke={d.color}
-                          strokeOpacity="0.55"
-                          strokeWidth="1.5"
-                        />
-                      )}
-                      <text
-                        x={lbl.x}
-                        y={lbl.y}
-                        textAnchor="middle"
-                        dominantBaseline="middle"
-                        fill={isActive ? '#ffffff' : '#94a3b8'}
-                        fontSize="10"
-                        fontFamily="JetBrains Mono, Noto Sans SC, sans-serif"
-                        fontWeight={isActive ? '700' : '500'}
-                      >
-                        {d.name[lang]}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-              <div className="text-[11px] font-mono text-slate-500 mt-1">
-                {lang === 'zh' ? '悬停或点击顶点探索对应技术栈与项目' : 'Hover or click any vertex to inspect stack & linked builds'}
-              </div>
-            </div>
-
-            {/* Active Domain Detail */}
-            <div className="md:col-span-6 space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-                <div>
-                  <div className="text-[10px] font-mono text-slate-400 uppercase">ACTIVE DOMAIN</div>
-                  <h3 className="text-xl font-bold text-white" style={{ color: activeDomain.color }}>
-                    {activeDomain.name[lang]}
-                  </h3>
-                </div>
-                <div className="font-mono text-2xl font-bold text-white">
-                  {activeDomain.score}
-                  <span className="text-xs text-slate-500">/100</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5">
-                {activeDomain.items.map((skill) => (
-                  <span
-                    key={skill}
-                    className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-xs font-mono text-slate-200"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-
-              {/* Linked Projects Jump Chips */}
-              <div className="space-y-2 pt-2 border-t border-slate-800/80">
-                <div className="text-[10px] font-mono text-slate-400 uppercase">
-                  {lang === 'zh' ? '关联落地项目（点击直达）' : 'LINKED SHIPPED PROJECTS'}
-                </div>
-                <div className="flex flex-wrap gap-1.5">
-                  {activeDomain.linkedProjectIds.map((pid) => {
-                    const proj = PROJECTS.find((p) => p.id === pid);
-                    if (!proj) return null;
-                    return (
-                      <button
-                        key={pid}
-                        onClick={() => {
-                          soundEngine.playConfirm();
-                          onSelectProjectById(pid);
-                        }}
-                        className="px-2.5 py-1 rounded-md bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-400/40 text-xs font-mono text-cyan-200 transition-colors cursor-pointer"
-                      >
-                        {proj.code} · {proj.title[lang].split('·')[0].trim()}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+      <div className="eng-layout eng-skills">
+        <div className="eng-panel eng-explore">
+          <div className="eng-graph">
+            <svg viewBox="0 0 332 280" role="group" aria-label={zh ? '技能自评' : 'Skill self-assessment'}>
+              {[.33, .66, 1].map(r => <polygon key={r} points={polygon(r)} fill="none" stroke="var(--edge)" />)}
+              {SKILL_DOMAINS.map((d, i) => {
+                const p = point(i, 1);
+                return <line key={d.id} x1="166" y1="140" x2={p.x} y2={p.y} stroke="var(--edge)" />;
+              })}
+              <polygon points={polygon()} fill="var(--accent-main)" fillOpacity=".12" stroke="var(--accent-main)" strokeWidth="2" />
+              {SKILL_DOMAINS.map((d, i) => {
+                const p = point(i, d.score / 100);
+                const label = point(i, i % 3 === 0 ? 1.24 : 1.47);
+                const current = d.id === active.id;
+                return (
+                  <g key={d.id} role="button" tabIndex={0} aria-pressed={current}
+                    aria-label={d.name[lang] + ' ' + d.score + '/100'}
+                    onClick={() => select(d)} onMouseEnter={() => { if (!current) select(d); }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(d); }
+                    }}>
+                    <line x1={p.x} y1={p.y} x2={label.x} y2={label.y} stroke="transparent" strokeWidth="36" strokeLinecap="round" />
+                    <circle cx={p.x} cy={p.y} r={current ? 6 : 4.5} fill="currentColor" stroke="var(--surface, #101113)" strokeWidth="2" />
+                    {current && <circle cx={p.x} cy={p.y} r="11" fill="none" stroke="currentColor" />}
+                    <text {...label} textAnchor="middle" dominantBaseline="middle" fill="currentColor">{labels[lang][i]}</text>
+                  </g>
+                );
+              })}
+            </svg>
+            <p>{zh ? '选择技能查看相关项目' : 'Select a skill to explore related work'}</p>
           </div>
-        </SpotlightCard>
-
-        {/* Right: GitHub & Contact Command Card */}
-        <SpotlightCard tilt={false} className="lg:col-span-5 p-5 sm:p-6 flex flex-col justify-between space-y-5">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-slate-900 border border-slate-700 text-white">
-                  <Github className="w-5 h-5" />
-                </div>
-                <div>
-                  <div className="text-sm font-bold text-white font-mono">@{PROFILE.handle}</div>
-                  <div className="text-xs text-slate-400">GitHub Engineering Footprint</div>
-                </div>
-              </div>
-              <a
-                href={PROFILE.githubUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-cyan-300"
-              >
-                <span>Profile</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
+          <div className="eng-domain">
+            <div className="eng-line">
+              <h3>{active.name[lang]}</h3>
+              <span title={zh ? '技能自评' : 'Self-assessment'}><b>{active.score}</b>/100</span>
             </div>
-
-            {/* Real Stats Trio with Roll-Up Counters */}
-            <div className="grid grid-cols-3 gap-2">
-              <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 font-mono">
-                <div className="text-xl font-bold text-cyan-300">
-                  <CountUpNumber value={PROFILE.githubStats.totalRepos} />
-                </div>
-                <div className="text-[10px] text-slate-400">
-                  {lang === 'zh' ? 'GitHub 仓库' : 'GitHub Repos'}
-                </div>
-              </div>
-              <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 font-mono">
-                <div className="text-xl font-bold text-amber-300">
-                  <CountUpNumber value={PROJECTS.length} />
-                </div>
-                <div className="text-[10px] text-slate-400">
-                  {lang === 'zh' ? '落地系统' : 'Shipped Apps'}
-                </div>
-              </div>
-              <div className="rounded-xl bg-slate-900/90 border border-slate-800 p-3 font-mono">
-                <div className="text-xl font-bold text-emerald-300">
-                  <CountUpNumber value={2300} suffix="+" />
-                </div>
-                <div className="text-[10px] text-slate-400">
-                  {lang === 'zh' ? '自动化用例' : 'Auto Checks'}
-                </div>
-              </div>
-            </div>
-
-            {/* Language Distribution Bar */}
-            <div className="space-y-2">
-              <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                <span>{lang === 'zh' ? '多语言工程分布' : 'MULTI-LANGUAGE DISTRIBUTION'}</span>
-                <span>2026</span>
-              </div>
-              <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-slate-900">
-                {PROFILE.githubStats.languages.map((l) => (
-                  <div
-                    key={l.name}
-                    style={{ width: `${l.pct}%`, backgroundColor: l.color }}
-                    title={`${l.name}: ${l.pct}%`}
-                  />
-                ))}
-              </div>
-              <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-mono text-slate-400">
-                {PROFILE.githubStats.languages.map((l) => (
-                  <span key={l.name} className="inline-flex items-center gap-1">
-                    <span className="w-2 h-2 rounded-full" style={{ backgroundColor: l.color }} />
-                    {l.name} ({l.pct}%)
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* Authentic 2026 Build Velocity Strip */}
-            <div className="space-y-1.5 pt-1">
-              <div className="text-[10px] font-mono text-slate-500 uppercase">
-                {lang === 'zh' ? '2026 真实密集交付脉冲' : '2026 VERIFIED BUILD VELOCITY'}
-              </div>
-              <div className="space-y-1.5">
-                {buildTimeline.map((b) => (
-                  <div key={b.month} className="flex items-start gap-2.5 text-[11px]">
-                    <span className="font-mono text-cyan-400 shrink-0">{b.month}</span>
-                    <div className="flex gap-0.5 mt-1 shrink-0">
-                      {Array.from({ length: 5 }).map((_, i) => (
-                        <span
-                          key={i}
-                          className={`w-1.5 h-2.5 rounded-xs ${
-                            i < b.intensity ? 'bg-emerald-400' : 'bg-slate-800'
-                          }`}
-                        />
-                      ))}
-                    </div>
-                    <span className="text-slate-300 leading-snug">{b.label}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <ul>{active.items.map(item => <li key={item}>{item}</li>)}</ul>
           </div>
-
-          {/* Direct Contact Actions */}
-          <div className="pt-4 border-t border-slate-800 flex flex-wrap gap-2">
-            <button
-              onClick={copyEmail}
-              className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/50 text-xs font-mono text-cyan-200 cursor-pointer transition-colors"
-            >
-              {copiedEmail ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copiedEmail ? (lang === 'zh' ? '已复制邮箱' : 'Email Copied!') : PROFILE.email}</span>
-            </button>
-            <button
-              onClick={() => {
-                soundEngine.playConfirm();
-                onOpenCV();
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200 cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 text-amber-400" />
-              <span>CV</span>
-            </button>
-            <button
-              onClick={() => {
-                soundEngine.playTick(760);
-                onOpenTerminal();
-              }}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-emerald-300 cursor-pointer"
-              title="Open Terminal"
-            >
-              <Terminal className="w-3.5 h-3.5" />
-            </button>
-            <a
-              href={`mailto:${PROFILE.email}`}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-mono text-slate-200"
-              title="Send Email"
-            >
-              <Mail className="w-3.5 h-3.5" />
-            </a>
+          <div className="eng-links">
+            <h4>{zh ? '相关项目' : 'Related projects'}</h4>
+            {active.linkedProjectIds.map(id => {
+              const project = PROJECTS.find(p => p.id === id);
+              return project && (
+                <button key={id} onClick={() => { soundEngine.playConfirm(); onSelectProjectById(id); }}>
+                  <small>{project.code}</small><span>{project.title[lang].split('·')[0].trim()}</span><ArrowUpRight size={16} />
+                </button>
+              );
+            })}
           </div>
-        </SpotlightCard>
+        </div>
+
+        <div className="eng-panel eng-github">
+          <div className="eng-line">
+            <h3><Github size={20} />@{PROFILE.handle}</h3>
+            <a className="eng-btn" href={PROFILE.githubUrl} target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={15} /></a>
+          </div>
+          <dl className="eng-counts">
+            <div><dt>{zh ? 'GitHub 仓库' : 'GitHub repos'}</dt><dd><CountUpNumber value={PROFILE.githubStats.totalRepos} /></dd></div>
+            <div><dt>{zh ? '落地项目' : 'Projects'}</dt><dd><CountUpNumber value={PROJECTS.length} /></dd></div>
+            <div><dt>{zh ? '自动化用例' : 'Auto checks'}</dt><dd><CountUpNumber value={2300} suffix="+" /></dd></div>
+          </dl>
+          <h4>{zh ? '技术栈分布' : 'Technology mix'}</h4>
+          {PROFILE.githubStats.languages.map(l => (
+            <div key={l.name} className="eng-share">
+              <span>{l.name}</span><i><i style={{width: l.pct + '%'}} /></i><span>{l.pct}%</span>
+            </div>
+          ))}
+          <h4>{zh ? '2026 项目进展' : '2026 milestones'}</h4>
+          {milestones.map(([month, cn, en, more]) => (
+            <div key={month} className="eng-month">
+              <time>{'2026.' + month}</time><p>{zh ? cn : en} · {more}</p>
+            </div>
+          ))}
+          <div className="eng-actions">
+            <button className="eng-btn" onClick={copyEmail} title={zh ? '复制邮箱' : 'Copy email'} aria-live="polite">
+              {copyState === 'copied' ? <Check size={15} /> : <Copy size={15} />}
+              {copyState === 'copied' ? (zh ? '已复制邮箱' : 'Email copied') : PROFILE.email}
+            </button>
+            <button className="eng-btn" onClick={() => { soundEngine.playConfirm(); onOpenCV(); }}><FileText size={15} />CV</button>
+            <button className="eng-btn" onClick={() => { soundEngine.playTick(760); onOpenTerminal(); }} title={zh ? '打开终端' : 'Open terminal'}><Terminal size={15} /></button>
+            <a className="eng-btn" href={'mailto:' + PROFILE.email} title={zh ? '写邮件' : 'Send email'}><Mail size={15} /></a>
+            {copyState === 'error' && <span role="status">{zh ? '复制失败，请手动复制' : 'Copy failed. Select the address manually.'} {PROFILE.email}</span>}
+          </div>
+        </div>
       </div>
     </section>
   );
-};
+}

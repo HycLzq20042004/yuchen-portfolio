@@ -1,0 +1,46 @@
+.sim-cell { container-type: inline-size; color: #ebeae8; font-size: 13px; }
+.sim-tools, .sim-modes, .sim-actions, .sim-cell button, .sim-status, .sim-status span, .sim-depth {
+  display: flex; align-items: center; gap: 6px;
+}
+.sim-tools, .sim-status { justify-content: space-between; }
+.sim-tools { margin-bottom: 11px; }
+.sim-cell button {
+  border: 1px solid transparent; border-radius: 7px; justify-content: center; cursor: pointer;
+  color: #bcbdc0; padding: 0 13px; height: 34px; white-space: nowrap; font: inherit; transition: background .16s;
+}
+.sim-cell button:hover { color: #fff; background: #ffffff0d; }
+.sim-cell :focus-visible { outline: 2px solid var(--accent-main); outline-offset: 2px; }
+.sim-modes { padding: 3px; border-radius: 10px; background: #090a0b; border: 1px solid #ffffff14; gap: 2px; }
+.sim-modes button[aria-pressed=true] { background: #303135; color: #fff; border-color: #ffffff18; box-shadow: 0 1px 4px #0005; }
+.sim-modes button[aria-pressed=true] svg { color: var(--accent-main); }
+.sim-actions button { border-color: #ffffff21; }
+.sim-stage { position: relative; height: 395px; background: #080808; border-radius: 12px; }
+.sim-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; border-radius: inherit; }
+.sim-canvas:active { cursor: grabbing; }
+.sim-status, .sim-depth { position: absolute; pointer-events: none; font-size: 12px; color: #b9b9b9; }
+.sim-status { top: 15px; inset-inline: 17px; }
+.sim-status b { color: #f6f5f1; font-family: 'JetBrains Mono', monospace; }
+.sim-status i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-main); }
+.sim-status .sim-idle { background: #aaa; }
+.sim-depth { bottom: 6px; left: 50%; transform: translateX(-50%); font-size: 10px; }
+.sim-depth i { width: 70px; height: 4px; border-radius: 2px; background: linear-gradient(90deg,#663411,#ffab53,#fff4ca); }
+.sim-data { display: grid; grid-template-columns: 1.15fr 1.15fr .7fr; padding: 15px 0; color: #a2a3a7; font-size: 12px; }
+.sim-data > div { padding-left: 12%; border-left: 1px solid #ffffff1a; }
+.sim-data > div:first-child { padding-left: 0; border: 0; }
+.sim-data b { display: block; margin-top: 4px; color: #f5f3f0; font: 500 15px/1.4 'JetBrains Mono', monospace; }
+.sim-guide { border-top: 1px solid #ffffff14; padding-top: 11px; color: #aeafb2; font-size: 12px; }
+@container (max-width: 565px) {
+  .sim-actions span { display: none; }
+  .sim-actions button { width: 34px; padding: 0; }
+  .sim-modes button { padding: 0 8px; }
+  .sim-stage { height: 340px; }
+  .sim-data { grid-template-columns: 1fr 1.15fr auto; font-size: 11px; padding: 11px 0; }
+  .sim-data > div { padding-left: 8px; }
+  .sim-data b { font-size: clamp(10px, 3.2cqw, 13px); letter-spacing: -.4px; }
+}
+@container (max-width: 390px) {
+  .sim-modes button svg { display: none; }
+  .sim-modes button { min-width: 47px; padding: 0 5px; font-size: 12px; }
+  .sim-status { inset-inline: 11px; top: 10px; font-size: 11px; }
+  .sim-data > div { border: none; padding-left: 0; }
+}

@@ -1,579 +1,312 @@
-import React, { useMemo, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowUpRight, ExternalLink, FlaskConical, Github, Globe, Lock, Sparkles, Layers } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUpRight, Play, Box, Check, GitBranch, Moon, Plane, Search, Github, Globe, LayoutGrid, List } from 'lucide-react';
 import { Lang, ProjectCategory, ProjectItem, PROJECTS } from '../data/portfolioData';
 import { SpotlightCard } from './SpotlightCard';
 import { soundEngine } from '../utils/sound';
 
+import './ProjectCovers.css';
+
 interface ProjectsSectionProps {
   lang: Lang;
   highlightedIds?: string[];
-  onSelectProject: (p: ProjectItem) => void;
+  onSelectProject: (p: ProjectItem, view?: 'overview' | 'lab' | 'simulation') => void;
 }
 
-const ACCENT_MAP: Record<ProjectItem['accent'], string> = {
-  cyan: 'text-cyan-300 border-cyan-400/55 bg-[#050811]/88 shadow-md',
-  amber: 'text-amber-300 border-amber-400/55 bg-[#050811]/88 shadow-md',
-  emerald: 'text-emerald-300 border-emerald-400/55 bg-[#050811]/88 shadow-md',
-  rose: 'text-rose-300 border-rose-400/55 bg-[#050811]/88 shadow-md',
-  violet: 'text-violet-300 border-violet-400/55 bg-[#050811]/88 shadow-md',
+function CoverArt({ id }: { id: string }) {
+  if (id === 'chartqa-lora') {
+    return <>
+      <text x="24" y="31" fontSize="16" fontWeight="600">ChartQA</text>
+      <text className="art-label" x="345" y="31" textAnchor="end">Accuracy (%)</text>
+      {[75, 80, 85].map(t => <g key={t} transform={'translate(' + (89 + (t - 75) * 19) + ' 0)'}>
+        <line y1="49" y2="159" stroke="#ffffff35" strokeDasharray="3 4"/>
+        <text y="178" textAnchor="middle" className="art-label">{t}</text>
+      </g>)}
+      {[76.48, 82.72, 83.24, 83.04].map((score, i) =>
+        <g key={score} transform={'translate(0 ' + (60 + 29*i) + ')'} fill={i === 2 ? 'var(--accent-main)' : '#cbcdd1'}>
+          <text x="24" y="4" fontSize="12">{i ? 'Exp ' + i : 'Base'}</text>
+          <rect x="89" y="-7" width={(score - 75)*19} height="14" rx="3"/>
+          <text x="345" y="5" textAnchor="end" fontFamily="var(--mono)" fontSize="14">{score.toFixed(2)}</text>
+        </g>)}
+    </>;
+  }
+
+  if (id === 'agentscope-fyp') {
+    // Project folders spread over a tilted globe, with one selected branch.
+    const paths = [
+      'M188 100L133 61L150 33 M133 61L95 84L111 131L163 160L188 100',
+      'M133 61L178 74L188 100L145 118L111 131 M145 118L95 84 M133 61L145 118',
+      'M188 100L213 51L247 37 M213 51L178 74L150 33L217 14L213 51',
+      'M238 132L213 160L163 160L184 186L213 160 M238 132L286 95',
+      'M188 100L238 132L286 129 M238 132L228 86L286 95 M188 100L228 86L247 37',
+    ];
+    return <g>
+      <g transform="rotate(-18 188 100)" stroke="#fff" strokeOpacity="0.18" fill="none">
+        <circle cx="188" cy="100" r="90"/>
+        {[30,61,80].map(r => <g key={r}>
+          <ellipse cx="188" cy="100" rx={r} ry="90"/>
+          <ellipse cx="188" cy="100" rx="90" ry={r}/>
+        </g>)}
+        <ellipse cx="188" cy="100" rx="154" ry="34" strokeDasharray="4 4"/>
+      </g>
+      {paths.map((d,i) => <path key={d} stroke={i === 4 ? 'var(--accent-main)' : '#ccced2'} strokeWidth={i === 4 ? 2.5 : 1.2} fill="none" d={d}/>)}
+      {[[133,61],[150,33],[95,84],[111,131],[163,160],[178,74],[145,118],[213,51],[217,14],[213,160],[184,186],
+        [247,37],[238,132],[286,129],[228,86],[286,95],[188,100]].map(([x,y],i) =>
+          <circle key={i} cx={x} cy={y} r={i === 16 ? 10 : i % 3 === 0 ? 6 : 4} fill={i < 11 ? '#ededec' : 'var(--accent-main)'} stroke="#17181a" strokeWidth="2"/>)}
+    </g>;
+  }
+
+  if (id === 'piper-reach') {
+    return <g fill="none" strokeLinecap="round" transform="translate(18 -8)">
+      {[0,1,2,3].map(i => <g key={i} opacity={i === 3 ? 1 : .16 + .14*i}>
+        <path d={'M86 169L' + (55+22*i) + ' ' + (90-12*i) + 'L' + (147+22*i) + ' ' + (42+9*i)}
+          stroke="#ddd" strokeWidth="17"/>
+        <circle cx={55+22*i} cy={90-12*i} r="10" fill="#292a30" stroke="white" strokeWidth="6"/>
+      </g>)}
+      <path d="M47 180H125 M77 173H97" stroke="#eee" strokeWidth="10"/>
+      <path d="M207 69L234 89L248 76 M207 69L231 43L249 54" stroke="white" strokeWidth="7"/>
+      <path d="M250 65H307 M278 38V90" stroke="var(--accent-main)" strokeWidth="1.5"/>
+      <circle cx="278" cy="65" r="17" fill="var(--accent-main)" fillOpacity=".35" stroke="var(--accent-main)" strokeWidth="2"/>
+      <path d="M147 42Q251 27 278 65" stroke="var(--accent-main)" strokeWidth="2" strokeDasharray="3 6"/>
+    </g>;
+  }
+
+  if (id === 'la-vitrine') {
+    return <>
+      {[0,1,2].map(i => <g key={i} transform={'translate(' + (45 + i*105) + ' 22)'} stroke={i === 1 ? 'var(--accent-main)' : '#bfc0c2'} strokeWidth="2">
+        <path d="M21 52V36a15 15 0 1 1 30 0v16" fill="none"/>
+        <path d={['M5 41H67L72 100H0Z','M1 42H71V99H1Z','M2 42H70Q80 93 36 99Q-8 93 2 42Z'][i]} fill={i === 1 ? 'var(--accent-main)' : '#252629'} fillOpacity=".7" />
+        <path d="M5 46L36 67L67 46" fill="none"/>
+        <rect x="31" y="63" width="10" height="6" rx="2" fill="white"/>
+      </g>)}
+      <path d="M37 154H335" stroke="#939395"/>
+      {Array.from({length:31},(_,i)=><path key={i} d={'M'+(37+9.93*i)+' 154v'+(i%5 ? 5 : 12)} stroke="#aaa"/>)}
+      <circle cx="186" cy="154" r="7" fill="var(--accent-main)"/>
+    </>;
+  }
+
+  if (id === 'blackboard') {
+    return <g fill="none" strokeLinecap="round" strokeWidth="3">
+      <path d="M43 104C81 66 97 44 99 58S55 145 99 111S149 45 145 68S112 142 175 108S236 27 211 51S151 159 245 108Q287 80 296 65M83 148Q184 122 258 138" stroke="#eee"/>
+      <path d="M85 159Q183 135 265 148 M277 49L275 27 M292 57L308 32 M309 68L335 60" stroke="var(--accent-main)"/>
+      <rect x="283" y="159" width="51" height="10" rx="3" fill="var(--accent-main)" transform="rotate(-16 283 159)"/>
+    </g>;
+  }
+
+  if (id === 'apocalypse-godot') {
+    return <g>
+      <circle cx="235" cy="98" r="60" fill="var(--accent-main)"/>
+      {[[120,'#47484a'],[148,'#313234'],[170,'#202022']].map(([base,color]) => (
+        <g key={base} fill={String(color)}>
+          {Array.from({length:47},(_,i) => <rect key={i} x={i*8} y={Number(base)+Math.round(5*Math.sin(i*.21+Number(base)))*6} width="8.1" height="120"/>)}
+        </g>
+      ))}
+      <g fill="#111214">
+        {[35,86,299,325].map(x => <path key={x} transform={'translate('+x+' '+(x%11*4)+')'} d="M0 172V90h-18l12-18h-6L4 42l16 30h-6l12 18H8v82Z"/>)}
+        <path d="M119 174L170 97H223L269 174Z"/>
+      </g>
+      <path d="M147 174L171 121L189 174Z" fill="var(--accent-main)" opacity=".7"/>
+    </g>;
+  }
+
+  if (id === 'memory-journal-suite') {
+    return <>{[-12,11].map((a,i) => <g key={a} transform={'translate(' + (66+104*i) + ' 27) rotate(' + a + ' 63 72)'}>
+      <rect width="126" height="145" rx="3" fill="#e1ddd4" stroke="#202125"/>
+      <rect width="107" height="104" x="10" y="10" fill={i ? '#38393c' : '#18191b'}/>
+      <circle cx={i ? 79 : 46} cy="43" r="20" fill="var(--accent-main)"/>
+      <path d="M10 83L41 62L65 78L89 58L117 87V114H10Z" fill="#858687"/>
+      <path d="M10 80Q61 107 117 71V114H10Z" fill="#222325"/>
+      <path d="M17 132Q58 123 75 130" stroke="#555" strokeWidth="2" fill="none"/>
+    </g>)}</>;
+  }
+
+  const labels: Record<string, string[]> = {
+    'harness-lab': ['Codex', 'OpenCode', 'CLI'],
+    'codex-nightshift': ['Schedule', 'Run', 'Review'],
+    'dont-forget': ['Passport', 'Boarding pass', 'Luggage'],
+    'quickshelf': ['Alt + Q', 'Notes', 'Services'],
+  };
+  const icons = { 'harness-lab': GitBranch, 'codex-nightshift': Moon, 'dont-forget': Plane, quickshelf: Search };
+  const Icon = icons[id as keyof typeof icons] ?? Box;
+  return <>
+    <Icon x="49" y="60" width="79" height="79" stroke="var(--accent-main)" strokeWidth={1.25}/>
+    {(labels[id] ?? []).map((name,i) => (
+      <g key={name} transform={'translate(159 ' + (34+46*i) + ')'}>
+        <rect width="175" height="38" rx="9" fill={i === 1 ? 'var(--accent-aura)' : '#252629'} stroke={i === 1 ? 'var(--accent-main)' : '#ffffff20'}/>
+        <Check x="12" y="11" width="16" height="16" stroke={i === 1 ? 'var(--accent-main)' : '#999'}/>
+        <text x="40" y="24" fontSize="15">{name}</text>
+      </g>
+    ))}
+  </>;
+}
+
+const categories = [
+  { id: 'featured', zh: '精选', en: 'Featured' },
+  { id: 'interactive', zh: '可交互', en: 'Interactive' },
+  { id: 'all', zh: '全部', en: 'All' },
+  { id: 'robotics', zh: '机器人', en: 'Robotics' },
+  { id: 'agentic', zh: '智能体与模型', en: 'AI' },
+  { id: 'games', zh: '游戏', en: 'Games' },
+  { id: 'apps', zh: '应用', en: 'Apps' },
+  { id: 'cinema', zh: '短片', en: 'Film' },
+] as const;
+
+const featuredOrder = ['piper-robotics', 'cantolife', '8am-short-film', 'agentscope-fyp', 'oaths-shattered-lands', 'chartqa-lora'];
+const showcase = featuredOrder.map(id => PROJECTS.find(p => p.id === id)).filter(p => p !== undefined);
+
+export const projectNames: Record<string, { zh: string; en: string }> = {
+  'piper-robotics': { zh: 'PiPER 双臂数字孪生', en: 'PiPER Bimanual Digital Twin' },
+  'cantolife': { zh: '粤境人生 CantoLife', en: 'CantoLife' },
+  '8am-short-film': { zh: '8:00 AM · 内卷循环', en: '8:00 AM · The Involution Loop' },
+  'agentscope-fyp': { zh: 'AgentScope 智能体工作台', en: 'AgentScope' },
+  'oaths-shattered-lands': { zh: '裂土之誓', en: 'Oaths of the Shattered Lands' },
+  'chartqa-lora': { zh: 'ChartQA 多模态微调', en: 'ChartQA Multimodal Fine-Tuning' },
+  'piper-mujoco-twin': { zh: 'PiPER 远程示教台', en: 'PiPER Teleoperation' },
+  'piper-reach': { zh: 'PiPER 强化学习', en: 'PiPER Robot Learning' },
+  'bird-rush': { zh: '柳树谷庄园', en: 'Bird Rush' },
+  'bird-rush-cocos': { zh: '柳树谷 · 微信小游戏', en: 'Bird Rush on WeChat' },
+  'la-vitrine': { zh: 'LA VITRINE 预算橱窗', en: 'La Vitrine' },
+  'dont-forget': { zh: '别忘啦', en: 'Don’t Forget' },
+  'apocalypse-godot': { zh: '末日营地 · 无限生存', en: 'Apocalypse Camp' },
+  'tiny-break': { zh: '桌边小憩', en: 'Tiny Break' },
+  'blackboard': { zh: '小黑板', en: 'Blackboard' },
+  'quickshelf': { zh: '快捷盒 QuickShelf', en: 'QuickShelf' },
+  'hajimi-clock': { zh: '哈基米闹钟', en: 'Hajimi Clock' },
+  'intel-center': { zh: '个人情报中心', en: 'Personal Intel Center' },
+  'memory-journal-suite': { zh: '吃好饭与恋爱手账', en: 'Memory Journals' },
+  'worldcup-and-opencode': { zh: '轻投 VoteHub', en: 'VoteHub' },
+  'harness-lab': { zh: 'Harness Lab 智能体评测', en: 'Harness Lab' },
+  'foam-glider': { zh: '纸翼 · 手抛滑翔机', en: 'Paperwing Glider' },
+  'codex-nightshift': { zh: 'Codex 夜间值守', en: 'Codex NightShift' },
 };
 
-/* Bespoke procedural schematic thumbnails for projects without raw PNG captures */
-const ProceduralCover: React.FC<{ project: ProjectItem }> = ({ project }) => {
-  if (project.id === 'agentscope-fyp') {
-    return (
-      <div className="w-full h-full bg-gradient-to-br from-[#071915] via-[#08121f] to-[#050912] px-4 pt-12 pb-4 flex flex-col justify-between relative overflow-hidden">
-        <svg viewBox="0 0 320 120" className="w-full h-32">
-          <g stroke="#10b981" strokeOpacity="0.45" strokeWidth="1.5" fill="none">
-            <path d="M55,60 C95,60 95,26 140,26" />
-            <path d="M55,60 C95,60 95,60 140,60" />
-            <path d="M55,60 C95,60 95,94 140,94" />
-            <path d="M210,26 C235,26 235,44 260,44" />
-            <path d="M210,60 C235,60 235,44 260,44" />
-            <path d="M210,94 C235,94 235,84 260,84" />
-          </g>
-          {[
-            { x: 14, y: 46, w: 50, l: 'FYP CORE', c: '#22d3ee' },
-            { x: 140, y: 14, w: 72, l: 'SPEC TREE', c: '#10b981' },
-            { x: 140, y: 48, w: 72, l: 'SQLITE DB', c: '#10b981' },
-            { x: 140, y: 82, w: 72, l: 'MEMOIR', c: '#f59e0b' },
-            { x: 256, y: 32, w: 54, l: 'AUDIT', c: '#38bdf8' },
-            { x: 256, y: 72, w: 54, l: 'SYNC', c: '#34d399' },
-          ].map((n) => (
-            <g key={n.l}>
-              <rect x={n.x} y={n.y} width={n.w} height="24" rx="5" fill="#0b1320" stroke={n.c} strokeWidth="1.2" />
-              <text x={n.x + n.w / 2} y={n.y + 15} fill="#e2e8f0" fontSize="8" fontFamily="JetBrains Mono" textAnchor="middle">
-                {n.l}
-              </text>
-            </g>
-          ))}
-        </svg>
-        <div className="text-[10px] font-mono text-slate-400 flex justify-between">
-          <span>3D Globe + MCP · PORT 5189</span>
-          <span className="text-emerald-300">Phase 7C · Checkpoints</span>
-        </div>
-      </div>
-    );
-  }
+const captions: Record<string, { zh: string; en: string }> = {
+  'piper-robotics': {
+    zh: '在 Isaac Sim 中让双臂抓住衣角，展开揉成一团的 T 恤，再收袖、折叠、检查结果。',
+    en: 'Two robot arms unfold a crumpled T-shirt, tuck in the sleeves and check the final fold.',
+  },
+  'cantolife': {
+    zh: '从深水埗逛到铜锣湾，在 13 家老店练习粤语。离线语音识别能帮你核对发音。',
+    en: 'Explore six Hong Kong districts and practise Cantonese with offline voice recognition.',
+  },
+  '8am-short-film': {
+    zh: '港大学生 Emily 又一次在 07:55 醒来。这部悬疑短片从 24 组分镜开始。',
+    en: 'Emily wakes up at 7:55 again. Step through the storyboards behind this short film.',
+  },
+  'agentscope-fyp': {
+    zh: '我的港大毕业设计。用三维视图浏览项目目录，审查智能体提出的改动。',
+    en: 'My HKU final-year project maps project folders and tracks AI agent edits.',
+  },
+  'oaths-shattered-lands': {
+    zh: '与三座中立营地结盟，合力抵御四路攻城。每一次谈判都会影响后续遭遇。',
+    en: 'Ally with three neutral camps to defend against a siege on four fronts.',
+  },
+  'chartqa-lora': {
+    zh: '在单张 16 GB 显卡上微调视觉语言模型，将图表问答准确率从 76.48% 提到 83.24%。',
+    en: 'Fine-tuning on a 16 GB GPU lifted chart question accuracy from 76.48% to 83.24%.',
+  },
+  'piper-mujoco-twin': { zh: '在 MuJoCo 中查看双臂动作、三路深度图与实时关节数据，测试远端模型的控制指令。', en: 'Inspect three depth feeds and joint telemetry while testing remote policies in MuJoCo.' },
+  'piper-reach': { zh: '并行训练 512 个仿真环境，让机械臂学习到达目标、视觉抓放和双臂抓球。', en: 'Train across 512 parallel environments to reach, pick, place and catch a ball.' },
+  'bird-rush': { zh: '开车穿过乡间公路，与好友联机探索 18 处地标，经营自己的庄园和酒窖。', en: 'Drive country roads, visit 18 landmarks with a friend and build your own estate.' },
+  'bird-rush-cocos': { zh: '把柳树谷搬进微信。走进小镇商铺，亲手铺路，给两层新家分间、摆家具。', en: 'Explore the town on WeChat, lay paths and furnish a two-storey home.' },
+  'la-vitrine': { zh: '拖动价格标尺，查看 9 个品牌的 47 款手袋中哪些在预算内，哪些只差一点。', en: 'Move a budget slider to browse 47 bags across nine brands.' },
+  'dont-forget': { zh: '从车票或机票截图识别行程。出门前，手机会逐项读出还没准备好的东西。', en: 'Read tickets from screenshots and hear a spoken checklist before leaving.' },
+  'apocalypse-godot': { zh: '用 Godot 重制像素生存策略游戏，把游戏规则拆到 23 张数据表里。', en: 'A pixel survival strategy game rebuilt in Godot with 23 data tables.' },
+  'tiny-break': { zh: '用代码画出 12 只会长大的桌宠。为它们布置小屋，还能一起拍张全家福。', en: 'Raise 12 code-drawn pets, decorate their home and take a family portrait.' },
+  'blackboard': { zh: '随手画草图，粘贴截图做批注，切换标签就能回到上一次的思路。', en: 'Sketch, paste screenshots and pick up where you left off in saved tabs.' },
+  'quickshelf': { zh: '按下 Alt + Q，用拼音找文件，写下速记，或查看本地服务的运行状态。', en: 'Press Alt + Q to search with Pinyin, jot down notes or check local services.' },
+  'hajimi-clock': { zh: '悬浮在桌面边缘的番茄钟，能朗读日程、在演示时静音，还能生成每周复盘。', en: 'A desktop timer with spoken reminders, presentation mode and weekly reports.' },
+  'intel-center': { zh: '把技术动态、论文和求职截止日期放在同一页，保留来源，方便回看。', en: 'A local feed of technical news, research and career deadlines with sources.' },
+  'memory-journal-suite': { zh: '把一顿饭、一次约会的照片和文字排成杂志长图，原始素材保存在本机。', en: 'Turn meals and dates into illustrated journal pages with locally stored photos.' },
+  'worldcup-and-opencode': { zh: '从好友猜比分到匿名投票，用一条链接分享题目，再把结果导出成海报。', en: 'Share polls and score predictions by link and export the results as a poster.' },
+  'harness-lab': { zh: '让多个编程智能体独立完成同一任务，对比验收结果、耗时和成本。', en: 'Compare coding agents on the same task by test results, time and cost.' },
+  'foam-glider': { zh: '输入机翼参数，用 Python 生成可打印的翼托、试配块和装配蓝图。', en: 'Generate printable wing mounts, fit samples and assembly plans in Python.' },
+  'codex-nightshift': { zh: '睡前安排多个项目错峰执行，第二天在同一块看板查看运行结果。', en: 'Stagger project runs overnight and review results in one morning dashboard.' },
+};
 
-  if (project.id === 'la-vitrine') {
-    return (
-      <div className="w-full h-full bg-gradient-to-br from-[#19130b] via-[#120e12] to-[#08090f] px-4 pt-10 pb-3.5 flex flex-col justify-between">
-        <div className="space-y-2">
-          <div className="text-base tracking-[0.26em] text-amber-100/95 font-serif text-center">LA VITRINE</div>
-          <div className="relative h-2 rounded-full bg-slate-800 overflow-hidden">
-            <div className="h-full w-3/5 bg-gradient-to-r from-emerald-400 via-amber-300 to-amber-500 rounded-full" />
-          </div>
-          <div className="flex justify-between text-[9px] font-mono text-slate-400">
-            <span>$1,450 MIN</span>
-            <span className="text-amber-300">▲ YOUR BUDGET</span>
-            <span>$12,000+</span>
-          </div>
-        </div>
-        <div className="flex justify-between text-[10px] font-mono text-slate-400">
-          <span>9 HOUSES · 47 BAGS</span>
-          <span className="text-amber-300/80">5 CURRENCIES</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (project.id === 'blackboard') {
-    return (
-      <div className="w-full h-full bg-[#1a130b] px-3 pt-10 pb-3 flex flex-col">
-        <div className="flex-1 rounded-lg bg-[#163327] border-2 border-amber-800/70 px-3 py-2 flex flex-col justify-between">
-          <svg viewBox="0 0 240 52" className="w-full h-12">
-            <path d="M16,38 Q60,8 108,30 T218,18" fill="none" stroke="#fde047" strokeWidth="2.5" strokeLinecap="round" />
-            <rect x="134" y="10" width="66" height="28" rx="3" fill="none" stroke="#67e8f9" strokeWidth="1.6" strokeDasharray="4 3" />
-          </svg>
-          <div className="flex items-center justify-between">
-            <div className="flex gap-1.5">
-              {['#f8fafc', '#fde047', '#67e8f9', '#86efac', '#fda4af'].map((c) => (
-                <span key={c} className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: c }} />
-              ))}
-            </div>
-            <span className="text-[9px] font-mono text-emerald-200/80">CHALK · MEMO · Ctrl+Alt+B</span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (project.id === 'tiny-break') {
-    return (
-      <div className="w-full h-full bg-gradient-to-br from-[#1b1409] via-[#111522] to-[#080b12] px-4 pt-10 pb-3 flex items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="text-[10px] font-mono text-amber-300">ZERO-BITMAP C#</div>
-          <div className="text-xs font-mono text-slate-200">220×220 Transparent</div>
-          <div className="text-[10px] font-mono text-slate-400">12 Procedural Pets · v2.0.0</div>
-        </div>
-        <svg viewBox="0 0 100 100" className="w-16 h-16 shrink-0">
-          <polygon points="24,42 30,18 46,34" fill="#fbbf24" />
-          <polygon points="76,42 70,18 54,34" fill="#fbbf24" />
-          <ellipse cx="50" cy="60" rx="28" ry="24" fill="#f59e0b" />
-          <ellipse cx="50" cy="66" rx="16" ry="13" fill="#fef3c7" />
-          <circle cx="40" cy="54" r="3.2" fill="#0f172a" />
-          <circle cx="60" cy="54" r="3.2" fill="#0f172a" />
-          <path d="M44 63 Q50 68 56 63" stroke="#0f172a" strokeWidth="2" fill="none" strokeLinecap="round" />
-        </svg>
-      </div>
-    );
-  }
-
-  if (project.id === 'piper-reach') {
-    return (
-      <div className="w-full h-full bg-gradient-to-br from-[#06181a] via-[#091220] to-[#050912] px-4 pt-11 pb-3.5 flex flex-col justify-between dot-matrix">
-        <div className="flex items-center justify-between gap-2">
-          <div className="space-y-0.5">
-            <div className="text-[10px] font-mono text-emerald-300">ISAAC LAB v3.0 · NEWTON</div>
-            <div className="text-xs font-mono font-bold text-white">512 Parallel Envs PPO</div>
-          </div>
-          <div className="grid grid-cols-4 gap-1">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <span
-                key={i}
-                className={`w-2.5 h-2.5 rounded-xs border ${
-                  i % 3 === 0 ? 'bg-cyan-400/50 border-cyan-300' : 'bg-emerald-400/30 border-emerald-400/60'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-          <span>Reach · Pick-Place · Vision · Dual-Ball</span>
-          <span className="text-cyan-300">60/120 Hz</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (project.id === 'harness-lab') {
-    return (
-      <div className="w-full h-full bg-gradient-to-br from-[#061816] via-[#091220] to-[#050912] px-4 pt-11 pb-3.5 flex flex-col justify-between dot-matrix">
-        <div className="grid grid-cols-3 gap-1.5 font-mono text-[9px]">
-          {[
-            { name: 'CODEX', score: '94 pts', c: 'border-cyan-400/60 text-cyan-200' },
-            { name: 'OPENCODE', score: '91 pts', c: 'border-emerald-400/60 text-emerald-200' },
-            { name: 'CLI RUN', score: '88 pts', c: 'border-amber-400/60 text-amber-200' },
-          ].map((col) => (
-            <div key={col.name} className={`rounded-lg bg-slate-950/90 border px-2 py-2 text-center ${col.c}`}>
-              <div className="font-bold">{col.name}</div>
-              <div className="text-[8px] opacity-75 mt-0.5">WORKTREE</div>
-              <div className="mt-1 text-white font-semibold">{col.score}</div>
-            </div>
-          ))}
-        </div>
-        <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-          <span>TASK-CONTRACT: DENY-WINS</span>
-          <span className="text-emerald-300">BUN ARENA</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Generic crisp telemetry blueprint fallback for QuickShelf / Dont Forget / Apocalypse Godot / Memory Suite
-  return (
-    <div className="w-full h-full bg-gradient-to-br from-[#0a1222] via-[#090d18] to-[#060911] px-4 pt-11 pb-3.5 flex flex-col justify-between dot-matrix">
-      <div className="grid grid-cols-3 gap-1.5">
-        {project.tech.slice(0, 3).map((t) => (
-          <div
-            key={t}
-            className="px-2 py-2 rounded-lg bg-slate-900/90 border border-slate-700/70 text-[10px] font-mono text-slate-200 text-center truncate"
-          >
-            {t}
-          </div>
-        ))}
-      </div>
-      <div className="flex items-center justify-between text-[10px] font-mono text-slate-400">
-        <span>{project.metrics[0]?.value}</span>
-        <span className="text-emerald-400">LOCAL-FIRST VERIFIED</span>
-      </div>
-    </div>
+export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: ProjectsSectionProps) {
+  const zh = lang === 'zh';
+  const [filter, setFilter] = useState<ProjectCategory | 'featured' | 'interactive'>('featured');
+  const [list, setList] = useState(false);
+  const items = filter === 'featured' ? showcase : filter === 'all' ? PROJECTS : PROJECTS.filter(
+    p => filter === 'interactive' ? p.miniLab !== 'none' : p.category === filter
   );
-};
-
-export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
-  lang,
-  highlightedIds = [],
-  onSelectProject,
-}) => {
-  const [filter, setFilter] = useState<ProjectCategory>('all');
-
-  const categories: { id: ProjectCategory; label: { zh: string; en: string } }[] = [
-    { id: 'all', label: { zh: '全部作品', en: 'ALL' } },
-    { id: 'robotics', label: { zh: '具身机器人', en: 'ROBOTICS' } },
-    { id: 'agentic', label: { zh: 'VLM & 智能体', en: 'VLM & AI' } },
-    { id: 'games', label: { zh: '独立游戏', en: 'INDIE GAMES' } },
-    { id: 'apps', label: { zh: '跨端应用', en: 'APPS & TOOLS' } },
-    { id: 'cinema', label: { zh: 'AI 电影短片', en: 'AI CINEMA' } },
-  ];
-
-  const counts = useMemo(() => {
-    const map: Record<string, number> = { all: PROJECTS.length };
-    for (const p of PROJECTS) {
-      map[p.category] = (map[p.category] || 0) + 1;
-    }
-    return map;
-  }, []);
-
-  const filtered = useMemo(() => {
-    if (filter === 'all') return PROJECTS;
-    return PROJECTS.filter((p) => p.category === filter);
-  }, [filter]);
-
-  const featured = filtered.filter((p) => p.featured);
-  const regular = filtered.filter((p) => !p.featured);
 
   return (
-    <section id="projects" className="relative py-20 sm:py-24 px-4 sm:px-6 max-w-7xl mx-auto">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 font-mono text-xs mb-3">
-            <Layers className="w-3.5 h-3.5" />
-            <span>{lang === 'zh' ? `PROJECT CONSTELLATION // ${PROJECTS.length} 个真实落地系统` : `PROJECT CONSTELLATION // ${PROJECTS.length} SHIPPED SYSTEMS`}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white">
-            {lang === 'zh' ? '做过的项目星阵' : 'Built & Shipped Systems'}
-          </h2>
-          <p className="text-sm sm:text-base text-slate-400 mt-2 max-w-2xl">
-            {lang === 'zh'
-              ? '从 Isaac Sim 6.2 闭环双臂 T 恤展开整叠、MuJoCo VLA、参数化 CAD 滑翔机、Qwen3.5-2B ChartQA 消融，到 AgentScope 3D 架构球、harness-lab 并行竞技场、Godot 4.7 六区香港 3D 粤语 RPG、Cocos v0.8.8 与 AI 短片——点击卡片检视档案，带「交互实验室」标签的项目可直接在网页内把玩！'
-              : 'Spanning Isaac Sim 6.2 closed-loop T-shirt folding, MuJoCo VLA, parametric CAD/STL gliders, Qwen3.5-2B ChartQA LoRA, AgentScope 3D Globe, harness-lab Parallel Arena, Godot 4.7 6-district HK Cantonese RPG, Cocos v0.8.8 & AI cinema. Click any card for dossiers & live embedded labs.'}
-          </p>
+    <section id="projects">
+      <div className="folio-section-head project-tools">
+        <h2>{zh ? '项目集' : 'Projects'}</h2>
+        <div className="project-categories">
+          {categories.map(cat => (
+            <button key={cat.id} aria-pressed={filter === cat.id}
+              onClick={() => { setFilter(cat.id); soundEngine.playTick(720); }}>
+              {cat[lang]} {cat.id === 'all' && <small>{PROJECTS.length}</small>}
+            </button>
+          ))}
         </div>
-
-        {/* Animated Category Filter Bar with layoutId sliding indicator */}
-        <div className="flex flex-wrap lg:flex-nowrap gap-1.5 shrink-0">
-          {categories.map((cat) => {
-            const active = filter === cat.id;
-            return (
-              <button
-                key={cat.id}
-                onClick={() => {
-                  soundEngine.playTick(active ? 540 : 720);
-                  setFilter(cat.id);
-                }}
-                className={`relative px-2.5 py-1.5 rounded-lg font-mono text-[11px] whitespace-nowrap transition-colors cursor-pointer border border-transparent ${
-                  active
-                    ? 'text-cyan-100'
-                    : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="active-filter-pill"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute inset-0 rounded-lg bg-cyan-500/20 border border-cyan-400/70 shadow-[0_0_16px_var(--accent-shadow)]"
-                  />
-                )}
-                <span className="relative z-10">
-                  {cat.label[lang]}{' '}
-                  <span className={active ? 'text-cyan-300' : 'text-slate-500'}>({counts[cat.id] || 0})</span>
-                </span>
-              </button>
-            );
-          })}
+        <div className="view-switch">
+          <button aria-label={zh ? '网格视图' : 'Grid view'} title={zh ? '网格视图' : 'Grid view'}
+            aria-pressed={!list} onClick={() => setList(false)}><LayoutGrid size={17}/></button>
+          <button aria-label={zh ? '列表视图' : 'List view'} title={zh ? '列表视图' : 'List view'}
+            aria-pressed={list} onClick={() => setList(true)}><List size={19}/></button>
         </div>
       </div>
 
-      {/* Flagship Bento Row (2 + 3 balanced editorial layout for 5 flagships) */}
-      <AnimatePresence mode="popLayout">
-      {featured.length > 0 && (
-        <motion.div
-          key={`feat-${filter}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className={`grid grid-cols-1 gap-5 mb-6 ${
-            featured.length === 5 ? 'lg:grid-cols-6' : 'lg:grid-cols-2'
-          }`}
-        >
-          {featured.map((p, idx) => {
-            const isHighlighted = highlightedIds.includes(p.id);
-            const bentoSpan =
-              featured.length === 5 ? (idx < 2 ? 'lg:col-span-3' : 'lg:col-span-2') : '';
-            const compactFlagship = featured.length === 5 && idx >= 2;
-            return (
-              <SpotlightCard
-                key={p.id}
-                onClick={() => {
-                  soundEngine.playConfirm();
-                  onSelectProject(p);
-                }}
-                className={`group cursor-pointer overflow-hidden flex flex-col ${bentoSpan} ${
-                  isHighlighted ? 'ring-2 ring-cyan-400/80' : ''
-                }`}
-              >
-                {/* Visual Cover */}
-                <div
-                  className={`relative w-full overflow-hidden border-b border-slate-800/80 bg-slate-950 ${
-                    compactFlagship ? 'h-48 sm:h-52' : 'h-56 sm:h-64'
-                  }`}
-                >
-                  {p.coverImage ? (
-                    <img
-                      src={p.coverImage}
-                      alt={p.title[lang]}
-                      className={`w-full h-full group-hover:scale-105 transition-transform duration-500 ${
-                        p.id === 'chartqa-lora'
-                          ? 'object-contain bg-[#f8fafc] pt-10 pb-2 px-3'
-                          : 'object-cover'
-                      }`}
-                    />
-                  ) : (
-                    <ProceduralCover project={p} />
+      <div className={'work-cards ' + (list ? 'list' : 'grid-view')} key={filter}>
+        {items.map(p => {
+          const name = (projectNames[p.id] || p.title)[lang];
+          const image = p.id === 'piper-robotics' ? './assets/piper-workcell.png' : p.coverImage;
+          return (
+            <SpotlightCard key={p.id} tilt={!list}
+              className={'work-card' + (highlightedIds.includes(p.id) ? ' matched' : '')}>
+              {!list && <div className="work-image" aria-hidden="true">
+                {image && p.id !== 'chartqa-lora'
+                  ? <img alt="" src={image} loading="lazy" decoding="async" className={
+                      ['foam-glider', 'tiny-break'].includes(p.id) ? 'contain' : ''
+                    }/>
+                  : <svg aria-hidden="true" className="project-art" viewBox="0 0 372 200">
+                      <CoverArt id={p.id}/>
+                    </svg>}
+              </div>}
+              <div className="work-info">
+                <div className="work-type">
+                  <span>{p.code}</span>
+                  {categories.find(c => c.id === p.category)?.[lang]}
+                </div>
+                <h3>
+                  <button title={p.title[lang]} onClick={() => { soundEngine.playConfirm(); onSelectProject(p); }}>
+                    <span>{name}</span>
+                    <ArrowUpRight size={19} />
+                  </button>
+                </h3>
+                {!list && <p>{(captions[p.id] || p.summary)[lang]}</p>}
+                <div className="work-links">
+                  <span>{p.tech.slice(0, 2).join(' · ')}</span>
+                  {p.miniLab !== 'none' && (
+                    <button className="project-try" aria-label={(zh ? '体验 ' : 'Try ') + name}
+                      onClick={() => {
+                        soundEngine.playConfirm();
+                        onSelectProject(p, p.miniLab === 'piper-rgbd' ? 'simulation' : 'lab');
+                      }}>
+                      <Play size={12} fill="currentColor"/>{zh ? '体验' : 'Try'}
+                    </button>
                   )}
-                  <div
-                    className={`absolute inset-0 pointer-events-none ${
-                      p.id === 'chartqa-lora'
-                        ? 'bg-gradient-to-t from-[#080c15]/30 via-transparent to-[#050811]/35'
-                        : 'bg-gradient-to-t from-[#080c15] via-transparent to-black/25'
-                    }`}
-                  />
-                  {/* Top Badges */}
-                  <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                    <span className={`px-2.5 py-0.5 rounded-md border text-[11px] font-mono backdrop-blur-md ${ACCENT_MAP[p.accent]}`}>
-                      {p.code} · {lang === 'zh' ? '旗舰代表作' : 'FLAGSHIP'}
-                    </span>
-                    {p.miniLab !== 'none' && (
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#050811]/88 border border-cyan-400/65 text-cyan-200 text-[11px] font-mono backdrop-blur-md shadow-md flex items-center gap-1">
-                        <FlaskConical className="w-3 h-3 text-cyan-300" />
-                        {lang === 'zh' ? '内置交互实验室' : 'LIVE LAB'}
-                      </span>
-                    )}
-                  </div>
+                  {p.liveUrl && <a href={p.liveUrl} target="_blank" rel="noreferrer" title={zh ? '打开在线版' : 'Live demo'}><Globe size={16}/></a>}
+                  {p.extraLinks?.filter(link => link.kind === 'live').map(link =>
+                    <a key={link.url} href={link.url} title={link.label[lang]} target="_blank" rel="noreferrer"><Globe size={16}/></a>)}
+                  {p.githubUrl && <a href={p.githubUrl} target="_blank" rel="noreferrer" title={name + ' · GitHub'}><Github size={16}/></a>}
                 </div>
-
-                {/* Content */}
-                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
-                  <div>
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <h3 className="text-lg sm:text-xl font-bold text-white group-hover:text-cyan-300 transition-colors">
-                          {p.title[lang]}
-                        </h3>
-                        <p className="text-xs font-mono text-slate-400 mt-1">{p.subtitle[lang]}</p>
-                      </div>
-                      <div className="p-2 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 group-hover:text-cyan-300 group-hover:border-cyan-400/50 transition-colors shrink-0">
-                        <ArrowUpRight className="w-4 h-4" />
-                      </div>
-                    </div>
-                    <p className="text-sm text-slate-300 mt-3 leading-relaxed line-clamp-3">{p.summary[lang]}</p>
-                  </div>
-
-                  {/* Metrics + Tech */}
-                  <div className="space-y-3 pt-2 border-t border-slate-800/70">
-                    <div
-                      className={`grid grid-cols-2 gap-2 ${
-                        compactFlagship ? 'sm:grid-cols-2' : 'sm:grid-cols-4'
-                      }`}
-                    >
-                      {p.metrics.slice(0, compactFlagship ? 2 : 4).map((m, mIdx) => (
-                        <div key={mIdx} className="rounded-lg bg-slate-900/70 px-2.5 py-1.5 border border-slate-800/80">
-                          <div className="text-[9px] font-mono text-slate-500 truncate">{m.label[lang]}</div>
-                          <div className="text-xs font-mono font-semibold text-slate-100 truncate">{m.value}</div>
-                        </div>
-                      ))}
-                    </div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {p.tech.slice(0, 5).map((t) => (
-                        <span
-                          key={t}
-                          className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-400"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                    {(p.liveUrl || p.githubUrl) && (
-                      <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/60">
-                        {p.liveUrl && (
-                          <a
-                            href={p.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[11px] font-mono transition-colors"
-                          >
-                            <Globe className="w-3 h-3" />
-                            <span>{lang === 'zh' ? '在线网页' : 'Live Web'}</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        )}
-                        {p.githubUrl && (
-                          <a
-                            href={p.githubUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[11px] font-mono transition-colors"
-                          >
-                            <Github className="w-3 h-3" />
-                            <span>GitHub</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </SpotlightCard>
-            );
-          })}
-        </motion.div>
-      )}
-      </AnimatePresence>
-
-      {/* Full Grid of Remaining Projects */}
-      <AnimatePresence mode="popLayout">
-      {regular.length > 0 && (
-        <motion.div
-          key={`reg-${filter}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
-        >
-          {regular.map((p) => {
-            const isHighlighted = highlightedIds.includes(p.id);
-            return (
-              <SpotlightCard
-                key={p.id}
-                onClick={() => {
-                  soundEngine.playTick(760);
-                  onSelectProject(p);
-                }}
-                className={`group cursor-pointer overflow-hidden flex flex-col ${
-                  isHighlighted ? 'ring-2 ring-cyan-400/80' : ''
-                }`}
-              >
-                <div className="relative h-40 w-full overflow-hidden border-b border-slate-800/80 bg-slate-950">
-                  {p.coverImage ? (
-                    <img
-                      src={p.coverImage}
-                      alt={p.title[lang]}
-                      className={`w-full h-full group-hover:scale-105 transition-transform duration-500 ${
-                        p.id === 'tiny-break'
-                          ? 'object-contain bg-[#182235] py-1'
-                          : p.id === 'foam-glider'
-                          ? 'object-contain bg-[#f8fafc] pt-7 pb-1 px-2'
-                          : p.id === 'bird-rush-cocos' || p.id === 'cantolife'
-                          ? 'object-cover object-center'
-                          : 'object-cover object-top'
-                      }`}
-                    />
-                  ) : (
-                    <ProceduralCover project={p} />
-                  )}
-                  <div className="absolute top-2.5 left-2.5 right-2.5 flex items-center justify-between gap-2">
-                    <span className={`px-2 py-0.5 rounded border text-[10px] font-mono backdrop-blur-md ${ACCENT_MAP[p.accent]}`}>
-                      {p.code}
-                    </span>
-                    {p.miniLab !== 'none' ? (
-                      <span className="px-2 py-0.5 rounded bg-[#050811]/88 border border-cyan-400/65 text-cyan-200 text-[10px] font-mono backdrop-blur-md shadow-md flex items-center gap-1">
-                        <Sparkles className="w-2.5 h-2.5 text-cyan-300" />
-                        {lang === 'zh' ? '可交互' : 'INTERACTIVE'}
-                      </span>
-                    ) : p.repoVisibility === 'public' ? (
-                      <span className="px-2 py-0.5 rounded bg-[#050811]/88 border border-emerald-400/60 text-emerald-300 text-[10px] font-mono shadow-md flex items-center gap-1">
-                        <Github className="w-2.5 h-2.5" /> Public
-                      </span>
-                    ) : p.repoVisibility === 'private' ? (
-                      <span className="px-2 py-0.5 rounded bg-[#050811]/88 border border-slate-700 text-slate-300 text-[10px] font-mono shadow-md flex items-center gap-1">
-                        <Lock className="w-2.5 h-2.5" /> GitHub
-                      </span>
-                    ) : (
-                      <span className="px-2 py-0.5 rounded bg-[#050811]/88 border border-slate-700 text-slate-200 text-[10px] font-mono shadow-md flex items-center gap-1">
-                        <Github className="w-2.5 h-2.5" /> Local
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between space-y-3">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-base font-bold text-white group-hover:text-cyan-300 transition-colors leading-snug">
-                        {p.title[lang]}
-                      </h3>
-                      <ArrowUpRight className="w-4 h-4 text-slate-500 group-hover:text-cyan-300 shrink-0 mt-0.5 transition-colors" />
-                    </div>
-                    <p className="text-xs text-slate-400 mt-2 line-clamp-2 leading-relaxed">{p.summary[lang]}</p>
-                  </div>
-
-                  <div className="space-y-2 pt-2 border-t border-slate-800/70">
-                    <div className="flex items-center justify-between text-[11px] font-mono">
-                      <span className="text-slate-500">{p.metrics[0]?.label[lang]}</span>
-                      <span className="text-emerald-300 font-semibold">{p.metrics[0]?.value}</span>
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {p.tech.slice(0, 3).map((t) => (
-                        <span
-                          key={t}
-                          className="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                    {(p.liveUrl || p.githubUrl) && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-800/60">
-                        {p.liveUrl && (
-                          <a
-                            href={p.liveUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-[10px] font-mono transition-colors"
-                          >
-                            <Globe className="w-2.5 h-2.5" />
-                            <span>{lang === 'zh' ? '在线网页' : 'Live'}</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        )}
-                        {p.extraLinks
-                          ?.filter((l) => l.kind === 'live')
-                          .map((l) => (
-                            <a
-                              key={l.url}
-                              href={l.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-400/45 text-cyan-200 text-[10px] font-mono transition-colors"
-                            >
-                              <Globe className="w-2.5 h-2.5" />
-                              <span>{l.label[lang]}</span>
-                              <ExternalLink className="w-2.5 h-2.5" />
-                            </a>
-                          ))}
-                        {p.githubUrl && (
-                          <a
-                            href={p.githubUrl}
-                            target="_blank"
-                            rel="noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-[10px] font-mono transition-colors"
-                          >
-                            <Github className="w-2.5 h-2.5" />
-                            <span>GitHub</span>
-                            <ExternalLink className="w-2.5 h-2.5" />
-                          </a>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </SpotlightCard>
-            );
-          })}
-        </motion.div>
-      )}
-      </AnimatePresence>
+              </div>
+            </SpotlightCard>
+          );
+        })}
+      </div>
+      {filter === 'featured' && <button className="more-projects folio-btn" onClick={() => {
+        setFilter('all');
+        document.getElementById('projects')?.scrollIntoView();
+      }}>
+        {zh ? '查看全部 ' + PROJECTS.length + ' 个项目' : 'View all ' + PROJECTS.length + ' projects'}
+        <ArrowDown size={16}/>
+      </button>}
     </section>
   );
-};
+}

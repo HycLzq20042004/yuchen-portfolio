@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCircle2, Eraser, Film, Heart, Layers, Sparkles, Sliders, Cpu, Volume2 } from 'lucide-react';
+import { AudioLines, Check, ChevronRight, Crosshair, GitBranch, LockKeyhole, Minus, Plus, RotateCcw, Volume2 } from 'lucide-react';
 import { FILM_SHOTS, Lang, MiniLabType } from '../data/portfolioData';
-import { soundEngine } from '../utils/sound';
+import { BlackboardMiniLab, FilmTimelineLab, TinyBreakPetLab } from './CreativeLabs';
+import './ProjectMiniLabs.css';
 
 interface MiniLabProps {
   type: MiniLabType;
@@ -20,7 +21,6 @@ export const ProjectMiniLab: React.FC<MiniLabProps> = ({ type, lang }) => {
   return null;
 };
 
-/* 1B. Qwen3.5-2B ChartQA Interactive LoRA Scope Ablation Explorer */
 const ChartQAAblationLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   const runs = [
     {
@@ -65,7 +65,7 @@ const ChartQAAblationLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     },
     {
       id: 'exp2',
-      tag: 'Exp 2 ★',
+      tag: 'Exp 2',
       scope: 'llm_and_vision',
       overall: 83.24,
       human: 71.44,
@@ -79,8 +79,8 @@ const ChartQAAblationLab: React.FC<{ lang: Lang }> = ({ lang }) => {
       errors: 419,
       activeBlocks: { vit: false, merger: true, llm: true },
       note: {
-        zh: '★ Pareto 最优解：仅多微调 2 层 visual.merger（+0.010% 参数、+0.8% 耗时），保持 24 层 ViT 冻结保护精细 OCR，总错误降至 419（-28.7%），Val 与 Test 双第一！',
-        en: '★ Pareto-Optimal: Adding just 2 visual.merger layers (+0.010% params, +0.8% time) boosts Human +10.64 pp while keeping the 24L ViT frozen to protect OCR, cutting errors 588 -> 419 (-28.7%).',
+        zh: '保持 ViT 冻结，只在实验 1 的基础上增加两层视觉融合模块。总错误数降至 419，四组实验中准确率最高。',
+        en: 'Adding two visual merger layers to Experiment 1 while keeping ViT frozen gives the highest overall accuracy, with 419 errors.',
       },
     },
     {
@@ -106,212 +106,116 @@ const ChartQAAblationLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   ];
 
   const [selected, setSelected] = useState(runs[2]);
-
-  return (
-    <div className="space-y-4 rounded-xl border border-violet-500/30 bg-slate-950/90 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-mono text-violet-300 flex items-center gap-1.5">
-          <Cpu className="w-3.5 h-3.5" />
-          {lang === 'zh'
-            ? '切换消融配置：实时透视 Qwen3.5-2B 模块解冻范围与 ChartQA 2,500 样本指标'
-            : 'Toggle LoRA scopes to inspect Qwen3.5-2B trainable blocks & n=2,500 ChartQA metrics'}
-        </span>
-        <span className="text-[11px] font-mono text-emerald-300">
-          RTX 5080 (sm_120) · seed=42
-        </span>
-      </div>
-
-      {/* Scope Toggle Pills */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-        {runs.map((r) => {
-          const active = r.id === selected.id;
-          return (
-            <button
-              key={r.id}
-              onClick={() => {
-                soundEngine.playTick(r.id === 'exp2' ? 840 : 680);
-                setSelected(r);
-              }}
-              className={`p-2.5 rounded-xl border text-left font-mono transition-all cursor-pointer ${
-                active
-                  ? 'bg-violet-500/20 border-violet-400 text-white shadow-[0_0_16px_rgba(167,139,250,0.28)]'
-                  : 'bg-slate-900/80 border-slate-800 text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              <div className="text-xs font-bold flex items-center justify-between">
-                <span>{r.tag}</span>
-                <span className={active ? 'text-cyan-300' : 'text-slate-500'}>{r.overall}%</span>
-              </div>
-              <div className="text-[10px] opacity-80 truncate mt-0.5">{r.scope}</div>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Live Qwen3.5-2B Modular Pipeline Schematic */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono text-xs">
-        {[
-          {
-            key: 'vit',
-            name: '24-Layer ViT Encoder',
-            sub: 'Pretrained Visual OCR',
-            on: selected.activeBlocks.vit,
-          },
-          {
-            key: 'merger',
-            name: '2-Layer Visual Merger',
-            sub: 'Cross-Modal Projector',
-            on: selected.activeBlocks.merger,
-          },
-          {
-            key: 'llm',
-            name: 'Hybrid LLM Backbone',
-            sub: '18L DeltaNet + 6L Full Attn',
-            on: selected.activeBlocks.llm,
-          },
-        ].map((blk) => (
-          <div
-            key={blk.key}
-            className={`rounded-xl p-3 border transition-all ${
-              blk.on
-                ? 'bg-emerald-500/12 border-emerald-400/60 text-emerald-200'
-                : 'bg-slate-900/60 border-slate-800 text-slate-400'
-            }`}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span className="font-semibold text-[11px]">{blk.name}</span>
-              <span
-                className={`px-1.5 py-0.5 rounded text-[9px] font-bold ${
-                  blk.on ? 'bg-emerald-400 text-slate-950' : 'bg-slate-800 text-slate-400'
-                }`}
-              >
-                {blk.on ? 'LoRA r=16' : 'FROZEN'}
-              </span>
-            </div>
-            <div className="text-[10px] opacity-75 mt-1">{blk.sub}</div>
-          </div>
-        ))}
-      </div>
-
-      {/* Animated Accuracy Bars */}
-      <div className="space-y-2.5 bg-slate-900/75 border border-slate-800 rounded-xl p-3.5 font-mono">
-        {[
-          {
-            label: lang === 'zh' ? 'Test Overall (n=2,500)' : 'Test Overall (n=2,500)',
-            val: selected.overall,
-            delta: selected.deltaOverall,
-            color: 'from-cyan-400 to-violet-400',
-          },
-          {
-            label: lang === 'zh' ? 'Test Human (高难推理)' : 'Test Human (Hard Reasoning)',
-            val: selected.human,
-            delta: selected.deltaHuman,
-            color: 'from-amber-400 to-rose-400',
-          },
-          {
-            label: lang === 'zh' ? 'Test Augmented (OCR 读数)' : 'Test Augmented (OCR)',
-            val: selected.aug,
-            delta: `${(selected.aug - 92.16 >= 0 ? '+' : '')}${(selected.aug - 92.16).toFixed(2)} pp`,
-            color: 'from-emerald-400 to-cyan-400',
-          },
-        ].map((bar) => (
-          <div key={bar.label} className="space-y-1">
-            <div className="flex items-center justify-between text-[11px]">
-              <span className="text-slate-300">{bar.label}</span>
-              <span className="text-white font-bold">
-                {bar.val.toFixed(2)}%{' '}
-                <span className="text-emerald-300 font-normal">({bar.delta})</span>
-              </span>
-            </div>
-            <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div
-                className={`h-full rounded-full bg-gradient-to-r ${bar.color} transition-all duration-300`}
-                style={{ width: `${bar.val}%` }}
-              />
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {/* Efficiency Strip & Insight */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-[11px]">
-        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
-          <div className="text-[9px] text-slate-500">TRAINABLE</div>
-          <div className="text-cyan-300 font-bold">{selected.paramsPct} ({selected.modules})</div>
-        </div>
-        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
-          <div className="text-[9px] text-slate-500">TRAIN TIME</div>
-          <div className="text-amber-300 font-bold">{selected.timeMin}</div>
-        </div>
-        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
-          <div className="text-[9px] text-slate-500">PEAK VRAM</div>
-          <div className="text-emerald-300 font-bold">{selected.vram}</div>
-        </div>
-        <div className="rounded-lg bg-slate-900/90 border border-slate-800 px-3 py-2">
-          <div className="text-[9px] text-slate-500">TEST ERRORS</div>
-          <div className="text-rose-300 font-bold">{selected.errors} / 2,500</div>
-        </div>
-      </div>
-
-      <p className="text-xs text-slate-300 leading-relaxed">{selected.note[lang]}</p>
+  const zh = lang === 'zh';
+  return <div className="lab-stack">
+    <div className="lab-heading">
+      <h3>{zh ? '微调范围与问答准确率' : 'Fine-tuning scope and accuracy'}</h3>
+      <span>Qwen3.5-2B · ChartQA</span>
     </div>
-  );
+    <div className="lab-runs">
+      {runs.map(run => <button key={run.id} aria-pressed={selected.id === run.id} onClick={() => setSelected(run)}>
+        <span>{zh ? (run.id === 'baseline' ? '基线' : run.tag.replace('Exp', '实验')) : run.tag}</span>
+        <strong>{run.overall.toFixed(2)}%</strong>
+      </button>)}
+    </div>
+    <div className="lab-result" aria-live="polite">
+      <div className="lab-blocks">
+        {(['vit', 'merger', 'llm'] as const).map((block,i) =>
+          <span key={block} data-active={selected.activeBlocks[block]}>
+            {selected.activeBlocks[block] ? <Check size={14}/> : <LockKeyhole size={13}/>}
+            {['ViT', 'Merger', 'LLM'][i]}
+          </span>)}
+        <small>{zh ? '高亮模块参与微调' : 'Highlighted modules are tuned'}</small>
+      </div>
+      {(['overall', 'human', 'aug'] as const).map((metric,i) => {
+        const score = selected[metric];
+        const delta = score - runs[0][metric];
+        return <div className="lab-bar" key={metric}>
+          <span>{[zh ? '总体' : 'Overall','Human','Augmented'][i]}</span>
+          <div><i style={{width: score + '%'}}/><b style={{left: runs[0][metric] + '%'}}/></div>
+          <strong>{score.toFixed(2)}%</strong>
+          <small>{delta > 0 ? '+' : ''}{delta.toFixed(2)} pp</small>
+        </div>;
+      })}
+      <p className="lab-caption">{zh ? '白线标记基线，右侧为相对基线的百分点变化。' : 'White markers show baseline scores. Changes are in percentage points.'}</p>
+    </div>
+    <dl className="lab-stats">
+      <div><dt>{zh ? '可训练参数' : 'Trainable'}</dt><dd>{selected.paramsPct}</dd></div>
+      <div><dt>{zh ? '训练耗时' : 'Training'}</dt><dd>{selected.timeMin}</dd></div>
+      <div><dt>{zh ? '显存占用' : 'Memory'}</dt><dd>{selected.vram}</dd></div>
+      <div><dt>{zh ? '错误数' : 'Errors'}</dt><dd>{selected.errors}</dd></div>
+    </dl>
+    <p className="lab-note">{selected.note[lang]}</p>
+  </div>;
 };
 
-/* 1. PiPER RGB-D Interactive Depth Probe */
-const PiperRgbdLab: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const [probe, setProbe] = useState({ px: 50, py: 45, x: -0.1796, y: -0.1997, z: 0.805 });
-
-  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const u = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-    const v = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
-    const nearCube = Math.hypot(u - 0.5, v - 0.45) < 0.08;
-    const x = nearCube ? -0.1796 : -0.42 + u * 0.48;
-    const y = nearCube ? -0.1997 : -0.36 + v * 0.34;
-    const z = nearCube ? 0.805 : 0.788 + (1 - v) * 0.03;
-    setProbe({ px: u * 100, py: v * 100, x, y, z });
-  };
-
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between text-xs font-mono text-slate-400">
-        <span className="flex items-center gap-1.5 text-cyan-300">
-          <Cpu className="w-3.5 h-3.5" />
-          {lang === 'zh' ? '移动光标探测真实 Isaac Sim RGB-D 深度坐标' : 'Hover to probe real Isaac Sim RGB-D world coordinates'}
-        </span>
-        <span className="text-amber-300">
-          XYZ: ({probe.x.toFixed(4)}, {probe.y.toFixed(4)}, {probe.z.toFixed(4)}) m
-        </span>
-      </div>
-      <div
-        onMouseMove={handleMove}
-        className="relative rounded-xl overflow-hidden border border-cyan-500/30 cursor-crosshair select-none bg-slate-950"
-      >
-        <img src="./assets/piper-detection.png" alt="PiPER RGB-D Detection" className="w-full h-60 object-cover" />
-        {/* Live Probe Reticle */}
-        <div
-          className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2"
-          style={{ left: `${probe.px}%`, top: `${probe.py}%` }}
-        >
-          <div className="w-9 h-9 rounded-full border border-cyan-400/90 flex items-center justify-center shadow-[0_0_16px_rgba(34,211,238,0.65)]">
-            <div className="w-1.5 h-1.5 rounded-full bg-amber-400" />
-          </div>
-          <div className="mt-1 px-2 py-0.5 rounded bg-slate-950/90 border border-cyan-400/50 text-[10px] font-mono text-cyan-200 whitespace-nowrap">
-            Z={probe.z.toFixed(3)}m · IK OK
-          </div>
-        </div>
-      </div>
+// The source frame supplies one measured coordinate. Other points are an illustrative
+// local projection relative to that reference, not samples from a live depth stream.
+const center = { x: 321, y: 218 };
+const clampPixel = (v: number, max: number) => Math.min(max, Math.max(0, Math.round(v)));
+function PiperRgbdLab({ lang }: { lang: Lang }) {
+  const zh = lang === 'zh';
+  const [probe, setProbe] = useState(center);
+  const [locked, setLocked] = useState(false);
+  const dx = probe.x - center.x;
+  const dy = probe.y - center.y;
+  const reference = dx === 0 && dy === 0;
+  const values = [-.1796 + dx * .48 / 640, -.1997 + dy * .34 / 480, .805 - dy * .03 / 480];
+  function point(e: React.PointerEvent<HTMLDivElement>) {
+    const r = e.currentTarget.getBoundingClientRect();
+    setProbe({
+      x: clampPixel((e.clientX - r.left) / r.width * 640, 639),
+      y: clampPixel((e.clientY - r.top) / r.height * 480, 479),
+    });
+  }
+  return <div className="lab-probe">
+    <div tabIndex={0} role="group" aria-label={zh ? '探测画面，方向键移动，回车锁定' : 'Probe image, move with arrow keys, Enter to lock'}
+      className="lab-camera"
+      onPointerMove={e => { if (e.pointerType === 'mouse' && !locked) point(e); }}
+      onPointerDown={e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        if (!locked || e.pointerType !== 'mouse') point(e);
+        setLocked(e.pointerType !== 'mouse' || !locked);
+      }}
+      onKeyDown={e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setLocked(v => !v);
+        } else if (e.key.startsWith('Arrow')) {
+          e.preventDefault();
+          const step = e.shiftKey ? 10 : 1;
+          setLocked(true);
+          setProbe(p => ({
+            x: clampPixel(p.x + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0), 639),
+            y: clampPixel(p.y + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0), 479),
+          }));
+        }
+      }}>
+      <img draggable={false} src="./assets/piper-detection.png" alt={zh ? 'PiPER 方块中心探测原始帧' : 'PiPER cube detection frame'}/>
+      <i style={{left: probe.x / 640 * 100 + '%', top: probe.y / 480 * 100 + '%'}}/>
     </div>
-  );
-};
+    <aside className="lab-stack">
+      <div className="lab-heading"><h3>{zh ? '空间坐标' : 'Coordinates'}</h3><span>640 × 480</span></div>
+      <div className="lab-source"><Crosshair size={16}/>{reference ? (zh ? '原图记录 · 方块中心' : 'Recorded cube center') : (zh ? '交互估算' : 'Illustrative estimate')}</div>
+      <dl className="lab-readout">
+        {values.map((v,i) => <div key={i}><dt>{'XYZ'[i]}</dt><dd>{v.toFixed(4)} m</dd></div>)}
+        <div><dt>UV</dt><dd>{probe.x}, {probe.y} px</dd></div>
+      </dl>
+      <div className="lab-actions">
+        <button aria-pressed={locked} onClick={() => setLocked(v => !v)}><LockKeyhole size={15}/>
+          {locked ? (zh ? '解锁' : 'Unlock') : (zh ? '锁定' : 'Lock')}</button>
+        <button onClick={() => { setProbe(center); setLocked(false); }}><RotateCcw size={15}/>{zh ? '回到中心' : 'Recenter'}</button>
+      </div>
+      <p className="lab-caption">{zh ? '在仿真截图上移动或轻点取样，方向键微调。只有方块中心使用原图记录值。' : 'Move or tap on the simulation still. Arrow keys refine the point. Only the cube center has recorded depth.'}</p>
+    </aside>
+  </div>;
+}
 
-/* 2. AgentScope Phase 7C 4+2 Architecture Explorer */
 const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   const modules = [
     {
       id: 'globe',
-      name: { zh: '架构中枢 Architecture Globe', en: 'Architecture Globe (3D)' },
+      name: { zh: '架构中枢', en: 'Architecture Globe (3D)' },
       route: '#/',
       stack: '3D Neural Sphere + Diff Queue',
       desc: {
@@ -322,7 +226,7 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     },
     {
       id: 'features',
-      name: { zh: '功能图谱与约束 Feature Atlas', en: 'Feature Atlas & Guardrails' },
+      name: { zh: '功能图谱与约束', en: 'Feature Atlas & Guardrails' },
       route: '#/features',
       stack: 'Tree + Canvas + Stop Review',
       desc: {
@@ -333,7 +237,7 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     },
     {
       id: 'nightshift',
-      name: { zh: '定时值守 Night Watch', en: 'Scheduled Night Watch' },
+      name: { zh: '定时值守', en: 'Scheduled Night Watch' },
       route: '#/nightshift',
       stack: 'Codex + Antigravity Isolated',
       desc: {
@@ -344,7 +248,7 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     },
     {
       id: 'records',
-      name: { zh: '项目回忆录 Project Memoir', en: 'Project Memoir' },
+      name: { zh: '项目回忆录', en: 'Project Memoir' },
       route: '#/records',
       stack: 'Real Git Revision Ranges',
       desc: {
@@ -355,7 +259,7 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     },
     {
       id: 'settings',
-      name: { zh: '模型接入 Models & MCP', en: 'Models & Desktop MCP' },
+      name: { zh: '模型接入', en: 'Models & Desktop MCP' },
       route: '#/settings',
       stack: 'Hybrid Reduce + DPAPI + MCP',
       desc: {
@@ -366,7 +270,7 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
     },
     {
       id: 'tools',
-      name: { zh: '设置与工具 Checkpoints & Git', en: 'Tools & Atomic Checkpoints' },
+      name: { zh: '设置与工具', en: 'Tools & Atomic Checkpoints' },
       route: '#/tools',
       stack: 'Atomic Workspace Rollback',
       desc: {
@@ -378,56 +282,30 @@ const AgentScopeLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   ];
 
   const [selected, setSelected] = useState(modules[0]);
-
-  return (
-    <div className="space-y-3">
-      <div className="text-xs font-mono text-emerald-300 flex items-center gap-1.5">
-        <Layers className="w-3.5 h-3.5" />
-        {lang === 'zh'
-          ? '点击左侧 Phase 7C「深空遥测」4+2 工作台模块，检视 3D 架构球、MCP 与保护点回退设计'
-          : 'Click any Phase 7C Dark Telemetry 4+2 module to inspect the 3D Globe, MCP & Checkpoint architecture'}
+  const zh = lang === 'zh';
+  return <div className="lab-stack">
+    <div className="lab-heading"><h3>{zh ? '浏览架构模块' : 'Architecture explorer'}</h3>
+      <span>{zh ? '项目结构演示' : 'Project walkthrough'}</span>
+    </div>
+    <div className="lab-split">
+      <div className="lab-options">
+        {modules.map((module,i) => <button key={module.id} aria-pressed={selected.id === module.id} onClick={() => setSelected(module)}>
+          <small>0{i + 1}</small>{module.name[lang]}<ChevronRight size={16}/>
+        </button>)}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 rounded-xl border border-emerald-500/25 bg-slate-950/90 p-3">
-        <div className="sm:col-span-5 space-y-1.5">
-          {modules.map((m) => (
-            <button
-              key={m.id}
-              onClick={() => {
-                soundEngine.playTick(720);
-                setSelected(m);
-              }}
-              className={`w-full text-left px-3 py-2 rounded-lg font-mono text-xs transition-all cursor-pointer border ${
-                selected.id === m.id
-                  ? 'bg-emerald-500/15 border-emerald-400/60 text-emerald-200'
-                  : 'bg-slate-900/70 border-slate-800 text-slate-400 hover:text-slate-200'
-              }`}
-            >
-              {m.name[lang]}
-            </button>
-          ))}
-        </div>
-        <div className="sm:col-span-7 rounded-lg bg-slate-900/80 border border-slate-800 p-4 flex flex-col justify-between space-y-3">
-          <div>
-            <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="font-mono text-xs text-emerald-300 font-semibold">{selected.route}</span>
-              <span className="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-cyan-300">{selected.stack}</span>
-            </div>
-            <h4 className="text-sm font-semibold text-white mb-2">{selected.name[lang]}</h4>
-            <p className="text-xs text-slate-300 leading-relaxed">{selected.desc[lang]}</p>
-          </div>
-          <div className="pt-3 border-t border-slate-800 flex items-center justify-between text-[11px] font-mono text-slate-400">
-            <span>STORE: {selected.ledger}</span>
-            <span className="text-emerald-400 flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5" /> PORT 5189
-            </span>
-          </div>
-        </div>
+      <div className="lab-detail" aria-live="polite">
+        <div className="lab-source"><GitBranch size={16}/> {selected.route}</div>
+        <h4>{selected.name[lang]}</h4>
+        <p>{selected.desc[lang]}</p>
+        <dl>
+          <div><dt>{zh ? '组成' : 'Stack'}</dt><dd>{selected.stack}</dd></div>
+          <div><dt>{zh ? '存储' : 'Storage'}</dt><dd>{selected.ledger}</dd></div>
+        </dl>
       </div>
     </div>
-  );
+  </div>;
 };
 
-/* 2B. CantoLife Interactive Wong Kee Cha Chaan Teng Cantonese Phrase & Ordering Lab */
 const CantoLifeMenuLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   const phrases = [
     {
@@ -490,114 +368,87 @@ const CantoLifeMenuLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   const [trayIds, setTrayIds] = useState<string[]>(['bread', 'tea']);
   const [slowMode, setSlowMode] = useState(false);
 
-  const speakPhrase = (text: string, slow: boolean) => {
-    soundEngine.playTick(slow ? 620 : 780);
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'zh-HK';
-        utter.rate = slow ? 0.75 : 1.0;
-        window.speechSynthesis.speak(utter);
-      } catch {
-        // Fallback silently if browser voice unavailable
-      }
+  const zh = lang === 'zh';
+  const [speech, setSpeech] = useState<'idle' | 'playing' | 'unavailable'>('idle');
+  const current = useRef<SpeechSynthesisUtterance | null>(null);
+  const total = phrases.filter(p => trayIds.includes(p.id)).reduce((sum,p) => sum + p.price, 0);
+  const stop = () => {
+    if (current.current) {
+      current.current = null;
+      window.speechSynthesis.cancel();
     }
   };
-
-  const toggleItem = (p: (typeof phrases)[number]) => {
-    setActive(p);
-    soundEngine.playConfirm();
-    if (p.price > 0) {
-      setTrayIds((prev) => (prev.includes(p.id) ? prev.filter((id) => id !== p.id) : [...prev, p.id]));
+  useEffect(() => {
+    setSpeech('idle');
+    return stop;
+  }, []);
+  function speak() {
+    if (speech === 'playing') {
+      stop();
+      setSpeech('idle');
+      return;
     }
-  };
-
-  const totalHkd = phrases.filter((p) => trayIds.includes(p.id)).reduce((sum, p) => sum + p.price, 0);
-
-  return (
-    <div className="space-y-3 rounded-xl border border-rose-500/30 bg-slate-950/90 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-        <span className="text-rose-300 flex items-center gap-1.5">
-          <Volume2 className="w-3.5 h-3.5" />
-          {lang === 'zh'
-            ? '旺記茶餐廳（深水埗）交互粤语点单台 · 点击餐牌试听粤拼与昌叔回应'
-            : 'Wong Kee Cha Chaan Teng Lab · Click menu phrases for Jyutping & Uncle Cheung replies'}
-        </span>
-        <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-400/40 text-amber-200">
-          {lang === 'zh' ? `当前账单 HK$${totalHkd}` : `Bill: HK$${totalHkd}`}
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {phrases.map((p) => {
-          const isCurrent = active.id === p.id;
-          const ordered = trayIds.includes(p.id);
-          return (
-            <button
-              key={p.id}
-              onClick={() => toggleItem(p)}
-              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                isCurrent
-                  ? 'bg-rose-500/18 border-rose-400 text-white shadow-[0_0_16px_rgba(251,113,133,0.22)]'
-                  : ordered
-                  ? 'bg-amber-500/10 border-amber-400/45 text-amber-100'
-                  : 'bg-slate-900/80 border-slate-800 text-slate-300 hover:border-slate-700'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-1 text-xs font-semibold">
-                <span className="truncate">{p.gloss[lang]}</span>
-                <span className="text-[10px] font-mono text-amber-300 shrink-0">{p.tag[lang]}</span>
-              </div>
-              <div className="text-[11px] text-slate-400 truncate mt-0.5">{p.canto}</div>
-            </button>
-          );
+    const synth = window.speechSynthesis;
+    if (!synth || !window.SpeechSynthesisUtterance) return setSpeech('unavailable');
+    const voices = synth.getVoices();
+    const voice = voices.find(v => /^(yue|zh[-_]HK|zh[-_]yue)/i.test(v.lang));
+    if (voices.length && !voice) return setSpeech('unavailable');
+    const line = new SpeechSynthesisUtterance(active.canto);
+    if (voice) line.voice = voice;
+    line.lang = voice?.lang || 'zh-HK';
+    line.rate = slowMode ? .75 : 1;
+    current.current = line;
+    line.onend = () => { if (current.current === line) setSpeech('idle'); };
+    line.onerror = () => { if (current.current === line) setSpeech('unavailable'); };
+    setSpeech('playing');
+    synth.speak(line);
+  }
+  return <div className="lab-stack">
+    <div className="lab-heading"><h3>{zh ? '茶餐厅点单' : 'Café role play'}</h3>
+      <span className="lab-total" aria-live="polite">{zh ? '合计' : 'Total'} HK${total}</span>
+    </div>
+    <div className="lab-split">
+      <div className="lab-options">
+        {phrases.map(p => {
+          const added = trayIds.includes(p.id);
+          return <button key={p.id} aria-pressed={active.id === p.id}
+            aria-label={p.price ? p.gloss[lang] + (added ? (zh ? '，移除' : ', remove') : (zh ? '，加入' : ', add')) : p.gloss[lang]}
+            onClick={() => {
+              stop();
+              setSpeech('idle');
+              setActive(p);
+              if (p.price) setTrayIds(ids => added ? ids.filter(id => id !== p.id) : [...ids, p.id]);
+            }}>
+            <span>{p.price ? p.gloss[lang] : p.tag[lang]}</span>
+            {p.price > 0 && <small>{p.tag[lang]}</small>}
+            {p.price === 0 ? <ChevronRight size={16}/> : added ? <Minus size={16}/> : <Plus size={16}/>}
+          </button>;
         })}
       </div>
-
-      <div className="rounded-xl bg-[#0B1C1B]/95 border border-emerald-500/35 p-3.5 space-y-2.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div className="text-base font-bold text-white">{active.canto}</div>
-            <div className="text-xs font-mono text-cyan-300 mt-0.5">{active.jyutping}</div>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => {
-                setSlowMode(false);
-                speakPhrase(active.canto, false);
-              }}
-              className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-[11px] font-mono text-emerald-200 cursor-pointer"
-            >
-              ▶ {lang === 'zh' ? '听示范' : 'Speak'}
-            </button>
-            <button
-              onClick={() => {
-                setSlowMode(true);
-                speakPhrase(active.canto, true);
-              }}
-              className={`px-2.5 py-1 rounded-lg border text-[11px] font-mono cursor-pointer ${
-                slowMode
-                  ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                  : 'bg-slate-900 border-slate-700 text-slate-300 hover:text-white'
-              }`}
-            >
-              0.75× {lang === 'zh' ? '慢读' : 'Slow'}
-            </button>
-          </div>
+      <div className="lab-detail lab-dialogue">
+        <div className="lab-source">{zh ? '我' : 'You'}</div>
+        <h4 lang="zh-HK">{active.canto}</h4>
+        <p>{active.jyutping}</p>
+        <div className="lab-actions">
+          <button onClick={speak}>{speech === 'playing' ? <AudioLines size={16}/> : <Volume2 size={16}/>}
+            {speech === 'playing' ? (zh ? '停止' : 'Stop') : (zh ? '听粤语' : 'Listen')}</button>
+          <button aria-pressed={slowMode} onClick={() => setSlowMode(v => !v)}>0.75×</button>
         </div>
-        <div className="pt-2 border-t border-emerald-500/20 text-xs text-slate-200 flex items-start gap-2">
-          <span className="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono text-[10px] shrink-0">
-            昌叔
-          </span>
-          <span className="leading-relaxed">{active.npc}</span>
-        </div>
+        {speech === 'unavailable' && <p role="status" className="lab-caption">
+          {zh ? '当前浏览器未提供可用的粤语语音。' : 'A Cantonese voice is unavailable in this browser.'}
+        </p>}
+        <div className="lab-source">{zh ? '店员' : 'Waiter'}</div>
+        <p lang="zh-HK">{active.npc}</p>
       </div>
     </div>
-  );
+    <div className="lab-tray">
+      <span>{zh ? '已点' : 'Order'}</span>
+      {phrases.filter(p => trayIds.includes(p.id)).map(p => <span key={p.id}><Check size={15}/>{p.gloss[lang]}</span>)}
+      {!trayIds.length && <span>{zh ? '点击餐品加入' : 'Select an item to add it'}</span>}
+    </div>
+  </div>;
 };
 
-/* 3. LA VITRINE Interactive Budget Slider Mini-Demo */
 const VitrineRulerLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   const [budgetUsd, setBudgetUsd] = useState(3400);
   const [currency, setCurrency] = useState<'USD' | 'CNY' | 'EUR'>('USD');
@@ -614,323 +465,37 @@ const VitrineRulerLab: React.FC<{ lang: Lang }> = ({ lang }) => {
   ];
 
   const fmt = (usd: number) => `${symbols[currency]}${Math.round(usd * rates[currency]).toLocaleString()}`;
-
-  return (
-    <div className="space-y-3 rounded-xl border border-amber-500/25 bg-slate-950/90 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 text-xs font-mono text-amber-300">
-          <Sliders className="w-3.5 h-3.5" />
-          <span>{lang === 'zh' ? '拖动预算标尺，实时切分橱窗陈列' : 'Slide budget to partition the vitrine in real time'}</span>
-        </div>
-        <div className="flex items-center gap-1">
-          {(['USD', 'CNY', 'EUR'] as const).map((c) => (
-            <button
-              key={c}
-              onClick={() => {
-                soundEngine.playTick(700);
-                setCurrency(c);
-              }}
-              className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
-                currency === c ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-slate-800 text-slate-300'
-              }`}
-            >
-              {c}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="space-y-1.5">
-        <div className="flex justify-between text-xs font-mono">
-          <span className="text-slate-400">{lang === 'zh' ? '你的预算' : 'YOUR BUDGET'}</span>
-          <span className="text-amber-300 font-bold text-sm">{fmt(budgetUsd)}</span>
-        </div>
-        <input
-          type="range"
-          min={1500}
-          max={11500}
-          step={100}
-          value={budgetUsd}
-          onChange={(e) => setBudgetUsd(Number(e.target.value))}
-          className="w-full accent-amber-400 cursor-pointer"
-        />
-      </div>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-        {sampleBags.map((bag) => {
-          const inBudget = bag.usd <= budgetUsd;
-          const stretch = !inBudget && bag.usd <= budgetUsd * 1.28;
-          return (
-            <div
-              key={bag.name}
-              className={`p-2.5 rounded-lg border transition-all ${
-                inBudget
-                  ? 'bg-emerald-500/10 border-emerald-400/50'
-                  : stretch
-                  ? 'bg-amber-500/10 border-amber-400/50'
-                  : 'bg-slate-900/50 border-slate-800 opacity-45'
-              }`}
-            >
-              <div className="text-[10px] font-mono text-slate-400 uppercase">{bag.house}</div>
-              <div className="text-xs font-semibold text-slate-100 truncate">{bag.name}</div>
-              <div className="mt-1 flex items-center justify-between text-[11px] font-mono">
-                <span className="text-slate-200">{fmt(bag.usd)}</span>
-                <span
-                  className={
-                    inBudget ? 'text-emerald-400' : stretch ? 'text-amber-300' : 'text-slate-500'
-                  }
-                >
-                  {inBudget
-                    ? lang === 'zh'
-                      ? '预算内'
-                      : 'IN'
-                    : stretch
-                    ? lang === 'zh'
-                      ? '差一点'
-                      : 'STRETCH'
-                    : '—'}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+  const zh = lang === 'zh';
+  const available = sampleBags.filter(bag => bag.usd <= budgetUsd).length;
+  return <div className="lab-stack">
+    <div className="lab-heading">
+      <h3>{zh ? '预算橱窗' : 'Budget explorer'}</h3>
+      <div className="lab-actions">
+        {(['USD','CNY','EUR'] as const).map(ccy =>
+          <button key={ccy} aria-pressed={currency === ccy} onClick={() => setCurrency(ccy)}>{ccy}</button>)}
       </div>
     </div>
-  );
-};
-
-/* 4. Blackboard Interactive Chalkboard Mini-Pad */
-const BlackboardMiniLab: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const drawing = useRef(false);
-  const last = useRef<{ x: number; y: number } | null>(null);
-  const [chalk, setChalk] = useState('#f8fafc');
-  const colors = ['#f8fafc', '#fde047', '#67e8f9', '#86efac', '#fda4af', '#fdba74'];
-
-  const clearBoard = () => {
-    soundEngine.playTick(500);
-    const c = canvasRef.current;
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, c.width, c.height);
-  };
-
-  useEffect(() => {
-    const c = canvasRef.current;
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    if (!ctx) return;
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.font = '14px "JetBrains Mono", monospace';
-    ctx.fillText(lang === 'zh' ? '试试在这里用粉笔涂鸦 →' : 'Try sketching with chalk here ->', 18, 30);
-  }, [lang]);
-
-  const getPos = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    return {
-      x: ((e.clientX - rect.left) / rect.width) * e.currentTarget.width,
-      y: ((e.clientY - rect.top) / rect.height) * e.currentTarget.height,
-    };
-  };
-
-  return (
-    <div className="space-y-2.5">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-1.5">
-          {colors.map((col) => (
-            <button
-              key={col}
-              onClick={() => {
-                soundEngine.playTick(760);
-                setChalk(col);
-              }}
-              className={`w-5 h-5 rounded-full border-2 cursor-pointer transition-transform ${
-                chalk === col ? 'scale-125 border-white' : 'border-slate-700'
-              }`}
-              style={{ backgroundColor: col }}
-              aria-label={`Chalk ${col}`}
-            />
-          ))}
-        </div>
-        <button
-          onClick={clearBoard}
-          className="flex items-center gap-1 px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 cursor-pointer"
-        >
-          <Eraser className="w-3.5 h-3.5" />
-          {lang === 'zh' ? '擦黑板' : 'Erase'}
-        </button>
+    <div className="lab-budget">
+      <div className="lab-heading">
+        <strong>{fmt(budgetUsd)}</strong>
+        <span>{available} / {sampleBags.length} {zh ? '款在预算内' : 'within budget'}</span>
       </div>
-      <div className="rounded-xl p-2 bg-gradient-to-br from-amber-900/70 to-amber-950/90 border border-amber-700/60 shadow-inner">
-        <canvas
-          ref={canvasRef}
-          width={640}
-          height={210}
-          onPointerDown={(e) => {
-            drawing.current = true;
-            last.current = getPos(e);
-            e.currentTarget.setPointerCapture(e.pointerId);
-          }}
-          onPointerMove={(e) => {
-            if (!drawing.current || !last.current) return;
-            const c = canvasRef.current;
-            const ctx = c?.getContext('2d');
-            if (!ctx) return;
-            const pos = getPos(e);
-            ctx.strokeStyle = chalk;
-            ctx.lineWidth = 3.2;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.shadowColor = chalk;
-            ctx.shadowBlur = 1.5;
-            ctx.beginPath();
-            ctx.moveTo(last.current.x, last.current.y);
-            ctx.lineTo(pos.x, pos.y);
-            ctx.stroke();
-            last.current = pos;
-          }}
-          onPointerUp={() => {
-            drawing.current = false;
-            last.current = null;
-          }}
-          className="w-full h-44 rounded-lg bg-[#163327] cursor-crosshair touch-none block"
-        />
-      </div>
+      <input type="range" min="1500" max="11500" step="100" value={budgetUsd}
+        aria-label={zh ? '预算' : 'Budget'} aria-valuetext={fmt(budgetUsd)}
+        onChange={e => setBudgetUsd(e.currentTarget.valueAsNumber)}/>
+      <div className="lab-heading"><span>{fmt(1500)}</span><span>{fmt(11500)}</span></div>
     </div>
-  );
-};
-
-/* 5. 8:00 AM Interactive 5-Act / 24-Shot Seedance Timeline */
-const FilmTimelineLab: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const [idx, setIdx] = useState(0);
-  const current = FILM_SHOTS[idx];
-
-  return (
-    <div className="space-y-3 rounded-xl border border-rose-500/25 bg-slate-950/90 p-4">
-      <div className="flex items-center justify-between text-xs font-mono">
-        <span className="text-rose-300 flex items-center gap-1.5">
-          <Film className="w-3.5 h-3.5" />
-          {lang === 'zh' ? '24 组 Seedance V2 镜号交互时间轴' : 'Interactive 24-Shot Seedance V2 Timeline'}
-        </span>
-        <span className="text-slate-400">
-          {current.act} · {current.id}
-        </span>
-      </div>
-      <div className="grid grid-cols-5 gap-1.5">
-        {FILM_SHOTS.map((shot, i) => (
-          <button
-            key={shot.id}
-            onClick={() => {
-              soundEngine.playTick(600 + i * 55);
-              setIdx(i);
-            }}
-            className={`px-2 py-2 rounded-lg font-mono text-[11px] border transition-all cursor-pointer ${
-              i === idx
-                ? 'bg-rose-500/20 border-rose-400 text-rose-200 font-semibold'
-                : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            <div>{shot.act}</div>
-            <div className="text-[10px] opacity-80">{shot.id}</div>
-          </button>
-        ))}
-      </div>
-      <div className="rounded-lg bg-slate-900/90 border border-slate-800 p-3.5">
-        <div className="text-sm font-semibold text-white mb-1">{current.title[lang]}</div>
-        <p className="text-xs text-slate-300 leading-relaxed">{current.desc[lang]}</p>
-      </div>
-    </div>
-  );
-};
-
-/* 6. Tiny Break Procedural Desktop Pet Toy */
-const TinyBreakPetLab: React.FC<{ lang: Lang }> = ({ lang }) => {
-  const [petType, setPetType] = useState<'cat' | 'capybara' | 'fox'>('cat');
-  const [intimacy, setIntimacy] = useState(42);
-  const [purr, setPurr] = useState(false);
-
-  const handlePet = () => {
-    soundEngine.playConfirm();
-    setIntimacy((v) => v + 1);
-    setPurr(true);
-    setTimeout(() => setPurr(false), 750);
-  };
-
-  const palette = {
-    cat: { body: '#f59e0b', ear: '#fbbf24', belly: '#fef3c7', label: lang === 'zh' ? '小橘猫' : 'Orange Cat' },
-    capybara: { body: '#92623a', ear: '#784c29', belly: '#d6b492', label: lang === 'zh' ? '水豚' : 'Capybara' },
-    fox: { body: '#ea580c', ear: '#9a3412', belly: '#fff7ed', label: lang === 'zh' ? '小狐狸' : 'Little Fox' },
-  }[petType];
-
-  return (
-    <div className="rounded-xl border border-amber-500/25 bg-slate-950/90 p-4 flex flex-col sm:flex-row items-center gap-4">
-      <button
-        onClick={handlePet}
-        className="relative group w-32 h-32 rounded-2xl bg-slate-900/90 border border-amber-500/30 flex items-center justify-center cursor-pointer hover:border-amber-400 transition-all shrink-0"
-        title={lang === 'zh' ? '点我摸摸头！' : 'Click to pet!'}
-      >
-        {/* 100% Procedural SVG Pet matching Tiny Break zero-bitmap philosophy */}
-        <svg viewBox="0 0 120 120" className={`w-24 h-24 transition-transform ${purr ? 'scale-110 -translate-y-1' : 'group-hover:scale-105'}`}>
-          {/* Ears */}
-          <polygon points="28,46 36,18 54,36" fill={palette.ear} />
-          <polygon points="92,46 84,18 66,36" fill={palette.ear} />
-          {/* Body */}
-          <ellipse cx="60" cy="70" rx="34" ry="30" fill={palette.body} />
-          <ellipse cx="60" cy="78" rx="20" ry="16" fill={palette.belly} />
-          {/* Eyes */}
-          {purr ? (
-            <>
-              <path d="M42 60 Q48 54 54 60" stroke="#1e293b" strokeWidth="3" fill="none" strokeLinecap="round" />
-              <path d="M66 60 Q72 54 78 60" stroke="#1e293b" strokeWidth="3" fill="none" strokeLinecap="round" />
-            </>
-          ) : (
-            <>
-              <circle cx="48" cy="59" r="4" fill="#0f172a" />
-              <circle cx="72" cy="59" r="4" fill="#0f172a" />
-              <circle cx="49.5" cy="57.5" r="1.4" fill="#fff" />
-              <circle cx="73.5" cy="57.5" r="1.4" fill="#fff" />
-            </>
-          )}
-          {/* Nose & Smile */}
-          <polygon points="57,66 63,66 60,70" fill="#fb7185" />
-          <path d="M54 72 Q60 77 66 72" stroke="#1e293b" strokeWidth="2.2" fill="none" strokeLinecap="round" />
-        </svg>
-        {purr && (
-          <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-mono flex items-center gap-1 animate-bounce">
-            <Heart className="w-3 h-3 fill-white" /> +1
-          </span>
-        )}
-      </button>
-
-      <div className="flex-1 space-y-2.5 text-center sm:text-left">
-        <div className="flex items-center justify-center sm:justify-start gap-2 text-xs font-mono text-amber-300">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{lang === 'zh' ? '零位图程序化渲染体验 · 点它摸摸头' : 'Zero-Bitmap Procedural Pet Demo · Click to Pet'}</span>
-        </div>
-        <div className="text-xs text-slate-300">
-          {lang === 'zh'
-            ? `当前伙伴：${palette.label} · 亲密度 Lv.4 (${intimacy} ★) — 记得每 45 分钟起身活动一下哦！`
-            : `Active Companion: ${palette.label} · Intimacy Lv.4 (${intimacy} ★) — Take a healthy break every 45 min!`}
-        </div>
-        <div className="flex flex-wrap justify-center sm:justify-start gap-1.5">
-          {(['cat', 'capybara', 'fox'] as const).map((k) => (
-            <button
-              key={k}
-              onClick={() => {
-                soundEngine.playTick(740);
-                setPetType(k);
-              }}
-              className={`px-2.5 py-1 rounded-md text-xs font-mono cursor-pointer border ${
-                petType === k
-                  ? 'bg-amber-400/20 border-amber-400 text-amber-200'
-                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
-              }`}
-            >
-              {k === 'cat' ? (lang === 'zh' ? '小橘猫' : 'Cat') : k === 'capybara' ? (lang === 'zh' ? '水豚' : 'Capybara') : lang === 'zh' ? '小狐狸' : 'Fox'}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+    <ul className="lab-bags">
+      {sampleBags.map(bag => {
+        const within = bag.usd <= budgetUsd;
+        return <li key={bag.name} data-within={within}>
+          <div><small>{bag.house}</small><span>{bag.name}</span></div>
+          <strong>{fmt(bag.usd)}</strong>
+          <span>{within ? (zh ? '预算内' : 'In budget') : bag.usd <= budgetUsd * 1.28
+            ? '+' + fmt(bag.usd - budgetUsd) : (zh ? '超出预算' : 'Over budget')}</span>
+        </li>;
+      })}
+    </ul>
+    <p className="lab-caption">{zh ? '价格与汇率均为演示样本。差额在预算的 28% 以内时显示具体金额。' : 'Sample prices and exchange rates. Gaps up to 28% of budget are shown as amounts.'}</p>
+  </div>;
 };

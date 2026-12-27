@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Terminal, X } from 'lucide-react';
 import { EXPERIENCES, Lang, PROFILE, ProjectItem, PROJECTS } from '../data/portfolioData';
+import { names, tickers } from '../data/market';
 import { soundEngine } from '../utils/sound';
 
 interface InteractiveTerminalProps {
@@ -31,13 +32,14 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
     { type: 'accent', text: 'HKU ROBOTICS & ENGINEERING SHELL // yuchen@hku-ee' },
     {
       type: 'out',
-      text: 'Type "help", "neofetch", "ls projects", "open piper", "cat cv", or click a quick command below.',
+      text: 'Try "help", "ls projects", "open piper", "open markets", "open NVDA" or "cat cv".',
     },
   ]);
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const outputRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const output = outputRef.current;
+    if (open && output) output.scrollTop = output.scrollHeight;
   }, [lines, open]);
 
   useEffect(() => {
@@ -63,6 +65,9 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         { type: 'out', text: '  whoami          - Profile & HKU Robotics mission' },
         { type: 'out', text: '  neofetch        - Hardware/software system summary' },
         { type: 'out', text: `  ls projects     - List all ${PROJECTS.length} real shipped projects` },
+        { type: 'out', text: '  ls markets      - List available tickers and company names' },
+        { type: 'out', text: '  open markets    - Browse the stock library' },
+        { type: 'out', text: '  open <ticker>   - View a chart (e.g. "open NVDA", "open Apple", "open 台积电")' },
         { type: 'out', text: '  open <keyword>  - Launch project modal (e.g. "open piper", "open canto", "open harness", "open glider")' },
         { type: 'out', text: '  cat cv          - Print Education & Industrial Experience' },
         { type: 'out', text: '  cv              - Open interactive printable CV overlay' },
@@ -102,8 +107,22 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         });
       });
       next.push({ type: 'accent', text: 'Tip: run "open piper" or "open blackboard" to open its live lab!' });
+    } else if (lower === 'ls markets' || lower === 'ls 证券库') {
+      tickers.forEach(ticker => {
+        next.push({ type: 'out', text: `  ${ticker.padEnd(6)} ${names[ticker].en} · ${names[ticker].zh}` });
+      });
     } else if (lower.startsWith('open ')) {
       const target = lower.slice(5).trim();
+      const ticker = tickers.find(t =>
+        [t, names[t].zh, names[t].en, ...names[t].en.split(' · ')].some(alias => alias.toLowerCase() === target)
+      );
+      if (ticker || ['markets', 'market', '证券库'].includes(target)) {
+        setLines(prev => [...prev, ...next]);
+        setInput('');
+        onClose();
+        location.hash = ticker ? '#markets/' + ticker : '#markets';
+        return;
+      }
       const found = PROJECTS.find(
         (p) =>
           p.id.toLowerCase().includes(target) ||
@@ -121,7 +140,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
         }, 280);
         return;
       } else {
-        next.push({ type: 'err', text: `Project not found for "${target}". Try "ls projects".` });
+        next.push({ type: 'err', text: `No project or stock found for "${target}". Try "ls projects" or "ls markets".` });
       }
     } else if (lower === 'cat cv') {
       next.push({ type: 'accent', text: '=== CV SUMMARY ===' });
@@ -158,7 +177,7 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
     setInput('');
   };
 
-  const quickChips = ['neofetch', 'ls projects', 'open piper', 'open canto', 'open cocos', 'open harness', 'open glider', 'open chartqa', 'cat cv', 'github'];
+  const quickChips = ['help', 'open markets', 'open NVDA', 'ls markets', 'neofetch', 'ls projects', 'open piper', 'open canto', 'open cocos', 'open harness', 'open glider', 'open chartqa', 'cat cv', 'github'];
 
   return (
     <AnimatePresence>
@@ -178,21 +197,22 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
             exit={{ opacity: 0, scale: 0.96, y: 14 }}
             transition={{ type: 'spring', stiffness: 400, damping: 30 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl rounded-2xl bg-[#050911] border border-emerald-500/40 shadow-[0_30px_90px_-15px_rgba(16,185,129,0.28)] overflow-hidden flex flex-col max-h-[80vh]"
+            role="dialog" aria-modal="true" aria-label={lang === 'zh' ? '交互终端' : 'Interactive terminal'}
+            className="w-full min-w-0 max-w-3xl rounded-2xl bg-[#101113] border border-emerald-500/40 shadow-2xl overflow-hidden flex flex-col max-h-[84dvh]"
           >
         {/* Titlebar */}
-        <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800">
+        <div className="flex shrink-0 items-center justify-between px-4 py-2.5 bg-black/25 border-b border-white/10">
           <div className="flex items-center gap-2 font-mono text-xs text-emerald-300">
             <Terminal className="w-4 h-4" />
-            <span>yuchen@hku-robotics:~ (SSH INTERACTIVE SHELL)</span>
+            <span>yuchen@hku-robotics:~ <span className="hidden sm:inline">(INTERACTIVE SHELL)</span></span>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-white cursor-pointer">
+          <button aria-label={lang === 'zh' ? '关闭' : 'Close'} onClick={onClose} className="text-slate-400 hover:text-white cursor-pointer">
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Output */}
-        <div className="p-4 overflow-y-auto flex-1 font-mono text-xs space-y-1.5 min-h-[260px]">
+        <div ref={outputRef} role="log" className="p-4 overflow-y-auto overscroll-contain flex-auto min-h-0 h-[38dvh] font-mono text-xs space-y-1.5 [overflow-wrap:anywhere]">
           {lines.map((l, i) => (
             <div
               key={i}
@@ -209,16 +229,15 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
               {l.text}
             </div>
           ))}
-          <div ref={bottomRef} />
         </div>
 
         {/* Quick Clickable Chips */}
-        <div className="px-4 py-2 border-t border-slate-800/80 bg-slate-950/60 flex flex-wrap gap-1.5">
+        <div className="px-4 py-2 border-t border-white/10 bg-black/20 flex shrink-0 overflow-x-auto sm:flex-wrap gap-1.5">
           {quickChips.map((chip) => (
             <button
               key={chip}
               onClick={() => exec(chip)}
-              className="px-2 py-0.5 rounded bg-slate-900 hover:bg-emerald-500/15 border border-slate-700 hover:border-emerald-400/50 text-[11px] font-mono text-slate-300 hover:text-emerald-200 cursor-pointer transition-colors"
+              className="shrink-0 px-2 py-1.5 sm:py-1 rounded bg-white/5 hover:bg-emerald-500/15 border border-white/15 hover:border-emerald-400/50 text-[11px] font-mono text-slate-300 hover:text-emerald-200 cursor-pointer transition-colors"
             >
               {chip}
             </button>
@@ -231,15 +250,17 @@ export const InteractiveTerminal: React.FC<InteractiveTerminalProps> = ({
             e.preventDefault();
             exec(input);
           }}
-          className="flex items-center gap-2 px-4 py-3 bg-slate-950 border-t border-slate-800 font-mono text-xs"
+          className="flex shrink-0 items-center gap-2 px-4 py-3 bg-black/25 border-t border-white/10 font-mono text-xs"
         >
-          <span className="text-emerald-400 shrink-0">yuchen@hku-robotics:~$</span>
+          <span className="text-emerald-400 shrink-0">yuchen<span className="hidden sm:inline">@hku-robotics</span>:~$</span>
           <input
             autoFocus
+            aria-label={lang === 'zh' ? '输入终端指令' : 'Terminal command'}
+            autoCapitalize="off" autoComplete="off" spellCheck={false}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="help"
-            className="w-full bg-transparent text-white outline-none placeholder:text-slate-600"
+            className="min-w-0 flex-1 bg-transparent text-white outline-none placeholder:text-zinc-400"
           />
         </form>
           </motion.div>

@@ -43,16 +43,16 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
           onClick={onClose}
         >
           <motion.div
-            id="printable-cv"
+            id="printable-cv" role="dialog" aria-modal="true" aria-label={lang === 'zh' ? '个人简历' : 'CV'}
             initial={{ opacity: 0, scale: 0.95, y: 14 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.97, y: 10 }}
             transition={{ type: 'spring', stiffness: 360, damping: 32 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#0A0F1A] border border-cyan-500/30 shadow-2xl"
+            className="w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-2xl bg-[#101113] border border-cyan-500/30 shadow-2xl"
           >
         {/* Top Toolbar (hidden on print) */}
-        <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-slate-800 print:hidden">
+        <div className="cv-tools sticky top-0 z-10 flex flex-wrap items-center justify-between gap-2 px-5 py-3.5 bg-[#101113]/95 backdrop-blur-xl border-b border-slate-800 print:hidden">
           <div className="font-mono text-xs text-cyan-300">
             CURRICULUM VITAE // {lang === 'zh' ? '最新中文版 (2026.12)' : 'LATEST ENGLISH CV (DEC 2026)'}
           </div>
@@ -65,7 +65,7 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-mono text-amber-300 cursor-pointer"
             >
               <Globe className="w-3.5 h-3.5" />
-              {lang === 'zh' ? 'Switch to EN CV' : '切换中文简历'}
+              {lang === 'zh' ? 'EN' : '中文'}
             </button>
             <button
               onClick={handleCopy}
@@ -79,9 +79,11 @@ export const CVModal: React.FC<CVModalProps> = ({ open, lang, onToggleLang, onCl
               className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/60 text-xs font-mono text-cyan-200 hover:bg-cyan-500/30 cursor-pointer"
             >
               <Printer className="w-3.5 h-3.5" />
-              {lang === 'zh' ? '打印 / 存 PDF' : 'Print / PDF'}
+              <span className="hidden sm:inline">{lang === 'zh' ? '打印 / 存 PDF' : 'Print / PDF'}</span>
+              <span className="sm:hidden">PDF</span>
             </button>
             <button
+              autoFocus aria-label={lang === 'zh' ? '关闭简历' : 'Close CV'}
               onClick={onClose}
               className="p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-400 hover:text-white cursor-pointer"
             >

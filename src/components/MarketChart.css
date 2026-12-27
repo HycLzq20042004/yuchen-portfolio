@@ -1,0 +1,59 @@
+.mc-chart {
+  width: 100%;
+  height: 100%;
+  contain: size;
+  position: relative;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-tap-highlight-color: transparent;
+  font: 10.5px/1.45 'JetBrains Mono', Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.mc-chart:focus-visible {
+  outline: 1px dashed var(--accent-main, #ff793d);
+  outline-offset: 3px;
+}
+
+.mc-chart > svg {
+  display: block;
+  fill: #9fa2aa;
+  pointer-events: none;
+}
+
+.mc-tip {
+  position: absolute;
+  pointer-events: none;
+  width: min(242px, 100% - 10px);
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border: 1px solid #393c41;
+  border-radius: 7px;
+  background: rgb(24 26 30 / 96%);
+  box-shadow: 0 4px 18px #0005;
+  color: #afb3bb;
+  font-size: 11px;
+}
+
+.mc-prices {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 14px;
+}
+
+.mc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.mc-row span { color: #f3f5f7; }
+.mc-row b { color: var(--accent-main, #ff793d); }
+
+.mc-tip > .mc-row:first-child {
+  padding-bottom: 4px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #ffffff1a;
+}

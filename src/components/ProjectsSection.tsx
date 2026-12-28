@@ -228,36 +228,50 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
   const zh = lang === 'zh';
   const [filter, setFilter] = useState<ProjectCategory | 'featured' | 'interactive'>('featured');
   const [list, setList] = useState(false);
+  const [scope, setScope] = useState<typeof filter>('all');
+  const cards = useRef<HTMLDivElement>(null);
   const [searching, setSearching] = useState(false);
   const [query, setQuery] = useState('');
   const search = useRef<HTMLInputElement>(null);
   const tools = useRef<HTMLDivElement>(null);
   const filters = useRef<HTMLDivElement>(null);
   const key = query.trim().toLowerCase();
-  const items = key ? PROJECTS.filter(p =>
-    [p.code, p.title.zh, p.title.en, projectNames[p.id]?.zh, projectNames[p.id]?.en, ...p.tech]
-      .some(term => term?.toLowerCase().includes(key))
-  ) : filter === 'featured' ? showcase : filter === 'all' ? PROJECTS : PROJECTS.filter(
-    p => filter === 'interactive' ? p.miniLab !== 'none' : p.category === filter
+  const terms = key.split(/\s+/);
+  const category = key ? scope : filter;
+  const group = category === 'featured' ? showcase : category === 'all' ? PROJECTS : PROJECTS.filter(
+    p => category === 'interactive' ? p.miniLab !== 'none' : p.category === category
   );
+  const items = !key ? group : group.filter(p => {
+    const fields = [p.code, p.title.zh, p.title.en, projectNames[p.id]?.zh, projectNames[p.id]?.en, ...p.tech]
+      .join(' ').toLowerCase();
+    return terms.every(term => fields.includes(term));
+  });
+
+  const focusProject = (index: number) => {
+    const card = cards.current?.querySelectorAll<HTMLElement>('h3 button')[index];
+    if (!card) return;
+    card.focus({ preventScroll: true });
+    card.closest('.work-card')?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
 
   const revealResults = () => {
     const section = tools.current?.parentElement;
     if (!section) return;
     const top = section.getBoundingClientRect().top;
-    if (top < 0 || (top > 95 && window.matchMedia('(max-width: 900px)').matches)) {
+    if (top < 0 || top > 95) {
       section.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
   };
   const endSearch = () => {
     setQuery('');
+    setScope('all');
     setSearching(false);
   };
   useLayoutEffect(() => {
     const bar = filters.current;
     const active = bar?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (bar && active) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
-  }, [filter, searching, lang]);
+  }, [category, searching, lang]);
 
   return (
     <section id="projects">
@@ -274,25 +288,46 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
               search.current?.focus({ preventScroll: true });
             }
           }}>{searching ? <X size={19}/> : <Search size={18}/>}</button>
-        <div className="project-query" hidden={!searching}>
-          <Search size={16}/>
-          <input ref={search} type="search" autoComplete="off" spellCheck={false}
-            aria-label={zh ? '搜索全部项目' : 'Search all projects'} enterKeyHint="search"
-            placeholder={zh ? '搜索全部项目、编号或技术' : 'Name, ID or technology'} value={query}
-            onChange={e => { setQuery(e.target.value); revealResults(); }}
-            onKeyDown={e => {
-              if (e.nativeEvent.isComposing) return;
-              if (e.key === 'Escape') endSearch();
-              if (e.key === 'Enter') e.currentTarget.blur();
-            }}/>
-        </div>
-        <div ref={filters} className="project-categories" hidden={searching}>
+        <div ref={filters} className="project-categories">
           {categories.map(cat => (
-            <button key={cat.id} aria-pressed={filter === cat.id}
-              onClick={() => { revealResults(); setFilter(cat.id); soundEngine.playTick(720); }}>
+            <button key={cat.id} aria-pressed={category === cat.id}
+              onClick={() => { revealResults(); (key ? setScope : setFilter)(cat.id); soundEngine.playTick(720); }}>
               {cat[lang]} {cat.id === 'all' && <small>{PROJECTS.length}</small>}
             </button>
           ))}
+        </div>
+        <div className="project-query">
+          <Search size={16}/>
+          <input ref={search} data-quick-search aria-keyshortcuts="/" type="search" autoComplete="off" spellCheck={false}
+            aria-label={zh ? '搜索全部项目' : 'Search all projects'} enterKeyHint="search"
+            placeholder={zh ? '搜索项目或技术' : 'Search projects'} value={query}
+            onChange={e => {
+              revealResults();
+              setQuery(e.target.value);
+              setSearching(true);
+              if (!e.target.value.trim()) setScope('all');
+            }}
+            onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Escape') {
+                e.preventDefault();
+                endSearch();
+                e.currentTarget.blur();
+              } else if (e.key === 'ArrowDown' && items.length) {
+                e.preventDefault();
+                focusProject(0);
+              } else if (e.key === 'Enter') {
+                if (key && items.length && matchMedia('(min-width: 901px)').matches) onSelectProject(items[0]);
+                else e.currentTarget.blur();
+              }
+            }}/>
+          {!query ? <kbd aria-hidden="true">/</kbd> : <button aria-label={zh ? '清除关键词' : 'Clear keywords'}
+            onClick={() => {
+              setQuery('');
+              setScope('all');
+              revealResults();
+              search.current?.focus({ preventScroll: true });
+            }}><X size={15}/></button>}
         </div>
         <div className="view-switch">
           <button aria-label={zh ? '网格视图' : 'Grid view'} title={zh ? '网格视图' : 'Grid view'}
@@ -302,14 +337,14 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
         </div>
       </div>
 
-      <div className={'work-cards ' + (list ? 'list' : 'grid-view')} key={filter}>
-        {items.map(p => {
+      <div ref={cards} className={'work-cards ' + (list ? 'list' : 'grid-view')} key={filter}>
+        {items.map((p, index) => {
           const name = (projectNames[p.id] || p.title)[lang];
           const image = p.coverImage;
           return (
             <SpotlightCard key={p.id} tilt={!list}
               className={'work-card' + (highlightedIds.includes(p.id) ? ' matched' : '')}>
-              {!list && <div className="work-image" aria-hidden="true">
+              <div className="work-image" aria-hidden="true">
                 {image && p.id !== 'chartqa-lora'
                   ? <img alt="" src={image} loading="lazy" decoding="async" className={
                       ['foam-glider', 'tiny-break'].includes(p.id) ? 'contain' : ''
@@ -317,21 +352,29 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
                   : <svg aria-hidden="true" className="project-art" viewBox="0 0 372 200">
                       <CoverArt id={p.id}/>
                     </svg>}
-              </div>}
+              </div>
               <div className="work-info">
                 <div className="work-type">
                   <span>{p.code}</span>
                   {categories.find(c => c.id === p.category)?.[lang]}
                 </div>
                 <h3>
-                  <button title={p.title[lang]} onClick={() => { soundEngine.playConfirm(); onSelectProject(p); }}>
+                  <button title={p.title[lang]} onKeyDown={e => {
+                    if (e.altKey || e.metaKey || e.ctrlKey || !matchMedia('(min-width: 901px)').matches) return;
+                    const step = list ? 1 : 3;
+                    const moves: Record<string, number> = { ArrowDown: step, ArrowUp: -step, ArrowLeft: -1, ArrowRight: 1 };
+                    if (e.key === 'Escape' || (e.key === 'ArrowUp' && index < step)) search.current?.focus();
+                    else if (Object.hasOwn(moves, e.key)) focusProject(index + moves[e.key]);
+                    else return;
+                    e.preventDefault();
+                  }} onClick={() => { soundEngine.playConfirm(); onSelectProject(p); }}>
                     <span>{name}</span>
                     <ArrowUpRight size={19} />
                   </button>
                 </h3>
                 {!list && <p>{(captions[p.id] || p.summary)[lang]}</p>}
                 <div className="work-links">
-                  <span>{p.tech.slice(0, 2).join(' · ')}</span>
+                  <span title={p.tech.join(' · ')}>{p.tech.slice(0, 2).join(' · ')}</span>
                   {p.miniLab !== 'none' && (
                     <button className="project-try" aria-label={(zh ? '体验 ' : 'Try ') + name}
                       onClick={() => {
@@ -355,6 +398,7 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
       </div>
       {!items.length && <div className="project-empty" role="status">
         {zh ? '没有匹配的项目' : 'No projects found'}
+        {scope !== 'all' && <button onClick={() => setScope('all')}>{zh ? '搜索所有分类' : 'Search every category'}</button>}
         <button onClick={endSearch}>{zh ? '清除搜索' : 'Clear search'}</button>
       </div>}
       {!key && filter === 'featured' && <button className="more-projects folio-btn" onClick={() => {

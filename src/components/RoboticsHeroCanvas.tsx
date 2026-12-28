@@ -42,6 +42,7 @@ function pointerPosition(e: React.PointerEvent<HTMLCanvasElement>): Vec2 {
 // The controlled point is the center between the jaws, below the wrist joint.
 const jawOffset = 22;
 const reachFactor = 0.96;
+const mouseGrabRadius = 24;
 
 // Analytical 2-link planar IK solver with smooth reach clamping
 function solveTwoLinkIK(base: Vec2, target: Vec2, L1: number, L2: number, bendDir: 1 | -1) {
@@ -91,12 +92,15 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
   const simRef = useRef({
     width: 0, height: 0, elapsed: 0,
     mouse: { x: 0, y: 0, inside: false, down: false },
+    pointer: null as Vec2 | null,
+    followPointer: false,
     drop: null as Vec2 | null,
     eeRight: { x: 0, y: 0 },
     eeLeft: { x: 0, y: 0 },
     cube: { x: 0, y: 0, grabbed: false, inTray: false },
     tray: { x: 0, y: 0, w: 0, h: 0 },
     resetRequested: true,
+    grabAfterReset: false,
     particles: [] as { x: number; y: number; vx: number; vy: number; life: number; color: string }[],
     vlaTimer: 0,
     vlaStage: 0, // approach, descend, lift, transfer, place, retract
@@ -118,9 +122,13 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     if (modeRef.current === 'manual' && next !== 'manual') {
       gesture.current = null;
       s.mouse.down = s.mouse.inside = false;
-      s.resetRequested = s.resetRequested || s.cube.grabbed || s.cube.inTray;
-      s.vlaStage = 0;
+      s.followPointer = false;
+      // Resume the scripted cycle from the state of the jaws, without respawning the block.
+      s.vlaStage = s.cube.grabbed ? 2 : s.cube.inTray ? 5 : 0;
       s.vlaTimer = 0;
+    } else if (modeRef.current !== 'manual' && next === 'manual' && s.cube.grabbed) {
+      s.mouse = { x: s.cube.x, y: s.cube.y, inside: true, down: true };
+      s.followPointer = false;
     }
     modeRef.current = next;
     setMode(next);
@@ -131,7 +139,9 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     gesture.current = null;
     const s = simRef.current;
     s.resetRequested = true;
+    s.grabAfterReset = false;
     s.mouse.down = s.mouse.inside = false;
+    s.followPointer = false;
   };
 
   useEffect(() => {
@@ -145,6 +155,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     const backdrop = document.createElement('canvas');
     const background = backdrop.getContext('2d');
     let cachedDepth: boolean | undefined;
+    let redraw = true;
 
     const root = document.documentElement;
     const getAccent = () => getComputedStyle(root).getPropertyValue('--accent-main').trim() || '#ff793d';
@@ -158,20 +169,29 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       if (width !== rect.width || height !== rect.height) {
         const s = simRef.current;
+        // Preserve the grasp and the current phase across resizing and rotation.
+        if (width && height) {
+          for (const point of [s.eeRight, s.eeLeft, s.cube, s.mouse, s.drop, gesture.current?.start]) {
+            if (!point) continue;
+            point.x *= rect.width / width;
+            point.y *= rect.height / height;
+          }
+        } else {
+          s.eeRight = { x: rect.width * 0.62, y: rect.height * 0.56 };
+          s.eeLeft = { x: rect.width * 0.28, y: rect.height * 0.55 };
+        }
         width = s.width = rect.width;
         height = s.height = rect.height;
         cachedDepth = undefined;
-        s.resetRequested = true;
-        s.eeRight = { x: width * 0.62, y: height * 0.56 };
-        s.eeLeft = { x: width * 0.28, y: height * 0.55 };
-        s.mouse.down = s.mouse.inside = false;
-        gesture.current = null;
+        redraw = true;
+        s.pointer = null;
         s.particles = [];
       }
       if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         cachedDepth = undefined;
+        redraw = true;
       }
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
@@ -202,9 +222,10 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     let previous = 0;
     const frame = (time: number) => {
       // Advance in reference-frame units so timing is stable across refresh rates.
-      const dt = previous ? Math.min(90, time - previous) : 1000 / 60;
+      const frozen = pauseRef.current && !simRef.current.resetRequested;
+      const dt = frozen ? 0 : previous ? Math.min(90, time - previous) : 1000 / 60;
       previous = time;
-      if (!width || !height || (pauseRef.current && !simRef.current.resetRequested)) {
+      if (!width || !height || (frozen && !redraw)) {
         animId = requestAnimationFrame(frame);
         return;
       }
@@ -251,8 +272,19 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         }, true);
         s.cube = { ...point, grabbed: false, inTray: false };
       };
+      if (redraw) {
+        redraw = false;
+        s.lastUiSync = -Infinity;
+        if (!s.cube.grabbed && !s.resetRequested) Object.assign(s.cube, reachable(s.cube, true));
+      }
       if (s.resetRequested) {
         spawnCube();
+        // Accept Enter even when the new block has not been drawn yet.
+        if (s.grabAfterReset && curMode === 'manual') {
+          s.mouse = { x: s.cube.x, y: s.cube.y, inside: true, down: true };
+          s.cube.grabbed = true;
+        }
+        s.grabAfterReset = false;
         s.drop = null;
         s.lastUiSync = -Infinity;
         s.resetRequested = false;
@@ -358,7 +390,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
             spawnBurst(s.tray.x, s.tray.y, '#80bb9a');
           }
           desiredGrip = s.cube.grabbed ? 0 : 1;
-          if (s.cube.inTray && s.vlaTimer > 16) {
+          if (!s.cube.grabbed && s.cube.inTray && s.vlaTimer > 16) {
             s.vlaStage = 5;
             s.vlaTimer = 0;
           }
@@ -383,6 +415,11 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
 
       // Smooth spring-damped end effector motion
       targetRight = reachable(targetRight);
+      if (s.mouse.down && !gesture.current && !s.followPointer) {
+        // Clamp held arrow keys before the next repeat, even along the reach boundary.
+        s.mouse.x = targetRight.x;
+        s.mouse.y = targetRight.y;
+      }
       const followRate = damp(curMode === 'manual' ? (s.cube.grabbed ? 1 : 0.2) : 0.09);
       s.eeRight.x = lerp(s.eeRight.x, targetRight.x, followRate);
       s.eeRight.y = lerp(s.eeRight.y, targetRight.y, followRate);
@@ -527,8 +564,21 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         ctx.setLineDash([4, 4]); stroke('#ffd998', 1.3); ctx.setLineDash([]);
       }
 
-      if (curMode === 'manual' && s.cube.grabbed) {
+      const carrying = curMode === 'manual' && s.cube.grabbed;
+      const hovering = s.pointer && Math.hypot(s.pointer.x - s.cube.x, s.pointer.y - s.cube.y) <= mouseGrabRadius;
+      const cursor = carrying ? 'grabbing' : hovering ? 'grab' : curMode === 'manual' ? 'crosshair' : 'default';
+      if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
+      if (carrying) {
         const over = Math.abs(s.cube.x - tray.x) <= tray.w / 2 && Math.abs(s.cube.y - tray.y) <= tray.h / 2;
+        if (!over) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(s.cube.x, s.cube.y);
+          ctx.lineTo(tray.x, tray.y);
+          ctx.setLineDash([4, 6]);
+          stroke('#9ce7bbca', 1.5);
+          ctx.restore();
+        }
         box(tray.x - tray.w / 2, tray.y - tray.h / 2, tray.w, tray.h, 8,
           over ? '#6ff7af50' : '#63e59e1a', '#90f1bb');
         ctx.strokeStyle = '#8deabc';
@@ -639,6 +689,11 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
       arm(rightBase, rightIK, true);
       ctx.save();
       ctx.translate(s.cube.x, s.cube.y);
+      if (!carrying && hovering) {
+        ctx.beginPath();
+        ctx.arc(0, 0, mouseGrabRadius, 0, Math.PI * 2);
+        stroke('#ffe4a9', 1.5);
+      }
       disk(0, 0, 40, ramp(ctx.createRadialGradient(0, 0, 0, 0, 0, 40), ['#ff8d4399', '#ff641a33', '#ff851400']));
       const crystal = ramp(ctx.createLinearGradient(-11, -11, 11, 11),
         ['#ffde9e', '#e77710', '#7e2906', '#ff8d0c', '#fff1ba']);
@@ -698,6 +753,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     return () => {
       cancelAnimationFrame(animId);
       gesture.current = null;
+      simRef.current.pointer = null;
       themeObserver.disconnect();
       observer.disconnect();
       window.removeEventListener('resize', resize);
@@ -711,11 +767,13 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     const s = simRef.current;
     const start = pointerPosition(e);
     const carrying = modeRef.current === 'manual' && s.cube.grabbed && s.mouse.down;
-    const radius = e.pointerType === 'mouse' ? 24 : 31;
+    const radius = e.pointerType === 'mouse' ? mouseGrabRadius : 31;
     if (!carrying && Math.hypot(start.x - s.cube.x, start.y - s.cube.y) > radius) return;
     e.currentTarget.setPointerCapture(e.pointerId);
+    e.currentTarget.focus({ preventScroll: true });
     switchMode('manual');
     gesture.current = { id: e.pointerId, start, moved: false, carrying };
+    s.followPointer = e.pointerType === 'mouse';
     s.mouse = { x: s.cube.x, y: s.cube.y, inside: true, down: true };
     s.cube.grabbed = true;
     s.drop = null;
@@ -728,8 +786,9 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     const s = simRef.current;
     const g = gesture.current;
     if (g && g.id !== e.pointerId) return;
-    if (!g && (s.mouse.down || e.pointerType !== 'mouse' || modeRef.current !== 'manual')) return;
     const p = pointerPosition(e);
+    if (e.pointerType === 'mouse') s.pointer = p;
+    if (!g && (e.pointerType !== 'mouse' || modeRef.current !== 'manual' || (s.mouse.down && !s.followPointer))) return;
     if (g && !g.moved) {
       if (Math.hypot(p.x - g.start.x, p.y - g.start.y) < 7) return;
       g.moved = true;
@@ -744,6 +803,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     const s = simRef.current;
     const p = pointerPosition(e);
     if (!g.moved && !g.carrying && Math.hypot(p.x - g.start.x, p.y - g.start.y) < 7) return;
+    s.followPointer = false;
     // Snap touches near the edge of a small tray, where a finger obscures the border.
     const tray = s.tray;
     const margin = e.pointerType === 'mouse' ? 0 : 7;
@@ -758,6 +818,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     gesture.current = null;
     const s = simRef.current;
     s.mouse.down = s.mouse.inside = false;
+    s.followPointer = false;
     s.drop = null;
   };
 
@@ -774,8 +835,10 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     { id: 'manual', icon: Hand, label: zh ? '手动' : 'Manual' },
     { id: 'depth', icon: Layers, label: zh ? '深度' : 'Depth' },
   ] as const;
-  const hint = zh ? '按住晶块拖入绿色托盘，或用回车键抓放、方向键移动' :
-    'Drag the block into the green tray, or use Enter to grab and release and arrows to move.';
+  const hint = paused ? (zh ? '点击继续，恢复抓放。' : 'Resume to move the block.')
+    : mode === 'manual' && readout.placed ? (zh ? '放置成功！重置晶块可再试一次。' : 'Placed! Reset the block to try again.')
+    : mode === 'manual' && readout.grip === 'LOCKED' ? (zh ? '移至绿色托盘，松开或单击放置。' : 'Release or click over the green tray to place.')
+    : (zh ? '单击或拖动晶块，将它放入绿色托盘。' : 'Click or drag the block to the green tray.');
   const touchHint = paused ? (zh ? '点继续后即可抓放。' : 'Resume to move the block.')
     : mode === 'manual' && readout.placed
       ? (zh ? '已放好。点重置，再试一次。' : 'Placed. Reset to try again.')
@@ -783,21 +846,28 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         ? (zh ? '轻点绿色托盘，或拖到托盘后松手。' : 'Tap the green tray or release over it.')
         : (zh ? '拖动晶块到绿色托盘，或依次轻点两处。' : 'Drag to the green tray or tap the block, then the tray.');
   return (
-    <div className="sim-cell">
+    <div className="sim-cell" data-paused={paused}>
       <div className="sim-tools">
         <div className="sim-modes" role="group" aria-label={zh ? '运行模式' : 'Mode'}>
           {controls.map(({ id, icon: Icon, label }) => (
             <button key={id} type="button" aria-pressed={mode === id} onClick={() => {
               soundEngine.playTick(740);
               switchMode(id);
+              if (id === 'manual') canvasRef.current?.focus({ preventScroll: true });
             }}><Icon size={15}/>{label}</button>
           ))}
         </div>
         <div className="sim-actions">
-          <button type="button" aria-label={pauseLabel} title={pauseLabel} onClick={() => changePause(!paused)}>
+          <button type="button" aria-label={pauseLabel} title={pauseLabel} onClick={() => {
+            changePause(!paused);
+            if (paused && mode === 'manual') canvasRef.current?.focus({ preventScroll: true });
+          }}>
             {paused ? <Play size={15}/> : <Pause size={15}/>}<span>{pauseLabel}</span>
           </button>
-          <button type="button" aria-label={resetLabel} title={resetLabel} onClick={resetCube}>
+          <button type="button" aria-label={resetLabel} title={resetLabel} onClick={() => {
+            resetCube();
+            if (mode === 'manual' && !paused) canvasRef.current?.focus({ preventScroll: true });
+          }}>
             <RotateCcw size={15}/><span>{resetLabel}</span>
           </button>
         </div>
@@ -806,24 +876,41 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         <canvas ref={canvasRef} tabIndex={0} aria-label={zh ? '双臂抓放操作区' : 'Dual-arm workcell'}
           aria-describedby={instructions} className="sim-canvas"
           onKeyDown={e => {
-            if (paused || e.nativeEvent.isComposing) return;
+            if (paused || e.nativeEvent.isComposing || e.altKey || e.ctrlKey || e.metaKey || gesture.current) return;
             const s = simRef.current;
             const step = e.shiftKey ? 22 : 8;
-            if (e.key === 'Enter' || e.key === ' ') {
+            if (e.key === 'r' || e.key === 'R') {
+              e.preventDefault();
+              if (!e.repeat) resetCube();
+            } else if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               if (e.repeat) return;
+              const holding = s.mouse.down;
               switchMode('manual');
-              if (s.mouse.down) {
-                s.drop = { ...s.eeRight };
+              if (s.resetRequested) {
+                s.grabAfterReset = true;
+                return;
+              }
+              s.followPointer = false;
+              s.lastUiSync = -Infinity;
+              if (holding) {
+                s.drop = { x: s.mouse.x, y: s.mouse.y };
                 s.mouse.down = false;
               } else {
                 s.mouse = { x: s.cube.x, y: s.cube.y, inside: true, down: true };
                 s.cube.grabbed = true;
+                s.drop = null;
+                soundEngine.playServoBlip();
               }
             } else if (s.mouse.down && e.key.startsWith('Arrow')) {
               e.preventDefault();
-              s.mouse.x = s.eeRight.x + (e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0);
-              s.mouse.y = s.eeRight.y + (e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0);
+              if (s.followPointer) {
+                s.mouse.x = s.eeRight.x;
+                s.mouse.y = s.eeRight.y;
+                s.followPointer = false;
+              }
+              s.mouse.x += e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+              s.mouse.y += e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
               s.mouse.inside = true;
             }
           }}
@@ -833,6 +920,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
           onPointerCancel={cancelGesture}
           onLostPointerCapture={cancelGesture}
           onPointerLeave={() => {
+            simRef.current.pointer = null;
             if (!simRef.current.mouse.down) simRef.current.mouse.inside = false;
           }}
         />
@@ -847,12 +935,19 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         <div>{zh ? '关节' : 'Joint'} J1 / J2<b>{readout.j1} · {readout.j2}</b></div>
         <div>{zh ? '夹爪' : 'Grip'}<b>{readout.grip === 'LOCKED' ? (zh ? '闭合' : 'Closed') : (zh ? '张开' : 'Open')}</b></div>
       </div>
-      <div className="sim-guide" id={instructions}>{mode === 'depth'
+      <div className="sim-guide" id={instructions}>{mode === 'depth' && !paused
         ? (zh ? '模拟深度图，颜色越亮表示越靠近台面前沿。' : 'Simulated depth. Brighter tones indicate the near edge of the table.')
         : <>
           <span className="sim-touch-hint">{touchHint}</span>
-          <span className="sim-desktop-hint">{mode === 'manual' ? hint :
-            (zh ? '拖动晶块即可接管右臂，将它放入绿色托盘。' : 'Take control of the right arm by dragging the block into the green tray.')}</span>
+          <span className="sim-desktop-hint">
+            <span>{hint}</span>
+            {mode === 'manual' && !paused && <span className="sim-keys">
+              <span><kbd>Enter</kbd>{zh ? '抓放' : 'Pick / drop'}</span>
+              <span><kbd>← ↑ ↓ →</kbd>{zh ? '移动' : 'Move'}</span>
+              <span><kbd>Shift</kbd>{zh ? '加速' : 'Faster'}</span>
+              <span><kbd>R</kbd>{zh ? '重置' : 'Reset'}</span>
+            </span>}
+          </span>
         </>}</div>
     </div>
   );

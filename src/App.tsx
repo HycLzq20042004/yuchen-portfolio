@@ -88,6 +88,16 @@ export function App() {
         soundEngine.playTick(760);
         setCmdOpen(v => !v);
         setTermOpen(false);
+      } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !cmdOpen && !termOpen &&
+        !document.activeElement?.matches('input, textarea, select, [contenteditable]')) {
+        const search = document.querySelector<HTMLInputElement>('main input[data-quick-search]');
+        if (!search?.getClientRects().length) return;
+        e.preventDefault();
+        search.focus({ preventScroll: true });
+        search.select();
+        const projects = search.closest('#projects');
+        if (projects) projects.scrollIntoView({ block: 'start', behavior: 'instant' });
+        else search.scrollIntoView({ block: 'nearest', behavior: 'instant' });
       } else if (e.key === '`' && !document.activeElement?.matches('input, textarea, select, [contenteditable]')) {
         e.preventDefault();
         soundEngine.playTick(820);
@@ -97,7 +107,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [cvOpen, selectedProject]);
+  }, [cvOpen, selectedProject, cmdOpen, termOpen]);
 
   const toggleLang = () => setLang(l => l === 'zh' ? 'en' : 'zh');
   const toggleSound = () => {

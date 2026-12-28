@@ -2,6 +2,8 @@ import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import './MarketChart.css';
 
+export type ChartInspection = { index: number; locked: boolean; anchor?: number } | null;
+
 interface MarketChartProps {
   lang: 'zh' | 'en';
   dates: string[];
@@ -10,7 +12,10 @@ interface MarketChartProps {
   symbol: string;
   compareSymbol?: string;
   mode: 'line' | 'candles';
-  onInspect?: (index: number | null) => void;
+  mobile: boolean;
+  playing: boolean;
+  inspection: ChartInspection;
+  onInspect: (selection: ChartInspection) => void;
   onScrub: () => void;
 }
 
@@ -66,23 +71,19 @@ function plotLayout(width: number, height: number, quotes: number[][], compariso
   return { first, second, x, y, dx, indexAt, path, axisY, axisW, right, chartH, volumeH, maxVolume, ticks, markers, last };
 }
 
-export function MarketChart({ lang, dates, quotes, comparison, symbol, compareSymbol = lang === 'zh' ? '对比' : 'Peer', mode, onInspect, onScrub }: MarketChartProps) {
+export function MarketChart({ lang, dates, quotes, comparison, symbol, compareSymbol = lang === 'zh' ? '对比' : 'Peer', mode, mobile, playing, inspection, onInspect, onScrub }: MarketChartProps) {
   const container = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
-  const [cursor, updateCursor] = useState<number | null>(null);
-  const setCursor = (next: number | null) => {
-    updateCursor(next);
-    onInspect?.(next);
-  };
+  const drag = useRef<{ pointer: number; anchor: number; unpin: boolean } | null>(null);
+  const cursor = inspection?.index ?? null;
   useLayoutEffect(() => {
-    updateCursor(null);
-    onInspect?.(null);
-  }, [symbol, compareSymbol, mode, dates, onInspect]);
+    drag.current = null;
+    onInspect(null);
+  }, [dates, mobile, onInspect]);
   const gradient = 'mc-fill-' + useId().replace(/[^a-z0-9]/gi, '');
   const { width, height } = size;
   const zh = lang === 'zh';
   const candles = mode === 'candles' && !comparison;
-  const compact = width < 520;
   useLayoutEffect(() => {
     const el = container.current!;
     const resize = () => {
@@ -136,6 +137,8 @@ export function MarketChart({ lang, dates, quotes, comparison, symbol, compareSy
   if (!plot) return <div className="mc-chart" ref={container} />;
   const { first, second, x, y, axisY, axisW, right, ticks, markers, last } = plot;
   const idx = cursor === null ? last : clamp(cursor, 0, last);
+  const anchor = inspection?.anchor;
+  const boundary = anchor !== undefined && anchor !== idx ? x(clamp(anchor, 0, last)) : null;
   const cx = x(idx);
   const cy = y(first[idx]);
   const q = quotes[idx];
@@ -145,31 +148,47 @@ export function MarketChart({ lang, dates, quotes, comparison, symbol, compareSy
     ? `${symbol} ${price(q[3])} ${percent(first[idx])}, ${compareSymbol} ${price(comparison[idx][3])} ${percent(second[idx])}`
     : labels.slice(0, 4).map((s, i) => s + ' ' + price(q[i])).join(', ');
   const dateX = clamp(cx, 39, right - 39);
+  const otherDate = boundary === null ? null : clamp(boundary, 39, right - 39);
+  const drawOtherDate = otherDate !== null && Math.abs(otherDate - dateX) > 82;
   const longRange = dates.length > 180;
   const dateCount = Math.min(quotes.length, clamp(Math.floor(right / 66), 2, 8));
   const inspect = (e: PointerEvent<HTMLDivElement>) => {
     if (!e.isPrimary || (e.type === 'pointerdown' && e.button !== 0)) return;
-    if (e.type === 'pointermove' && onInspect && !e.currentTarget.hasPointerCapture(e.pointerId)) return;
+    const start = e.type === 'pointerdown';
+    const held = drag.current?.pointer === e.pointerId ? drag.current : null;
+    if (!start && !held && (mobile || playing || inspection?.locked || e.pointerType !== 'mouse')) return;
     const rect = e.currentTarget.getBoundingClientRect();
     const next = plot.indexAt((e.clientX - rect.left) * width / rect.width);
-    if (e.type === 'pointerdown' && (onInspect || e.pointerType !== 'mouse')) {
+    if (start) {
       onScrub();
       e.currentTarget.focus({ preventScroll: true });
       e.currentTarget.setPointerCapture(e.pointerId);
-      if (cursor === next) { setCursor(null); return; }
+      drag.current = { pointer: e.pointerId, anchor: next, unpin: !!inspection?.locked && cursor === next && boundary === null };
+      onInspect({ index: next, locked: true });
+    } else if (held) {
+      if (held.anchor !== next) held.unpin = false;
+      if (e.type === 'pointerup' && held.unpin) onInspect(null);
+      else if (cursor !== next) onInspect({ index: next, locked: true, anchor: mobile ? undefined : held.anchor });
+      if (e.type === 'pointerup') drag.current = null;
+    } else if (cursor !== next) {
+      onInspect({ index: next, locked: false });
     }
-    setCursor(next);
   };
   const navigate = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.ctrlKey || e.altKey || e.metaKey || e.nativeEvent.isComposing) return;
     const targets: Record<string, number> = {
       ArrowRight: idx + 1, ArrowUp: idx + 1, ArrowLeft: idx - 1, ArrowDown: idx - 1,
       Home: 0, End: last, PageUp: idx + 5, PageDown: idx - 5,
     };
-    if (e.key === 'Escape') setCursor(null);
+    if (e.key === 'Escape') {
+      drag.current = null;
+      onInspect(null);
+    }
     else if (Object.hasOwn(targets, e.key)) {
       e.preventDefault();
       onScrub();
-      setCursor(clamp(targets[e.key], 0, last));
+      const origin = !mobile && e.shiftKey ? anchor ?? idx : undefined;
+      onInspect({ index: clamp(targets[e.key], 0, last), locked: true, anchor: origin });
     }
   };
 
@@ -178,16 +197,27 @@ export function MarketChart({ lang, dates, quotes, comparison, symbol, compareSy
       aria-label={zh ? `${symbol} 历史行情，按左右方向键查看各交易日` : `${symbol} history, use arrow keys to inspect trading days`}
       aria-valuemin={1} aria-valuemax={last + 1} aria-valuenow={idx + 1}
       aria-valuetext={`${dates[idx]}, ${description}, ${labels[4]} ${volume}`}
-      onKeyDown={navigate} onFocus={e => { if (e.currentTarget.matches(':focus-visible')) setCursor(last); }}
-      onBlur={() => setCursor(null)} onPointerDown={inspect} onPointerMove={inspect}
-      onPointerLeave={e => { if (!onInspect && e.pointerType === 'mouse') setCursor(null); }} onPointerCancel={() => setCursor(null)}>
+      aria-description={mobile ? undefined : (zh ? '按住 Shift 并按左右键测量区间，Esc 清除。' : 'Shift and arrows measure a range. Escape clears the selection.')}
+      onKeyDown={navigate} onFocus={e => {
+        if (!inspection && !playing && e.currentTarget.matches(':focus-visible')) onInspect({ index: last, locked: false });
+      }}
+      onBlur={() => { if (!inspection?.locked || mobile) onInspect(null); }}
+      onPointerDown={inspect} onPointerMove={inspect} onPointerUp={inspect}
+      onPointerLeave={() => { if (!inspection?.locked && !drag.current) onInspect(null); }}
+      onPointerCancel={() => { drag.current = null; onInspect(null); }}
+      onLostPointerCapture={() => { drag.current = null; }}>
       <svg width={width} height={height} aria-hidden="true">
         {series}
+        {boundary !== null && <g fill={primary}>
+          <rect x={Math.min(cx, boundary)} y="0" width={Math.abs(cx - boundary)} height={axisY} opacity=".13" />
+          <path d={`M${boundary} 0 V${axisY} M${cx} 0 V${axisY}`} stroke={primary} />
+        </g>}
         {Array.from({ length: dateCount }, (_, i) => {
           const day = Math.round(i * last / (dateCount - 1));
           const half = longRange ? 24 : 17;
           const center = clamp(x(day), half, right - half);
           if (cursor !== null && Math.abs(center - dateX) < half + 44) return null;
+          if (drawOtherDate && Math.abs(center - otherDate) < half + 44) return null;
           return <text key={day} x={center} y={axisY + 17} textAnchor="middle">
             {longRange ? dates[day].slice(0, 7) : dates[day].slice(5).replace('-', '/')}
           </text>;
@@ -208,24 +238,14 @@ export function MarketChart({ lang, dates, quotes, comparison, symbol, compareSy
           <path d={`M${cx} 0 V${axisY} M0 ${cy} H${right}`} stroke="#e7ecf4" opacity=".62" strokeDasharray="4 3" fill="none" />
           <circle cx={cx} cy={cy} r="4" fill={candles ? candleColor(q) : primary} stroke="#fff" strokeWidth="1.5" />
           {second && <circle cx={cx} cy={y(second[idx])} r="4" fill={secondary} stroke="#fff" strokeWidth="1.5" />}
+          {drawOtherDate && anchor !== undefined && <>
+            <rect x={otherDate - 39} y={axisY + 3} width="78" height="20" rx="3" fill="#35383e" />
+            <text x={otherDate} y={axisY + 17} fill="#fff" textAnchor="middle">{dates[anchor]}</text>
+          </>}
           <rect x={dateX - 39} y={axisY + 3} width="78" height="20" rx="3" fill="#35383e" />
           <text x={dateX} y={axisY + 17} fill="#fff" textAnchor="middle">{dates[idx]}</text>
         </>}
       </svg>
-      {cursor !== null && !onInspect &&
-        <div className="mc-tip" aria-hidden="true" style={{
-          [cx < width / 2 ? 'right' : 'left']: 5,
-          ...(compact && cy < axisY / 2 ? { bottom: 26 } : { top: 5 }),
-        }}>
-          <div className="mc-row"><b>{second ? (zh ? '区间涨跌幅' : 'Period change') : symbol}</b><time>{dates[idx]}</time></div>
-          {second && comparison ? <>
-            <div className="mc-row"><b>{symbol}</b><span>{price(q[3])}</span><b>{percent(first[idx])}</b></div>
-            <div className="mc-row"><b style={{ color: secondary }}>{compareSymbol}</b><span>{price(comparison[idx][3])}</span><b style={{ color: secondary }}>{percent(second[idx])}</b></div>
-          </> : <div className="mc-prices">
-            {labels.slice(0, 4).map((label, i) => <div key={label} className="mc-row">{label}<span>{price(q[i])}</span></div>)}
-          </div>}
-          <div className="mc-row">{second && `${symbol} `}{labels[4]}<span>{volume}</span></div>
-        </div>}
     </div>
   );
 }

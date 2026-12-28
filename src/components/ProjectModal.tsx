@@ -1,4 +1,4 @@
-import { Activity, type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
+import { Activity, type PointerEvent, useEffectEvent, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronLeft, ChevronRight, Github, Maximize2, Minus, Play, Plus, ScanLine, X } from 'lucide-react';
 import { Lang, ProjectItem } from '../data/portfolioData';
 import { projectNames } from './ProjectsSection';
@@ -26,6 +26,10 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
   const frame = gallery[photo];
   const name = (projectNames[project.id] ?? project.title)[lang];
   const move = (n: number) => setPhoto(i => (i + n + gallery.length) % gallery.length);
+  const changeView = (next: ProjectView) => {
+    if (view === 'overview') galleryScroll.current = content.current!.scrollTop;
+    onView(next);
+  };
 
   useLayoutEffect(() => {
     const node = dialog.current!;
@@ -49,28 +53,30 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
     return () => window.removeEventListener('popstate', sync);
   }, [project.id]);
   useLayoutEffect(() => {
-    if (view !== 'overview') galleryScroll.current = 0;
-    content.current!.scrollTop = expanded ? 0 : galleryScroll.current;
+    content.current!.scrollTop = !expanded && view === 'overview' ? galleryScroll.current : 0;
   }, [view, expanded]);
   useLayoutEffect(() => {
     const row = thumbs.current;
     const selected = row?.children[photo] as HTMLElement | undefined;
     if (!row || !selected) return;
+    if (row.contains(document.activeElement)) selected.focus({ preventScroll: true });
     row.scrollLeft = selected.offsetLeft + (selected.offsetWidth - row.clientWidth) / 2;
   }, [photo, view, expanded]);
 
   return (
     <dialog ref={dialog} data-view={view} className={'case-dialog' + (expanded ? ' expanded' : '')}
-      aria-labelledby="case-heading"
+      data-gallery={!!frame || undefined} aria-labelledby="case-heading"
       onCancel={event => {
         event.preventDefault();
         dismiss();
       }}
       onClick={event => { if (event.target === event.currentTarget) dismiss(); }}
       onKeyDown={event => {
-        if (view !== 'overview' || gallery.length < 2) return;
-        if (event.key === 'ArrowLeft') move(-1);
-        if (event.key === 'ArrowRight') move(1);
+        if (view !== 'overview' || gallery.length < 2 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          move(event.key === 'ArrowLeft' ? -1 : 1);
+        }
       }}>
       <header>
         <div className="case-title">
@@ -80,11 +86,11 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
             aria-label={expanded ? (zh ? '关闭大图' : 'Close viewer') : (zh ? '关闭项目' : 'Close project')}><X size={20}/></button>
         </div>
         {hasLab && !expanded && <div className="case-switch" role="group" aria-label={zh ? '项目视图' : 'Project views'}>
-          <button aria-pressed={view === 'overview'} onClick={() => onView('overview')}>{zh ? '项目详情' : 'Overview'}</button>
-          {piper && <button aria-pressed={view === 'simulation'} onClick={() => onView('simulation')}>
+          <button aria-pressed={view === 'overview'} onClick={() => changeView('overview')}>{zh ? '项目详情' : 'Overview'}</button>
+          {piper && <button aria-pressed={view === 'simulation'} onClick={() => changeView('simulation')}>
             <Play size={14} fill="currentColor"/>{zh ? '双臂仿真' : 'Simulation'}
           </button>}
-          <button aria-pressed={view === 'lab'} onClick={() => onView('lab')}>
+          <button aria-pressed={view === 'lab'} onClick={() => changeView('lab')}>
             {piper ? <ScanLine size={16}/> : <Play size={14} fill="currentColor"/>}
             {piper ? (zh ? 'RGB-D 探测' : 'RGB-D') : (zh ? '交互演示' : 'Interactive demo')}
           </button>
@@ -130,6 +136,7 @@ function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef({ x: 0, y: 0, pose: fit, span: 0, moved: false });
   const stage = useRef<HTMLButtonElement>(null);
+  const wasExpanded = useRef(false);
 
   // Bound panning to the actual, contained image rather than its letterbox.
   function position(zoom: number, x = 0, y = 0) {
@@ -145,6 +152,48 @@ function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
     };
     setPose({ zoom, x: bound(x, img.naturalWidth, img.clientWidth), y: bound(y, img.naturalHeight, img.clientHeight) });
   }
+
+  // Keep the point under the mouse stationary, up to the edges of the photo.
+  function zoomAt(zoom: number, clientX: number, clientY: number) {
+    const rect = stage.current!.getBoundingClientRect();
+    const delta = 1 - zoom / pose.zoom;
+    position(zoom,
+      pose.x + (clientX - rect.left - rect.width / 2 - pose.x) * delta,
+      pose.y + (clientY - rect.top - rect.height / 2 - pose.y) * delta);
+  }
+  function stepZoom(step: number) {
+    const zoom = step > 0 ? Math.min(4, Math.floor(pose.zoom) + 1) : Math.max(1, Math.ceil(pose.zoom) - 1);
+    const ratio = zoom / pose.zoom;
+    position(zoom, pose.x * ratio, pose.y * ratio);
+  }
+  const handleWheel = useEffectEvent((event: WheelEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey || !event.deltaY || pointers.current.size) return;
+    event.preventDefault();
+    const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? 400 : 1);
+    const zoom = Math.max(1, Math.min(4, pose.zoom - Math.sign(pixels) * Math.min(0.5, Math.abs(pixels) / 400)));
+    zoomAt(zoom, event.clientX, event.clientY);
+  });
+  const handleZoomKey = useEffectEvent((event: KeyboardEvent) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.isComposing || pointers.current.size) return;
+    if (event.key === '+' || event.key === '=') stepZoom(1);
+    else if (event.key === '-') stepZoom(-1);
+    else if (event.key === '0') position(1);
+    else return;
+    event.preventDefault();
+  });
+  useLayoutEffect(() => {
+    const node = stage.current!;
+    if (expanded || wasExpanded.current) node.focus({ preventScroll: true });
+    wasExpanded.current = expanded;
+    if (!expanded) return;
+    const dialog = node.closest('dialog')!;
+    node.addEventListener('wheel', handleWheel, { passive: false });
+    dialog.addEventListener('keydown', handleZoomKey);
+    return () => {
+      node.removeEventListener('wheel', handleWheel);
+      dialog.removeEventListener('keydown', handleZoomKey);
+    };
+  }, [expanded]);
 
   useLayoutEffect(() => {
     // A fit-only view of a wide image on a phone barely differs from its preview.
@@ -219,7 +268,9 @@ function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
       onClick={event => {
         if (event.detail && gesture.current.moved) return;
         if (!expanded) onOpen();
-        else position(zoomed ? 1 : 2);
+        else if (!zoomed && event.detail && event.nativeEvent instanceof window.PointerEvent && event.nativeEvent.pointerType === 'mouse') {
+          zoomAt(2, event.clientX, event.clientY);
+        } else position(zoomed ? 1 : 2);
       }}>
       <img ref={image} src={src} alt={caption} draggable={false}
         style={{ transform: 'translate3d(' + pose.x + 'px,' + pose.y + 'px,0) scale(' + pose.zoom + ')' }}/>
@@ -228,11 +279,12 @@ function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
     {expanded ? <div className="case-photo-controls">
       {arrow(-1)}
       <button disabled={!zoomed} aria-label={zh ? '缩小' : 'Zoom out'}
-        onClick={() => position(Math.max(1, Math.ceil(pose.zoom) - 1))}><Minus size={18}/></button>
+        onClick={() => stepZoom(-1)}><Minus size={18}/></button>
       <button onClick={() => position(1)} aria-label={zh ? '适应窗口' : 'Fit to window'}>{Math.round(pose.zoom * 100)}%</button>
       <button disabled={pose.zoom >= 4} aria-label={zh ? '放大一级' : 'Zoom in'}
-        onClick={() => position(Math.min(4, Math.floor(pose.zoom) + 1))}><Plus size={18}/></button>
+        onClick={() => stepZoom(1)}><Plus size={18}/></button>
       {arrow(1)}
+      <span className="case-zoom-tip">{zh ? '滚轮缩放 · 拖动查看 · 0 还原' : 'Scroll to zoom · Drag to pan · 0 to fit'}</span>
     </div> : <>{arrow(-1)}{arrow(1)}</>}
   </div>;
 }

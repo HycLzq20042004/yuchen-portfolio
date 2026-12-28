@@ -35,12 +35,19 @@
 .stock-search input { flex: 1; min-width: 0; outline: 0; color: #eee; font-size: 14px; }
 .stock-search input::placeholder { color: #848690; }
 .stock-search button { color: #ccc; }
+.stock-search input::-webkit-search-cancel-button { display: none; }
+.stock-tabs .stock-sort {
+  display: inline-flex; align-items: center; gap: 5px; margin-left: auto; white-space: nowrap; font-size: 12px;
+}
+.stock-sort:hover, .stock-sort[data-active=true] { color: var(--accent-main); }
+.stock-row:has(.stock-item:focus-visible) { background: #23252a; box-shadow: inset 0 0 0 1px var(--accent-main); }
+.market-lab .stock-row .stock-item:focus-visible { outline: none; }
 .stock-tabs { gap: 16px; font-size: 13px; color: var(--muted); margin-top: 6px; }
 .stock-tabs > button { font-weight: 550; padding: 13px 0; border-bottom: 2px solid transparent; }
 .stock-tabs > button[aria-pressed="true"] { color: #fff; border-color: var(--accent-main); }
 .stock-tabs small { font-family: var(--mono); color: var(--muted); }
 .stock-tabs span { margin-left: auto; font-size: 11px; }
-.stock-list { position: relative; flex: 1; min-height: 0; height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #35363a transparent; }
+.stock-list { position: relative; flex: 1; min-height: 0; height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #35363a transparent; }
 .stock-row { padding: 0 14px 0 6px; border-left: 2px solid transparent; border-bottom: 1px solid #ffffff0c; }
 .stock-row:hover { background: #1b1c1f; }
 .stock-row[aria-current="true"] { background: color-mix(in srgb, var(--accent-main) 9%, transparent); border-left-color: var(--accent-main); }
@@ -100,6 +107,31 @@
   .stock-detail { padding: 17px 18px 0; }
   .chart-legend { gap: 7px; }
 }
+@media (min-width: 851px) {
+  .stock-quote { align-items: center; white-space: nowrap; }
+  .stock-quote time { color: var(--accent-main); font: 12px var(--mono); }
+  .stock-quote .chart-hint, .chart-clear { margin-left: auto; font-size: 12px; }
+  .chart-clear {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 8px;
+    border-radius: 6px; color: var(--accent-main); background: var(--accent-aura);
+  }
+  .chart-clear:hover { background: var(--accent-shadow); }
+  .chart-clear kbd { font: 11px var(--mono); }
+  .chart-legend .peer-price { font: 11px var(--mono); }
+  .daily-data[data-inspecting=true] dt { color: var(--accent-main); }
+  .chart-legend > b, .chart-legend button { white-space: nowrap; }
+}
+@media (min-width: 851px) and (max-width: 1100px) {
+  .chart-legend .peer-price, .chart-clear kbd { display: none; }
+  .stock-quote { gap: 7px; }
+  .stock-quote strong { font-size: 33px; }
+  .stock-quote .chart-hint, .chart-clear { font-size: 11px; }
+  .chart-legend, .chart-legend small { font-size: 11px; }
+}
+@media (min-width: 851px) and (max-width: 960px) {
+  .stock-quote .chart-hint { max-width: 113px; white-space: normal; text-align: right; }
+  .chart-legend { row-gap: 0; }
+}
 /* Handheld layouts keep the active chart in place while switching symbols. */
 @media (max-width: 850px) {
   .market-lab.folio-width {
@@ -146,10 +178,8 @@
   .stock-controls { padding: 0 16px; }
   .stock-search { height: 44px; padding-right: 0; }
   .stock-search input, .compare-select select { font-size: 16px; min-height: 38px; }
-  .stock-search input::-webkit-search-cancel-button { display: none; }
   .stock-tabs { margin: 0; gap: 19px; font-size: 14px; }
   .stock-tabs button { min-height: 44px; }
-  .stock-list { overscroll-behavior: contain; }
   .stock-row { padding-right: 18px; }
   .stock-item .sparkline { max-width: 88px; justify-self: end; }
   .stock-star { width: 44px; height: 44px; }
@@ -244,4 +274,13 @@
   .chart-space { height: clamp(202px, 33vh, 253px); margin-bottom: 10px; }
   .daily-data { padding: 11px 0; }
   .market-player { padding: 10px 0; }
+}
+@media (min-width: 851px) and (max-height: 670px) {
+  .market-lab { padding-top: 8px; }
+  .market-title { margin-bottom: 8px; }
+  .stock-detail { padding-top: 8px; }
+  .stock-quote strong { font-size: 31px; }
+  .chart-controls { margin: 3px 0; }
+  .chart-space { height: clamp(158px, 100dvh - 409px, 216px); margin-block: 4px; }
+  .daily-data, .market-player { padding-block: 7px; }
 }

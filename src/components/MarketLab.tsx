@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowUpRight, ChartCandlestick, ChartLine, ChevronDown, ChevronLeft, ChevronRight,
+import { ArrowDown, ArrowUp, ArrowUpDown, ArrowLeft, ArrowUpRight, ChartCandlestick, ChartLine, ChevronDown, ChevronLeft, ChevronRight,
   ChevronsRight, GitCompareArrows, History, Pause, Play, Search, Star, X } from 'lucide-react';
 import type { Lang } from '../data/portfolioData';
 import { Ticker, dates, dayChange, lastDay, names, percent, quotes, tickers, tone } from '../data/market';
-import { MarketChart } from './MarketChart';
+import { MarketChart, type ChartInspection } from './MarketChart';
 import { Sparkline } from './MarketStrip';
 import './MarketLab.css';
 
@@ -33,6 +33,8 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   const [canSave, setCanSave] = useState(true);
   const [starsOnly, setStarsOnly] = useState(false);
   const [query, setQuery] = useState('');
+  const [order, setOrder] = useState<'default' | 'asc' | 'desc'>('default');
+  const search = useRef<HTMLInputElement>(null);
   const [mode, setMode] = useState<'line' | 'candles'>('line');
   const [compare, setCompare] = useState<Ticker | ''>('');
   const [period, setPeriod] = useState(60);
@@ -43,20 +45,32 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   const strip = useRef<HTMLDivElement>(null);
   const [mobile, setMobile] = useState(() => matchMedia(mobileLayout).matches);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [inspection, setInspection] = useState<number | null>(null);
+  const [inspection, setInspection] = useState<ChartInspection>(null);
   const peer = compare === ticker ? '' : compare;
+  // Comparing requires a shared percentage scale. Keep the user's preferred single-stock chart.
+  const chartMode = peer ? 'line' : mode;
   const start = period ? Math.max(0, day - period + 1) : 0;
   // Keep the plotted series stable while a finger moves the crosshair.
   const series = useMemo(() => quotes[ticker].slice(start, day + 1), [ticker, start, day]);
   const plotDates = useMemo(() => dates.slice(start, day + 1), [start, day]);
   const comparison = useMemo(() => peer ? quotes[peer].slice(start, day + 1) : undefined, [peer, start, day]);
-  const inspecting = mobile && inspection !== null;
-  const readDay = inspecting ? Math.min(day, start + inspection) : day;
+  const inspecting = inspection !== null;
+  const readDay = inspecting ? Math.min(day, start + inspection.index) : day;
+  const anchor = inspection?.anchor === undefined ? readDay : Math.min(day, start + inspection.anchor);
+  const measuring = anchor !== readDay;
+  const from = measuring ? Math.min(anchor, readDay) : start;
+  const to = Math.max(anchor, readDay);
+  const days = to - from + 1;
   const [open, high, low, close, volume] = quotes[ticker][readDay];
   const change = readDay ? dayChange(ticker, readDay) : null;
-  const periodChange = (t: Ticker) => percent(100 * (quotes[t][readDay][3] / quotes[t][start][3] - 1));
+  const periodChange = (t: Ticker) => percent(100 * (quotes[t][to][3] / quotes[t][from][3] - 1));
   const rows = tickers.filter(t => (!starsOnly || saved.includes(t)) &&
     [t, names[t].zh, names[t].en].some(s => s.toLowerCase().includes(query.trim().toLowerCase())));
+
+  if (order !== 'default' && !mobile) {
+    const direction = order === 'asc' ? 1 : -1;
+    rows.sort((a, b) => direction * (dayChange(a, day) - dayChange(b, day)));
+  }
 
   useEffect(() => {
     if (!playing) return;
@@ -109,8 +123,23 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   useEffect(() => {
     const box = list.current;
     const item = box?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (box && item) box.scrollTop = item.offsetTop - box.clientHeight / 2 + item.clientHeight / 2;
-  }, [ticker, starsOnly, query, pickerOpen, mobile]);
+    if (!box) return;
+    if (!mobile && (order !== 'default' || query)) box.scrollTop = 0;
+    else if (item) box.scrollTop = item.offsetTop - box.clientHeight / 2 + item.clientHeight / 2;
+  }, [starsOnly, query, pickerOpen, mobile, order]);
+
+  const focusStock = (index: number) => {
+    const buttons = list.current?.querySelectorAll<HTMLButtonElement>('.stock-item');
+    if (!buttons?.length) return;
+    if (index < 0) {
+      search.current?.focus();
+      search.current?.select();
+      return;
+    }
+    const button = buttons[Math.min(index, buttons.length - 1)];
+    button.focus({ preventScroll: true });
+    button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  };
 
   const seek = (index: number) => {
     setPlaying(false);
@@ -118,6 +147,7 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   };
 
   const choose = (t: Ticker) => {
+    if (t === peer) setCompare(ticker);
     onSelect(t);
     if (mobile) {
       setPickerOpen(false);
@@ -154,36 +184,60 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   const playLabel = playing ? (zh ? '暂停回放' : 'Pause') : (zh ? '播放历史行情' : 'Play history');
   const peerLabel = zh ? '对比证券' : 'Compare stock';
   const switchLabel = zh ? '切换证券' : 'Switch stock';
+  const sortAction = order === 'default' ? (zh ? '按日涨跌幅从高到低排序' : 'Sort daily change high to low')
+    : order === 'desc' ? (zh ? '按日涨跌幅从低到高排序' : 'Sort daily change low to high')
+    : (zh ? '恢复原有顺序' : 'Restore original order');
+  const SortIcon = order === 'default' ? ArrowUpDown : order === 'desc' ? ArrowDown : ArrowUp;
   const panel = (
     <section className="stock-panel" aria-label={zh ? '证券列表' : 'Securities'}>
       <div className="stock-controls">
         <div className="stock-search">
           <Search size={17}/>
-          <input type="search" enterKeyHint="search" autoComplete="off" spellCheck={false} value={query} onChange={e => setQuery(e.target.value)}
+          <input ref={search} data-quick-search={!mobile || undefined} aria-keyshortcuts={mobile ? undefined : '/'} type="search" enterKeyHint="search" autoComplete="off" spellCheck={false} value={query} onChange={e => setQuery(e.target.value)}
             onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
               if (e.key === 'Escape') setQuery('');
-              if (e.key === 'Enter' && !e.nativeEvent.isComposing && rows.length) {
+              if (!mobile && rows.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+                e.preventDefault();
+                focusStock(e.key === 'ArrowDown' ? 0 : rows.length - 1);
+              }
+              if (e.key === 'Enter' && rows.length) {
                 e.currentTarget.blur();
                 choose(rows[0]);
               }
             }}
             placeholder={zh ? '搜索代码或公司名称' : 'Search ticker or company'}
             aria-label={zh ? '搜索证券' : 'Search stocks'} />
-          {query && <button onClick={() => setQuery('')} aria-label={zh ? '清空搜索' : 'Clear search'}><X size={15}/></button>}
+          {!mobile && !query && <kbd aria-hidden="true">/</kbd>}
+          {query && <button onClick={() => { setQuery(''); search.current?.focus(); }} aria-label={zh ? '清空搜索' : 'Clear search'}><X size={15}/></button>}
         </div>
         <div className="stock-tabs">
           <button aria-pressed={!starsOnly} onClick={() => setStarsOnly(false)}>{zh ? '全部' : 'All'} <small>{tickers.length}</small></button>
           <button aria-pressed={starsOnly} onClick={() => setStarsOnly(true)}>{zh ? '自选' : 'Watchlist'} <small>{saved.length}</small></button>
-          <span>{zh ? '收盘 / 日涨跌' : 'Close / Day'}</span>
+          {mobile ? <span>{zh ? '收盘 / 日涨跌' : 'Close / Day'}</span>
+            : <button className="stock-sort" title={sortAction} aria-label={sortAction} data-active={order !== 'default'}
+                onClick={() => setOrder(order === 'default' ? 'desc' : order === 'desc' ? 'asc' : 'default')}>
+                {zh ? '日涨跌' : 'Day %'} <SortIcon size={13}/>
+              </button>}
         </div>
       </div>
       <div className="stock-list" ref={list}>
-        {rows.map(t => {
+        {rows.map((t, i) => {
           const delta = dayChange(t, day);
           return (
             <div key={t} className="stock-row" aria-current={t === ticker}>
               {starButton(t)}
-              <button className="stock-item" title={zh ? '收盘价（美元） · 日涨跌幅 · 最多 20 日走势' : 'USD close · daily change · up to 20 days'} onClick={() => choose(t)} aria-pressed={t === ticker}>
+              <button className="stock-item" onKeyDown={e => {
+                if (mobile || e.altKey || e.ctrlKey || e.metaKey) return;
+                if (e.key === 'Escape') {
+                  e.stopPropagation();
+                  focusStock(-1);
+                }
+                else if (e.key === 'ArrowUp') focusStock(i - 1);
+                else if (e.key === 'ArrowDown') focusStock(i + 1);
+                else return;
+                e.preventDefault();
+              }} title={zh ? '收盘价（美元） · 日涨跌幅 · 最多 20 日走势' : 'USD close · daily change · up to 20 days'} onClick={() => choose(t)} aria-pressed={t === ticker}>
                 <span><b>{t}</b><small>{names[t][lang]}</small></span>
                 <span className={tone(delta)}><Sparkline ticker={t} end={day}/></span>
                 <span><b>{quotes[t][day][3].toFixed(2)}</b><small className={tone(delta)}>{percent(delta)}</small></span>
@@ -203,7 +257,10 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   );
 
   return (
-    <div className="market-lab folio-width">
+    <div className="market-lab folio-width" onKeyDown={e => {
+      if (e.key === 'Escape' && inspection?.locked && !mobile && e.target instanceof Element
+        && !e.target.closest('input, select, [role="slider"]')) setInspection(null);
+    }}>
       <div className="market-title">
         <a className="nav-icon" href="#workcell" aria-label={zh ? '返回首页' : 'Back home'}><ArrowLeft size={20}/></a>
         <h1>{zh ? '证券库' : 'Market Lab'}</h1>
@@ -240,7 +297,6 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
               <ChevronDown size={14}/>
               <select aria-label={peerLabel} value={peer} onChange={e => {
                 setCompare(e.target.value as Ticker | '');
-                setMode('line');
               }}>
                 <option value="">{peer ? (zh ? '取消对比' : 'Clear comparison') : peerLabel}</option>
                 {tickers.filter(t => t !== ticker).map(t => <option key={t} value={t}>{t} · {names[t][lang]}</option>)}
@@ -250,7 +306,16 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
           <div className="stock-quote">
             <strong>{close.toFixed(2)}</strong> USD
             {change !== null && <span className={tone(change)}>{percent(change)}</span>}
-            {inspecting ? <time>{dates[readDay].slice(5).replace('-', '/')}</time> : <small>{zh ? '日涨跌' : 'Day'}</small>}
+            {inspecting
+              ? <time dateTime={dates[readDay]}>{mobile ? dates[readDay].slice(5).replace('-', '/') : dates[readDay]}</time>
+              : <small>{zh ? '日涨跌' : 'Day'}</small>}
+            {!mobile && (inspection?.locked ?
+              <button className="chart-clear" onClick={() => setInspection(null)}
+                aria-label={zh ? '清除选中' : 'Clear selection'}>
+                {measuring ? days + (zh ? ' 个交易日' : ' trading days') : (zh ? '已锁定' : 'Pinned')}
+                <kbd>Esc</kbd><X size={14}/>
+              </button>
+              : <small className="chart-hint">{zh ? '单击锁定 · 拖动测区间' : 'Click to pin · Drag to measure'}</small>)}
           </div>
 
           <div className="chart-controls">
@@ -260,23 +325,27 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
             </div>
             <div className="chart-modes">
               <button aria-label={zh ? '走势线' : 'Line chart'} title={zh ? '走势线' : 'Line chart'}
-                aria-pressed={mode === 'line'} onClick={() => setMode('line')}><ChartLine size={17}/></button>
+                aria-pressed={chartMode === 'line'} onClick={() => { if (!peer) setMode('line'); }}><ChartLine size={17}/></button>
               <button aria-label={zh ? 'K 线' : 'Candlesticks'} title={peer ? (zh ? '退出对比，查看 K 线' : 'End comparison and show candles') : (zh ? 'K 线' : 'Candlesticks')}
-                aria-pressed={mode === 'candles'} onClick={() => { setCompare(''); setMode('candles'); }}><ChartCandlestick size={17}/></button>
+                aria-pressed={chartMode === 'candles'} onClick={() => { setCompare(''); setMode('candles'); }}><ChartCandlestick size={17}/></button>
             </div>
           </div>
           <div className="chart-legend">
-            <span>{inspecting ? (zh ? '至所选日' : 'To date') : (zh ? '区间涨跌' : 'Period')}{period > series.length && (' · ' + series.length + (zh ? '日' : 'D'))}</span>
+            <span>{measuring ? (zh ? '选区涨跌' : 'Selection') : inspecting ? (zh ? '至所选日' : 'To date') : (zh ? '区间涨跌' : 'Period')}
+              {!inspecting && period > series.length && (' · ' + series.length + (zh ? '日' : 'D'))}</span>
             <b>{ticker} {periodChange(ticker)}</b>
             {peer && <button onClick={() => setCompare('')} aria-label={zh ? '取消对比' : 'Clear comparison'}>
-              {peer} {periodChange(peer)} <X size={13}/>
+              {peer} {periodChange(peer)}
+              {!mobile && <span className="peer-price">${quotes[peer][readDay][3].toFixed(2)}</span>}
+              <X size={13}/>
             </button>}
-            <small>{dates[start]} — {dates[day]}</small>
+            <small>{dates[from]} — {dates[to]}</small>
           </div>
           <div className="chart-space">
-            <MarketChart lang={lang} symbol={ticker} quotes={series} mode={mode}
+            <MarketChart lang={lang} symbol={ticker} quotes={series} mode={chartMode}
               dates={plotDates} compareSymbol={peer || undefined} comparison={comparison}
-              onInspect={mobile ? setInspection : undefined} onScrub={() => setPlaying(false)}/>
+              mobile={mobile} playing={playing} inspection={inspection}
+              onInspect={setInspection} onScrub={() => setPlaying(false)}/>
           </div>
 
           <dl className="daily-data" data-inspecting={inspecting}>
@@ -288,6 +357,7 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
           <div className="market-player">
             <button className="play-market" title={playLabel} aria-label={playLabel} onClick={() => {
               if (day === lastDay) setDay(Math.max(firstDay, lastDay - (period || lastDay) + 1));
+              setInspection(null);
               setPlaying(!playing);
             }}>{playing ? <Pause size={15} fill="currentColor"/> : <Play size={15} fill="currentColor"/>}</button>
             <button disabled={day <= firstDay} onClick={() => seek(day - 1)} aria-label={zh ? '上一交易日' : 'Previous day'}><ChevronLeft size={17}/></button>

@@ -60,6 +60,26 @@ class Portfolio(unittest.TestCase):
     def check_frame(self, canvas):
         # Inspect the rendered frame separately from SafariDriver's composited screenshot.
         uri = self.js("return arguments[0].toDataURL('image/png')", canvas)
+        if not uri.startswith("data:image/png;base64,"):
+            # Distinguish a renderer failure from a host that cannot allocate a 2D surface.
+            diagnostics = self.js("""
+                const {width, height} = arguments[0];
+                function sample(w, h, options) {
+                    const c = document.createElement('canvas');
+                    c.width = w; c.height = h;
+                    try {
+                        const context = c.getContext('2d', options);
+                        context.fillRect(0, 0, 1, 1);
+                        return context.getImageData(0, 0, 1, 1).data[3];
+                    } catch (error) { return String(error); }
+                    finally { c.width = 0; }
+                }
+                return {width, height, small: sample(16, 16, {}),
+                    standard: sample(width, height, {}),
+                    opaque: sample(width, height, {alpha: false}),
+                    readback: sample(width, height, {willReadFrequently: true})};
+            """, canvas)
+            self.fail(f"Canvas returned no frame: {diagnostics}")
         (self.folder / "frame.png").write_bytes(base64.b64decode(uri.split(",")[1]))
         bright, orange = self.js("""
             const c = arguments[0];
@@ -103,6 +123,18 @@ class Portfolio(unittest.TestCase):
         self.capture("placed")
         self.click(".sim-modes button:last-child")
         self.visible(".sim-depth")
+
+    def test_probe(self):
+        self.click(".simulation-link")
+        self.click(".case-switch button:last-child")
+        self.click(".lab-camera")
+        self.visible('.lab-camera[data-locked="true"]')
+        ActionChains(self.driver).send_keys(Keys.ENTER).perform()
+        self.visible('.lab-camera[data-locked="false"]')
+        probe = self.visible(".lab-camera i")
+        before = probe.get_attribute("style")
+        ActionChains(self.driver).send_keys(Keys.ARROW_RIGHT).perform()
+        self.wait.until(lambda d: probe.get_attribute("style") != before)
 
     def test_projects(self):
         self.click(".intro-actions a[href='#projects']")

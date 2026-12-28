@@ -42,6 +42,7 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   const [playing, setPlaying] = useState(false);
   const list = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLDialogElement>(null);
+  const pickerTrigger = useRef<HTMLButtonElement>(null);
   const strip = useRef<HTMLDivElement>(null);
   const [mobile, setMobile] = useState(() => matchMedia(mobileLayout).matches);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -111,6 +112,8 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
       viewport?.removeEventListener('resize', fit);
       viewport?.removeEventListener('scroll', fit);
       node.close();
+      // Safari may not remember a pointer-activated trigger for native dialog focus restoration.
+      if (document.activeElement === document.body) pickerTrigger.current?.focus({ preventScroll: true });
     };
   }, [pickerOpen]);
 
@@ -207,7 +210,7 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
               if (e.key === 'Enter' && rows.length) {
                 e.preventDefault();
                 if (e.repeat) return;
-                e.currentTarget.blur();
+                if (!mobile) e.currentTarget.blur();
                 choose(rows[0]);
               }
             }}
@@ -278,7 +281,7 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
         <span className="market-date"><History size={15}/><span>{zh ? '历史快照 ·' : 'Snapshot ·'}</span>{dates[day]}</span>
       </div>
       {mobile && <div className="ticker-nav">
-        <button className="ticker-search" onClick={openPicker} aria-haspopup="dialog" aria-label={switchLabel}>
+        <button ref={pickerTrigger} className="ticker-search" onClick={openPicker} aria-haspopup="dialog" aria-label={switchLabel}>
           <Search size={17}/>{zh ? '选股' : 'Find'}
         </button>
         <div ref={strip} role="group" aria-label={zh ? '快捷切换证券' : 'Quick stock selection'}>

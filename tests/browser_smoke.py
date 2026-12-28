@@ -226,6 +226,7 @@ class Portfolio(unittest.TestCase):
         field.send_keys("TSLA", Keys.ENTER)
         self.text_is(".stock-name h2", "TSLA")
         self.wait.until(EC.invisibility_of_element_located((By.CSS_SELECTOR, ".market-picker")))
+        self.assertEqual(self.visible(".ticker-search"), self.driver.switch_to.active_element)
 
 
 if __name__ == "__main__":

@@ -112,8 +112,6 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
       viewport?.removeEventListener('resize', fit);
       viewport?.removeEventListener('scroll', fit);
       node.close();
-      // Safari may not remember a pointer-activated trigger for native dialog focus restoration.
-      if (document.activeElement === document.body) pickerTrigger.current?.focus({ preventScroll: true });
     };
   }, [pickerOpen]);
 
@@ -179,6 +177,8 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
   };
 
   const openPicker = () => {
+    // Make the trigger the dialog's native return target even on Safari pointer clicks.
+    pickerTrigger.current?.focus({ preventScroll: true });
     setPlaying(false);
     setQuery('');
     setPickerOpen(true);
@@ -291,6 +291,12 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
       <div className="market-layout">
         {mobile ? (
           <dialog ref={picker} className="market-picker" aria-label={switchLabel}
+            onClose={e => {
+              // Wait for the native focus change to finish before recovering a lost target.
+              if (!e.currentTarget.open && document.activeElement === document.body) {
+                pickerTrigger.current?.focus({ preventScroll: true });
+              }
+            }}
             onCancel={e => { e.preventDefault(); setPickerOpen(false); }}
             onClick={e => { if (e.target === e.currentTarget) setPickerOpen(false); }}>
             <header>

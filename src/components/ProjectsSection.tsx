@@ -317,6 +317,10 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
                 e.preventDefault();
                 focusProject(0);
               } else if (e.key === 'Enter') {
+                // Opening a native dialog moves focus to its close button during keydown.
+                // Consume Enter here so the browser cannot activate that button too.
+                e.preventDefault();
+                if (e.repeat) return;
                 if (key && items.length && matchMedia('(min-width: 901px)').matches) onSelectProject(items[0]);
                 else e.currentTarget.blur();
               }

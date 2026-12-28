@@ -1,5 +1,6 @@
 """WebDriver regression checks for the public portfolio. Run via Live browser checks."""
 
+import base64
 import os
 import shutil
 import unittest
@@ -28,10 +29,12 @@ class Portfolio(unittest.TestCase):
         cls.wait = WebDriverWait(cls.driver, 8, poll_frequency=0.15)
         caps = cls.driver.capabilities
         print(caps["browserName"], caps["browserVersion"], caps["platformName"], SITE)
-        cls.driver.set_window_size(1280, 880)
+        cls.folder = Path(os.environ["SCREENSHOTS"])
+        cls.folder.mkdir(exist_ok=True, parents=True)
 
     def setUp(self):
         self.driver.get("about:blank")
+        self.driver.set_window_size(1280, 880)
         self.driver.get(SITE)
         self.visible(".simulation-link")
         print(self.js("return [innerWidth, innerHeight, document.querySelector('script[src]').src]"))
@@ -44,7 +47,7 @@ class Portfolio(unittest.TestCase):
 
     def click(self, selector):
         elem = self.visible(selector)
-        self.js("arguments[0].scrollIntoView({block:'center', behavior:'instant'})", elem)
+        self.js("arguments[0].scrollIntoView({block:'nearest', behavior:'instant'})", elem)
         elem.click()
 
     def text_is(self, selector, text):
@@ -52,9 +55,25 @@ class Portfolio(unittest.TestCase):
                         f"{selector} should display {text}")
 
     def capture(self, name):
-        folder = Path(os.environ["SCREENSHOTS"])
-        folder.mkdir(exist_ok=True, parents=True)
-        self.driver.save_screenshot(str(folder / (name + ".png")))
+        self.driver.save_screenshot(str(self.folder / (name + ".png")))
+
+    def check_frame(self, canvas):
+        # Inspect the rendered frame separately from SafariDriver's composited screenshot.
+        uri = self.js("return arguments[0].toDataURL('image/png')", canvas)
+        (self.folder / "frame.png").write_bytes(base64.b64decode(uri.split(",")[1]))
+        bright, orange = self.js("""
+            const c = arguments[0];
+            const rgba = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+            let metal = 0, block = 0;
+            for (let i = 0; i < rgba.length; i += 4) {
+                if (rgba[i] > 170 && rgba[i + 1] > 170 && rgba[i + 2] > 170) metal++;
+                if (rgba[i] > 210 && rgba[i + 1] > 95 && rgba[i + 2] < 100) block++;
+            }
+            return [metal, block];
+        """, canvas)
+        print("Arm and crystal pixels", bright, orange)
+        self.assertGreater(bright, 100)
+        self.assertGreater(orange, 10)
 
     def tearDown(self):
         print(self.driver.current_url, "focus:", self.js(
@@ -80,6 +99,7 @@ class Portfolio(unittest.TestCase):
         self.text_is(".sim-status", "放置成功")
         self.assertEqual(int(self.visible(".sim-status b").text), count + 1)
         print("Placed", count, "->", count + 1)
+        self.check_frame(canvas)
         self.capture("placed")
         self.click(".sim-modes button:last-child")
         self.visible(".sim-depth")
@@ -90,6 +110,8 @@ class Portfolio(unittest.TestCase):
         self.click(".project-query input")
         self.visible(".project-query input").send_keys("piper")
         self.wait.until(lambda d: len(d.find_elements(By.CSS_SELECTOR, ".list .work-card")) == 3)
+        self.wait.until(lambda d: self.js(
+            "return [...document.querySelectorAll('.list img')].every(img => img.naturalWidth > 0)"))
         self.capture("projects")
         self.visible(".project-query input").send_keys(Keys.ENTER)
         self.text_is(".case-title", "PiPER")
@@ -113,7 +135,8 @@ class Portfolio(unittest.TestCase):
         self.click(".case-zoom")
         image = self.visible(".expanded .case-zoom img")
         self.wait.until(lambda d: image.get_property("naturalWidth") > 0)
-        ActionChains(self.driver).move_to_element_with_offset(image, 50, 64).click().perform()
+        stage = self.visible(".expanded .case-zoom")
+        ActionChains(self.driver).move_to_element_with_offset(stage, 50, 64).click().perform()
         self.text_is(".case-photo-controls", "200%")
         offset = self.js("return new DOMMatrix(getComputedStyle(arguments[0]).transform).m42", image)
         print("Image offset", offset)
@@ -128,10 +151,13 @@ class Portfolio(unittest.TestCase):
         day = self.visible(".market-player input").get_property("value")
         self.click('[aria-label="上一交易日"]')
         self.assertEqual(int(self.visible(".market-player input").get_property("value")), int(day) - 1)
+        self.js("arguments[0].scrollIntoView({block:'nearest', behavior:'instant'})",
+                self.visible(".compare-select"))
         Select(self.driver.find_element(By.CSS_SELECTOR, ".compare-select select")).select_by_value("NVDA")
         self.text_is(".chart-legend", "NVDA")
         chart = self.visible(".mc-chart")
-        ActionChains(self.driver).move_to_element_with_offset(chart, -135, 0).click_and_hold().move_by_offset(240, 12).release().perform()
+        (ActionChains(self.driver).move_to_element_with_offset(chart, -135, 0)
+         .click_and_hold().move_by_offset(240, 12).release().perform())
         self.text_is(".chart-legend", "选区涨跌")
         self.text_is(".chart-clear", "交易日")
         print(self.visible(".chart-legend").text, self.visible(".chart-clear").text)
@@ -146,6 +172,18 @@ class Portfolio(unittest.TestCase):
         self.text_is(".stock-name h2", "AAPL")
         ActionChains(self.driver).send_keys(Keys.ARROW_DOWN, Keys.ENTER).perform()
         self.text_is(".stock-name h2", "TSLA")
+
+    def test_narrow_picker(self):
+        self.driver.set_window_size(760, 800)
+        self.driver.get(SITE + "#markets")
+        self.click(".ticker-search")
+        self.click(".stock-search input")
+        field = self.visible(".stock-search input")
+        field.send_keys("NVDA", Keys.ESCAPE)
+        self.assertEqual(self.visible(".market-picker[open] input").get_property("value"), "")
+        field.send_keys("TSLA", Keys.ENTER)
+        self.text_is(".stock-name h2", "TSLA")
+        self.wait.until(EC.invisibility_of_element_located((By.CSS_SELECTOR, ".market-picker")))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,37 @@
+name: Live browser checks
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: ${{ matrix.browser }} on macOS
+    runs-on: macos-15
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [Safari, Firefox]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --quiet selenium==4.32.0
+      - if: matrix.browser == 'Safari'
+        run: sudo /usr/bin/safaridriver --enable
+      - name: Exercise the published portfolio
+        run: python -u tests/browser_smoke.py
+        env:
+          BROWSER: ${{ matrix.browser }}
+          SCREENSHOTS: ${{ runner.temp }}/screenshots
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.browser }}-screenshots
+          path: ${{ runner.temp }}/screenshots
+          retention-days: 1
+          if-no-files-found: ignore

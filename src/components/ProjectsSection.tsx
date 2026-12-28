@@ -308,7 +308,7 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
               if (!e.target.value.trim()) setScope('all');
             }}
             onKeyDown={e => {
-              if (e.nativeEvent.isComposing) return;
+              if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
               if (e.key === 'Escape') {
                 e.preventDefault();
                 endSearch();

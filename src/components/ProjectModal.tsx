@@ -134,7 +134,7 @@ function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
   const image = useRef<HTMLImageElement>(null);
   const [pose, setPose] = useState(fit);
   const pointers = useRef(new Map<number, Point>());
-  const gesture = useRef({ x: 0, y: 0, pose: fit, span: 0, moved: false });
+  const gesture = useRef({ x: 0, y: 0, pose: fit, span: 0, moved: false, pointerType: '' });
   const stage = useRef<HTMLButtonElement>(null);
   const wasExpanded = useRef(false);
 
@@ -243,7 +243,7 @@ function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
         if (event.button !== 0 || (!expanded && !event.isPrimary) || pointers.current.size >= 2) return;
         event.currentTarget.setPointerCapture(event.pointerId);
         const point = track(event);
-        gesture.current = { ...point, pose, moved: !!point.span };
+        gesture.current = { ...point, pose, moved: !!point.span, pointerType: event.pointerType };
       }}
       onPointerMove={event => {
         if (!pointers.current.has(event.pointerId)) return;
@@ -268,7 +268,7 @@ function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
       onClick={event => {
         if (event.detail && gesture.current.moved) return;
         if (!expanded) onOpen();
-        else if (!zoomed && event.detail && event.nativeEvent instanceof window.PointerEvent && event.nativeEvent.pointerType === 'mouse') {
+        else if (!zoomed && event.detail && gesture.current.pointerType === 'mouse') {
           zoomAt(2, event.clientX, event.clientY);
         } else position(zoomed ? 1 : 2);
       }}>

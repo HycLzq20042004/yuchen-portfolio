@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useInView, useMotionValue, useSpring } from 'framer-motion';
+import { context2D } from '../utils/canvas';
 
 export type AccentTheme = 'cyan' | 'amber' | 'emerald';
 
@@ -28,7 +29,7 @@ export const AmbientConstellation: React.FC<{ accent: AccentTheme }> = ({ accent
 
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = context2D(canvas);
     if (!ctx) return;
 
     let rafId = 0;

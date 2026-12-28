@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Repeat2, Hand, Layers, RotateCcw, Pause, Play } from 'lucide-react';
 import { Lang } from '../data/portfolioData';
 import { soundEngine } from '../utils/sound';
+import { context2D } from '../utils/canvas';
 
 import './RoboticsHeroCanvas.css';
 
@@ -147,13 +148,13 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const ctx = context2D(canvas);
     if (!ctx) return;
 
     let animId = 0;
     let { width, height } = simRef.current;
     const backdrop = document.createElement('canvas');
-    const background = backdrop.getContext('2d');
+    const background = context2D(backdrop);
     let cachedDepth: boolean | undefined;
     let redraw = true;
 

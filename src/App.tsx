@@ -82,7 +82,7 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (cvOpen || selectedProject || e.isComposing || document.querySelector('dialog[open]')) return;
+      if (cvOpen || selectedProject || e.isComposing || e.keyCode === 229 || document.querySelector('dialog[open]')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         soundEngine.playTick(760);

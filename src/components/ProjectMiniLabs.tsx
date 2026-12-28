@@ -183,6 +183,7 @@ function PiperRgbdLab({ lang }: { lang: Lang }) {
       className="lab-camera" data-locked={locked}
       onPointerDown={e => {
         if (locked || !e.isPrimary || e.button !== 0 || drag.current) return;
+        e.currentTarget.focus({ preventScroll: true });
         e.currentTarget.setPointerCapture(e.pointerId);
         drag.current = { id: e.pointerId, start: probe };
         point(e);
@@ -200,6 +201,7 @@ function PiperRgbdLab({ lang }: { lang: Lang }) {
       }}
       onPointerCancel={cancelProbe} onLostPointerCapture={cancelProbe}
       onKeyDown={e => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.nativeEvent.isComposing) return;
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           if (!e.repeat) toggleLock();

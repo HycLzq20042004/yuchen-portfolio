@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Activity, GraduationCap, MapPin, Pause, Play, Zap } from 'lucide-react';
 import { EXPERIENCES, ExperienceItem, Lang, PROFILE } from '../data/portfolioData';
 import { soundEngine } from '../utils/sound';
+import { context2D } from '../utils/canvas';
 import './Engineering.css';
 
 type Signal = ExperienceItem['signalType'];
@@ -18,7 +19,7 @@ function Scope({ mode, paused, glitch, label }: { mode: Signal; paused: boolean;
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const ctx = canvas?.getContext('2d');
+    const ctx = context2D(canvas);
     if (!canvas || !ctx) return;
 
     let frame = 0;

@@ -197,6 +197,16 @@ class Portfolio(unittest.TestCase):
         chart.send_keys(Keys.ESCAPE)
         self.click(".chart-legend button")
         self.visible('[aria-label="K 线"][aria-pressed="true"]')
+        self.click(".market-player input")
+        slider = self.visible(".market-player input")
+        midpoint = int(slider.get_property("value"))
+        self.assertLess(midpoint, int(day) - 1)
+        self.assertGreater(midpoint, int(slider.get_property("min")))
+        self.click('[aria-label="下一交易日"]')
+        self.assertEqual(int(slider.get_property("value")), midpoint + 1)
+        self.capture("playback")
+        self.click('[aria-label="回到最后一日"]')
+        self.assertEqual(slider.get_property("value"), day)
 
     def test_stock_keys(self):
         self.driver.get(SITE + "#markets")

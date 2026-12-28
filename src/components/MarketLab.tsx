@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, ArrowLeft, ArrowUpRight, ChartCandlestick, ChartLine, ChevronDown, ChevronLeft, ChevronRight,
   ChevronsRight, GitCompareArrows, History, Pause, Play, Search, Star, X } from 'lucide-react';
 import type { Lang } from '../data/portfolioData';
@@ -195,13 +195,18 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
           <Search size={17}/>
           <input ref={search} data-quick-search={!mobile || undefined} aria-keyshortcuts={mobile ? undefined : '/'} type="search" enterKeyHint="search" autoComplete="off" spellCheck={false} value={query} onChange={e => setQuery(e.target.value)}
             onKeyDown={e => {
-              if (e.nativeEvent.isComposing) return;
-              if (e.key === 'Escape') setQuery('');
+              if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey) return;
+              if (e.key === 'Escape' && query) {
+                e.preventDefault();
+                setQuery('');
+              }
               if (!mobile && rows.length && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
                 e.preventDefault();
                 focusStock(e.key === 'ArrowDown' ? 0 : rows.length - 1);
               }
               if (e.key === 'Enter' && rows.length) {
+                e.preventDefault();
+                if (e.repeat) return;
                 e.currentTarget.blur();
                 choose(rows[0]);
               }
@@ -237,7 +242,12 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
                 else if (e.key === 'ArrowDown') focusStock(i + 1);
                 else return;
                 e.preventDefault();
-              }} title={zh ? '收盘价（美元） · 日涨跌幅 · 最多 20 日走势' : 'USD close · daily change · up to 20 days'} onClick={() => choose(t)} aria-pressed={t === ticker}>
+              }} title={zh ? '收盘价（美元） · 日涨跌幅 · 最多 20 日走势' : 'USD close · daily change · up to 20 days'}
+                onClick={e => {
+                  // Safari leaves focus on the page after a mouse click on a button.
+                  if (!mobile) e.currentTarget.focus({ preventScroll: true });
+                  choose(t);
+                }} aria-pressed={t === ticker}>
                 <span><b>{t}</b><small>{names[t][lang]}</small></span>
                 <span className={tone(delta)}><Sparkline ticker={t} end={day}/></span>
                 <span><b>{quotes[t][day][3].toFixed(2)}</b><small className={tone(delta)}>{percent(delta)}</small></span>
@@ -362,6 +372,7 @@ export default function MarketLab({ lang, ticker, onSelect }: MarketProps) {
             }}>{playing ? <Pause size={15} fill="currentColor"/> : <Play size={15} fill="currentColor"/>}</button>
             <button disabled={day <= firstDay} onClick={() => seek(day - 1)} aria-label={zh ? '上一交易日' : 'Previous day'}><ChevronLeft size={17}/></button>
             <input type="range" min={firstDay} max={lastDay} value={day} onChange={e => seek(Number(e.target.value))}
+              style={{ '--played': (day - firstDay) / (lastDay - firstDay) * 100 + '%' } as CSSProperties}
               aria-label={zh ? '历史回放日期' : 'Playback date'} aria-valuetext={dates[day]}/>
             <button disabled={day === lastDay} onClick={() => seek(day + 1)} aria-label={zh ? '下一交易日' : 'Next day'}><ChevronRight size={17}/></button>
             <button disabled={day === lastDay} onClick={() => seek(lastDay)} title={zh ? '回到最后一日' : 'Jump to end'}

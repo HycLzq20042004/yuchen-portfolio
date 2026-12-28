@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Eraser, Heart, Trash2, Undo2 } from 'lucide-react';
 import { FILM_SHOTS, type Lang } from '../data/portfolioData';
 import { soundEngine } from '../utils/sound';
+import { context2D } from '../utils/canvas';
 import './CreativeLabs.css';
 
 type Props = { lang: Lang };
@@ -24,7 +25,7 @@ export function BlackboardMiniLab({ lang }: Props) {
 
   function draw(stroke: Stroke, from = 0) {
     const c = ref.current;
-    const ctx = c?.getContext('2d');
+    const ctx = context2D(c);
     if (!ctx || !c) return;
     const { points, color } = stroke;
     const w = c.clientWidth, h = c.clientHeight;
@@ -54,7 +55,7 @@ export function BlackboardMiniLab({ lang }: Props) {
     const scale = Math.min(2, window.devicePixelRatio || 1);
     c.width = Math.round(c.clientWidth * scale);
     c.height = Math.round(c.clientHeight * scale);
-    c.getContext('2d')?.scale(scale, scale);
+    context2D(c)?.scale(scale, scale);
     history.current.forEach(s => draw(s));
   }
   useEffect(() => {

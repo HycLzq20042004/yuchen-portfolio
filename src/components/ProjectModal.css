@@ -32,15 +32,15 @@
 .case-switch button[aria-pressed=true] { color: var(--accent-main); border-color: currentColor; }
 .case-body { padding: var(--pad); overflow-y: auto; overscroll-behavior: contain; font-size: 14px; }
 .case-gallery { margin: 0; }
-.case-dialog.expanded { width: min(1400px, 96vw); }
 .case-picture { position: relative; }
 .case-zoom { display: block; width: 100%; cursor: zoom-in; border-radius: 10px; background: #08090a; overflow: hidden; }
 .case-zoom img { width: 100%; height: clamp(200px, 37dvh, 390px); object-fit: contain; }
-.expanded .case-zoom { cursor: zoom-out; }
-.expanded .case-zoom img { height: 65dvh; }
+.case-zoom { touch-action: pan-y pinch-zoom; user-select: none; -webkit-touch-callout: none; }
+.case-zoom img { pointer-events: none; }
+.case-dialog .case-zoom { cursor: zoom-in; }
 .case-picture > button:not(.case-zoom), .case-zoom span {
   display: grid; place-items: center; background: #131416d9; border-radius: 8px;
-  width: 38px; height: 38px; position: absolute; border: 1px solid #fff3;
+  width: 44px; height: 44px; position: absolute; border: 1px solid #fff3;
 }
 .case-zoom span { top: 12px; right: 12px; }
 .case-picture > button:not(.case-zoom) { top: 50%; transform: translateY(-50%); left: 12px; }
@@ -48,13 +48,13 @@
 .case-picture > button:not(.case-zoom):hover, .case-zoom:hover span { color: var(--accent-main); }
 .case-gallery figcaption { color: var(--muted); margin-top: 10px; font-size: 13px; line-height: 1.65; align-items: baseline; }
 .case-thumbs {
-  gap: 8px; overflow-x: auto; padding: 4px; margin: 9px -4px 0;
+  gap: 8px; position: relative; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px; margin: 9px -4px 0;
   scrollbar-width: thin; scrollbar-color: #3a3c42 transparent;
 }
 .case-thumbs::-webkit-scrollbar { height: 4px; }
 .case-thumbs::-webkit-scrollbar-thumb { background: #3a3c42; border-radius: 999px; }
-.case-thumbs button { border-radius: 5px; overflow: hidden; opacity: .6; flex: none; }
-.case-thumbs img { width: 64px; height: 39px; object-fit: cover; }
+.case-thumbs button { border-radius: 5px; overflow: hidden; opacity: .6; flex: 0 1 68px; min-width: 44px; }
+.case-thumbs img { width: 100%; height: 44px; object-fit: cover; }
 .case-thumbs button[aria-pressed=true] { opacity: 1; outline: 2px solid var(--accent-main); outline-offset: 2px; }
 .case-thumbs button:hover { opacity: 1; }
 .case-gallery + article { margin-top: 23px; }
@@ -76,16 +76,27 @@
 .case-metrics dt { color: var(--muted); font-size: 12px; }
 .case-metrics dd { color: white; font-weight: 600; line-height: 1.4; margin-top: 4px; }
 @media (max-width: 650px) {
-  .case-dialog { width: calc(100% - 16px); border-radius: 15px; max-height: 96dvh; }
-  .case-title { min-height: 57px; gap: 8px; }
+  .case-dialog {
+    --pad: 12px;
+    width: 100vw; border: none; border-radius: 16px 16px 0 0;
+    margin: auto 0 0; max-height: 100dvh;
+  }
+  .case-dialog[data-view="overview"] { height: min(94dvh, 900px); }
+  .case-title { min-height: 48px; gap: 8px; }
+  .case-title .nav-icon { min-width: 44px; height: 44px; }
+  .case-body { padding-block: 10px max(14px, env(safe-area-inset-bottom)); }
+  .case-dialog[data-view="simulation"] .case-body { padding-block: 7px; }
+  .case-links a { min-height: 44px; }
+  .case-thumbs { scrollbar-width: none; }
+  .case-thumbs::-webkit-scrollbar { display: none; }
   .case-title h2 { font-size: 16px; }
   .case-title > span { display: none; }
   .case-switch { gap: clamp(10px, 4vw, 24px); }
-  .case-switch button { font-size: 13px; gap: 4px; }
+  .case-switch button { font-size: 13px; gap: 4px; padding: 0 4px; min-height: 44px; }
   .case-metrics { grid-template-columns: repeat(2, 1fr); }
   .case-copy h3 { font-size: 18px; }
   .case-zoom img { height: clamp(165px, 54vw, 280px); }
-  .case-picture > button:not(.case-zoom), .case-zoom span { width: 32px; height: 32px; }
+  .case-zoom span { width: 34px; height: 34px; }
   .case-zoom span { top: 5px; right: 5px; }
   .case-picture > button:not(.case-zoom) { left: 5px; }
   .case-picture > button:last-child:not(.case-zoom) { right: 5px; }
@@ -93,7 +104,77 @@
 @media (max-width: 360px) {
   .case-switch svg { display: none; }
 }
-@media (max-height: 760px) {
+@media (min-width: 651px) and (max-height: 760px) {
   .case-title { min-height: 50px; }
   .case-body { padding-block: 14px; }
+}
+@media (max-width: 650px) and (max-height: 680px) {
+  .case-title { min-height: 44px; }
+  .case-switch button { min-height: 40px; }
+  .case-dialog[data-view="overview"] { height: 98dvh; }
+}
+
+/* Keep the controls and workbench on one screen when the phone rotates. */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .case-dialog {
+    --pad: 12px;
+    width: min(964px, 100vw); height: 100dvh; max-height: 100dvh;
+    margin: auto; border: 0; border-radius: 0;
+  }
+  .case-dialog[data-view="overview"] { height: 100dvh; }
+  .case-dialog > header { display: flex; align-items: center; gap: 12px; height: 48px; }
+  .case-title { display: contents; }
+  .case-title > span { display: none; }
+  .case-title h2 {
+    flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .case-title .nav-icon { order: 2; width: 44px; height: 44px; margin: 0; }
+  .case-switch { gap: 10px; flex: none; }
+  .case-switch button { height: 46px; padding: 0 4px; font-size: 13px; gap: 5px; }
+  .case-body, .case-dialog[data-view="simulation"] .case-body { padding-block: 8px; }
+  .case-dialog[data-view="simulation"] .case-body { height: calc(100dvh - 48px); }
+  .case-zoom img { height: clamp(145px, 54dvh, 245px); }
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 530px) {
+  .case-switch svg { display: none; }
+  .case-switch { gap: 4px; }
+  .case-dialog > header { gap: 4px; }
+}
+
+/* The enlarged photo owns the viewport. Controls stay outside the image. */
+.case-dialog[data-view].expanded {
+  width: 100vw; height: 100dvh; max-height: 100dvh;
+  border: none; border-radius: 0; margin: auto; background: #070809;
+}
+.expanded .case-title { min-height: 50px; }
+.expanded .case-title .nav-icon { height: 44px; min-width: 44px; }
+.expanded .case-body { min-height: 0; flex: 1; padding: 0; overflow: hidden; }
+.expanded .case-gallery, .expanded .case-picture {
+  display: flex; flex-direction: column; height: 100%; min-height: 0;
+}
+.expanded .case-picture, .expanded .case-zoom { flex: 1; min-height: 0; }
+.expanded .case-zoom { position: relative; border-radius: 0; touch-action: none; background: #070809; }
+.expanded .case-zoom[data-zoomed=true] { cursor: grab; }
+.expanded .case-zoom[data-zoomed=true]:active { cursor: grabbing; }
+.expanded .case-zoom img { position: absolute; inset: 0; height: 100%; }
+.case-photo-controls {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  flex: none; padding: 5px; background: var(--surface);
+}
+.case-photo-controls button {
+  min-width: 44px; height: 44px; padding: 0 10px; display: grid; place-items: center;
+  border-radius: 8px; color: white; font: 13px var(--mono);
+}
+.case-photo-controls button:is(:first-child,:last-child) { background: var(--surface-raised); }
+.case-photo-controls button:disabled { opacity: .35; cursor: default; }
+.case-photo-controls button:enabled:is(:hover,:active) { color: var(--accent-main); }
+.expanded .case-gallery figcaption {
+  margin: 0 auto; max-width: 68ch; padding: 6px var(--pad) max(12px, env(safe-area-inset-bottom));
+  flex: none; font-size: 12px; max-height: 19dvh; overflow-y: auto;
+}
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+  .expanded .case-gallery { position: relative; }
+  .expanded .case-picture { flex-direction: row; }
+  .case-photo-controls { flex-direction: column; gap: 2px; }
+  .expanded .case-gallery figcaption { max-height: 15dvh; padding-block: 4px; }
 }

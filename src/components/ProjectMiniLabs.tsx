@@ -157,6 +157,7 @@ function PiperRgbdLab({ lang }: { lang: Lang }) {
   const zh = lang === 'zh';
   const [probe, setProbe] = useState(center);
   const [locked, setLocked] = useState(false);
+  const drag = useRef<{ id: number; start: typeof center } | null>(null);
   const dx = probe.x - center.x;
   const dy = probe.y - center.y;
   const reference = dx === 0 && dy === 0;
@@ -168,23 +169,43 @@ function PiperRgbdLab({ lang }: { lang: Lang }) {
       y: clampPixel((e.clientY - r.top) / r.height * 480, 479),
     });
   }
+  function cancelProbe(e: React.PointerEvent<HTMLDivElement>) {
+    if (drag.current?.id !== e.pointerId) return;
+    setProbe(drag.current.start);
+    drag.current = null;
+  }
+  function toggleLock() {
+    drag.current = null;
+    setLocked(v => !v);
+  }
   return <div className="lab-probe">
-    <div tabIndex={0} role="group" aria-label={zh ? '探测画面，方向键移动，回车锁定' : 'Probe image, move with arrow keys, Enter to lock'}
-      className="lab-camera"
-      onPointerMove={e => { if (e.pointerType === 'mouse' && !locked) point(e); }}
+    <div tabIndex={0} role="group" aria-label={zh ? '探测画面，方向键移动，回车锁定或解锁' : 'Probe image, move with arrow keys, Enter to lock or unlock'}
+      className="lab-camera" data-locked={locked}
       onPointerDown={e => {
-        if (!e.isPrimary || e.button !== 0) return;
-        if (!locked || e.pointerType !== 'mouse') point(e);
-        setLocked(e.pointerType !== 'mouse' || !locked);
+        if (locked || !e.isPrimary || e.button !== 0 || drag.current) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { id: e.pointerId, start: probe };
+        point(e);
       }}
+      onPointerMove={e => {
+        if (locked || !e.isPrimary) return;
+        if (drag.current?.id === e.pointerId || (!drag.current && e.pointerType === 'mouse' && !e.buttons)) point(e);
+      }}
+      onPointerUp={e => {
+        if (drag.current?.id !== e.pointerId) return;
+        drag.current = null;
+        point(e);
+        // Mouse hover keeps sampling until the user clicks. Touch stays put on release.
+        if (e.pointerType === 'mouse') setLocked(true);
+      }}
+      onPointerCancel={cancelProbe} onLostPointerCapture={cancelProbe}
       onKeyDown={e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
-          setLocked(v => !v);
-        } else if (e.key.startsWith('Arrow')) {
+          if (!e.repeat) toggleLock();
+        } else if (!locked && e.key.startsWith('Arrow')) {
           e.preventDefault();
           const step = e.shiftKey ? 10 : 1;
-          setLocked(true);
           setProbe(p => ({
             x: clampPixel(p.x + (e.key === 'ArrowRight' ? step : e.key === 'ArrowLeft' ? -step : 0), 639),
             y: clampPixel(p.y + (e.key === 'ArrowDown' ? step : e.key === 'ArrowUp' ? -step : 0), 479),
@@ -202,11 +223,14 @@ function PiperRgbdLab({ lang }: { lang: Lang }) {
         <div><dt>UV</dt><dd>{probe.x}, {probe.y} px</dd></div>
       </dl>
       <div className="lab-actions">
-        <button aria-pressed={locked} onClick={() => setLocked(v => !v)}><LockKeyhole size={15}/>
+        <button aria-pressed={locked} onClick={toggleLock}><LockKeyhole size={15}/>
           {locked ? (zh ? '解锁' : 'Unlock') : (zh ? '锁定' : 'Lock')}</button>
-        <button onClick={() => { setProbe(center); setLocked(false); }}><RotateCcw size={15}/>{zh ? '回到中心' : 'Recenter'}</button>
+        <button onClick={() => { drag.current = null; setProbe(center); setLocked(false); }}><RotateCcw size={15}/>{zh ? '回到中心' : 'Recenter'}</button>
       </div>
-      <p className="lab-caption">{zh ? '在仿真截图上移动或轻点取样，方向键微调。只有方块中心使用原图记录值。' : 'Move or tap on the simulation still. Arrow keys refine the point. Only the cube center has recorded depth.'}</p>
+      <p className="lab-caption">{locked
+        ? (zh ? '坐标已锁定，解锁后可继续取样。' : 'Coordinates locked. Unlock to sample again.')
+        : (zh ? '轻点或拖动取样，方向键微调。' : 'Tap or drag to sample. Use arrows to fine-tune.')}
+        {zh ? '只有方块中心使用原图记录值。' : ' Only the cube center has recorded depth.'}</p>
     </aside>
   </div>;
 }
@@ -408,19 +432,20 @@ const CantoLifeMenuLab: React.FC<{ lang: Lang }> = ({ lang }) => {
       <span className="lab-total" aria-live="polite">{zh ? '合计' : 'Total'} HK${total}</span>
     </div>
     <div className="lab-split">
-      <div className="lab-options">
+      <div className="lab-options lab-menu">
         {phrases.map(p => {
           const added = trayIds.includes(p.id);
           return <button key={p.id} aria-pressed={active.id === p.id}
-            aria-label={p.price ? p.gloss[lang] + (added ? (zh ? '，移除' : ', remove') : (zh ? '，加入' : ', add')) : p.gloss[lang]}
+            aria-label={p.price ? p.gloss[lang] + ' ' + p.tag[lang] + (added ? (zh ? '，移除' : ', remove') : (zh ? '，加入' : ', add')) : p.gloss[lang]}
             onClick={() => {
               stop();
               setSpeech('idle');
               setActive(p);
               if (p.price) setTrayIds(ids => added ? ids.filter(id => id !== p.id) : [...ids, p.id]);
             }}>
-            <span>{p.price ? p.gloss[lang] : p.tag[lang]}</span>
-            {p.price > 0 && <small>{p.tag[lang]}</small>}
+            <span>{p.price ? p.gloss[lang] : p.tag[lang]}
+              {p.price > 0 && <small>{p.tag[lang]}</small>}
+            </span>
             {p.price === 0 ? <ChevronRight size={16}/> : added ? <Minus size={16}/> : <Plus size={16}/>}
           </button>;
         })}

@@ -29,18 +29,62 @@
 .sim-data > div:first-child { padding-left: 0; border: 0; }
 .sim-data b { display: block; margin-top: 4px; color: #f5f3f0; font: 500 15px/1.4 'JetBrains Mono', monospace; }
 .sim-guide { border-top: 1px solid #ffffff14; padding-top: 11px; color: #aeafb2; font-size: 12px; }
+.sim-touch-hint { display: none; }
+@media (pointer: coarse), (max-width: 650px), (max-width: 1000px) and (max-height: 500px) {
+  .sim-touch-hint { display: inline; }
+  .sim-desktop-hint { display: none; }
+  .sim-cell button { min-height: 42px; }
+  .sim-guide { line-height: 1.5; }
+  .sim-canvas { -webkit-touch-callout: none; user-select: none; }
+}
 @container (max-width: 565px) {
+  .sim-tools { margin-bottom: 9px; }
   .sim-actions span { display: none; }
-  .sim-actions button { width: 34px; padding: 0; }
-  .sim-modes button { padding: 0 8px; }
-  .sim-stage { height: 340px; }
-  .sim-data { grid-template-columns: 1fr 1.15fr auto; font-size: 11px; padding: 11px 0; }
-  .sim-data > div { padding-left: 8px; }
-  .sim-data b { font-size: clamp(10px, 3.2cqw, 13px); letter-spacing: -.4px; }
+  .sim-actions button { width: 42px; padding: 0; }
+  .sim-modes { flex: 1; }
+  .sim-modes button { flex: 1; min-width: 0; padding: 0 5px; }
+  .sim-stage { height: clamp(224px, 100svh - 312px, 354px); }
+  .sim-status { inset-inline: 12px; top: 10px; font-size: 12px; }
+  .sim-data { grid-template-columns: 1fr 1.24fr auto; font-size: 11px; padding: 11px 0; }
+  .sim-data > div { padding: 0 9px; }
+  .sim-data > div:last-child { padding-right: 2px; }
+  .sim-data b { font-size: clamp(11px, 3.5cqw, 13px); letter-spacing: -.4px; white-space: nowrap; }
 }
 @container (max-width: 390px) {
   .sim-modes button svg { display: none; }
-  .sim-modes button { min-width: 47px; padding: 0 5px; font-size: 12px; }
-  .sim-status { inset-inline: 11px; top: 10px; font-size: 11px; }
   .sim-data > div { border: none; padding-left: 0; }
+}
+@media (max-width: 1000px) and (max-height: 500px) and (orientation: landscape) {
+  .sim-cell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(176px, 30vw, 224px);
+    grid-template-rows: auto 1fr auto;
+    gap: 6px 12px;
+    height: calc(100dvh - 70px);
+  }
+  .sim-stage {
+    height: 100%; min-height: 0; min-width: 0;
+    grid-area: 1 / 1 / -1 / 2;
+  }
+  .sim-canvas { position: absolute; inset: 0; }
+  .sim-status { inset-inline: 12px; top: 9px; font-size: 11px; }
+  .sim-depth { bottom: 2px; }
+  .sim-tools { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 7px; margin: 0; }
+  .sim-modes, .sim-actions { width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .sim-actions { grid-template-columns: 1fr 1fr; }
+  .sim-cell button { width: auto; min-width: 0; padding: 0 3px; font-size: 12px; gap: 4px; }
+  .sim-modes button svg { display: none; }
+  .sim-actions span { display: inline; }
+  .sim-actions svg { width: 13px; }
+  .sim-data { align-self: center; grid-template-columns: 1fr; padding: 0; gap: 6px; font-size: 11px; }
+  .sim-data > div { display: flex; align-items: baseline; justify-content: space-between; padding: 0; border: 0; }
+  .sim-data b { font-size: 11px; white-space: nowrap; margin: 0; }
+  .sim-guide { padding-top: 7px; font-size: 12px; line-height: 1.45; }
+}
+@media (max-height: 355px) and (max-width: 1000px) and (orientation: landscape) {
+  .sim-cell { gap: 3px 9px; }
+  .sim-cell button { min-height: 38px; }
+  .sim-data { gap: 4px; }
+  .sim-guide { padding-top: 5px; font-size: 11px; }
+  .sim-actions svg { display: none; }
 }

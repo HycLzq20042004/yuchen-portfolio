@@ -18,7 +18,7 @@ export const SpotlightCard: React.FC<SpotlightCardProps> = ({
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = ref.current;
-    if (el) {
+    if (el && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
       const rect = el.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;

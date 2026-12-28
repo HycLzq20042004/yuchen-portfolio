@@ -27,6 +27,18 @@ interface Vec2 {
   y: number;
 }
 
+interface BlockGesture {
+  id: number;
+  start: Vec2;
+  moved: boolean;
+  carrying: boolean;
+}
+
+function pointerPosition(e: React.PointerEvent<HTMLCanvasElement>): Vec2 {
+  const rect = e.currentTarget.getBoundingClientRect();
+  return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+}
+
 // The controlled point is the center between the jaws, below the wrist joint.
 const jawOffset = 22;
 const reachFactor = 0.96;
@@ -60,7 +72,9 @@ function solveTwoLinkIK(base: Vec2, target: Vec2, L1: number, L2: number, bendDi
 
 export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const instructions = React.useId();
   const [mode, setMode] = useState<WorkcellMode>('vla');
+  const gesture = useRef<BlockGesture | null>(null);
   const modeRef = useRef<WorkcellMode>('vla');
   const [readout, setReadout] = useState<TelemetryReadout>({
     x: '—',
@@ -102,7 +116,8 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     const s = simRef.current;
     if (pauseRef.current) changePause(false);
     if (modeRef.current === 'manual' && next !== 'manual') {
-      s.mouse.down = false;
+      gesture.current = null;
+      s.mouse.down = s.mouse.inside = false;
       s.resetRequested = s.resetRequested || s.cube.grabbed || s.cube.inTray;
       s.vlaStage = 0;
       s.vlaTimer = 0;
@@ -113,8 +128,10 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
 
   const resetCube = () => {
     soundEngine.playServoBlip();
-    simRef.current.resetRequested = true;
-    simRef.current.mouse.down = false;
+    gesture.current = null;
+    const s = simRef.current;
+    s.resetRequested = true;
+    s.mouse.down = s.mouse.inside = false;
   };
 
   useEffect(() => {
@@ -148,6 +165,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         s.eeRight = { x: width * 0.62, y: height * 0.56 };
         s.eeLeft = { x: width * 0.28, y: height * 0.55 };
         s.mouse.down = s.mouse.inside = false;
+        gesture.current = null;
         s.particles = [];
       }
       if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
@@ -247,7 +265,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
       let targetRight: Vec2 = { x: s.eeRight.x, y: s.eeRight.y };
       let targetLeft: Vec2 = {
         x: leftBase.x - 16 + Math.sin(now * 0.0014) * 18,
-        y: leftBase.y + 105 + Math.cos(now * 0.0011) * 14,
+        y: leftBase.y + height * .265 + Math.cos(now * 0.0011) * 14,
       };
 
       let desiredGrip = 1;
@@ -258,7 +276,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
           // Left arm subtly tracks counter-balance
           targetLeft = {
             x: leftBase.x + (s.mouse.x - rightBase.x) * 0.14,
-            y: leftBase.y + 92 + (s.mouse.y - rightBase.y) * 0.12,
+            y: leftBase.y + height * .23 + (s.mouse.y - rightBase.y) * 0.12,
           };
 
         } else {
@@ -308,7 +326,9 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
           }
         } else if (s.vlaStage === 2) {
           // Close around the block before lifting.
-          targetRight = { x: s.cube.x, y: s.vlaTimer < 9 ? s.cube.y : tableY - 22 };
+          // A short landscape canvas can put the nominal lift above the wrist's
+          // workspace. Check arrival at the same reachable point used for motion.
+          targetRight = reachable({ x: s.cube.x, y: s.vlaTimer < 9 ? s.cube.y : tableY - 22 });
           desiredGrip = 0;
 
           if (Math.hypot(s.eeRight.x - targetRight.x, s.eeRight.y - targetRight.y) < 3 && s.vlaTimer > 28) {
@@ -317,7 +337,7 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
           }
         } else if (s.vlaStage === 3) {
           // Arc over to green tray
-          targetRight = { x: s.tray.x, y: tableY - 24 };
+          targetRight = reachable({ x: s.tray.x, y: tableY - 24 });
           desiredGrip = 0;
 
           if (Math.hypot(s.eeRight.x - targetRight.x, s.eeRight.y - targetRight.y) < 8 && s.vlaTimer > 36) {
@@ -507,6 +527,15 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         ctx.setLineDash([4, 4]); stroke('#ffd998', 1.3); ctx.setLineDash([]);
       }
 
+      if (curMode === 'manual' && s.cube.grabbed) {
+        const over = Math.abs(s.cube.x - tray.x) <= tray.w / 2 && Math.abs(s.cube.y - tray.y) <= tray.h / 2;
+        box(tray.x - tray.w / 2, tray.y - tray.h / 2, tray.w, tray.h, 8,
+          over ? '#6ff7af50' : '#63e59e1a', '#90f1bb');
+        ctx.strokeStyle = '#8deabc';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
       // Ground reflection follows the block projection and softens with lift.
       const lift = Math.max(0, tray.y - s.cube.y);
       ctx.save();
@@ -668,17 +697,68 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
     animId = requestAnimationFrame(frame);
     return () => {
       cancelAnimationFrame(animId);
+      gesture.current = null;
       themeObserver.disconnect();
       observer.disconnect();
       window.removeEventListener('resize', resize);
     };
   }, []);
 
-  const updatePointer = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    simRef.current.mouse.x = e.clientX - rect.left;
-    simRef.current.mouse.y = e.clientY - rect.top;
-    simRef.current.mouse.inside = true;
+  // A short tap latches the block. A second tap places it. A drag can
+  // perform both actions in one gesture, including a release between frames.
+  const takeBlock = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (paused || !e.isPrimary || e.button !== 0 || gesture.current) return;
+    const s = simRef.current;
+    const start = pointerPosition(e);
+    const carrying = modeRef.current === 'manual' && s.cube.grabbed && s.mouse.down;
+    const radius = e.pointerType === 'mouse' ? 24 : 31;
+    if (!carrying && Math.hypot(start.x - s.cube.x, start.y - s.cube.y) > radius) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    switchMode('manual');
+    gesture.current = { id: e.pointerId, start, moved: false, carrying };
+    s.mouse = { x: s.cube.x, y: s.cube.y, inside: true, down: true };
+    s.cube.grabbed = true;
+    s.drop = null;
+    s.lastUiSync = -Infinity;
+    if (!carrying) soundEngine.playServoBlip();
+  };
+
+  const moveBlock = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (paused || !e.isPrimary) return;
+    const s = simRef.current;
+    const g = gesture.current;
+    if (g && g.id !== e.pointerId) return;
+    if (!g && (s.mouse.down || e.pointerType !== 'mouse' || modeRef.current !== 'manual')) return;
+    const p = pointerPosition(e);
+    if (g && !g.moved) {
+      if (Math.hypot(p.x - g.start.x, p.y - g.start.y) < 7) return;
+      g.moved = true;
+    }
+    s.mouse = { ...p, inside: true, down: s.mouse.down };
+  };
+
+  const releaseBlock = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const g = gesture.current;
+    if (!g || g.id !== e.pointerId) return;
+    gesture.current = null;
+    const s = simRef.current;
+    const p = pointerPosition(e);
+    if (!g.moved && !g.carrying && Math.hypot(p.x - g.start.x, p.y - g.start.y) < 7) return;
+    // Snap touches near the edge of a small tray, where a finger obscures the border.
+    const tray = s.tray;
+    const margin = e.pointerType === 'mouse' ? 0 : 7;
+    const inTray = Math.abs(p.x - tray.x) <= tray.w / 2 + margin && Math.abs(p.y - tray.y) <= tray.h / 2 + margin;
+    s.drop = inTray ? { x: tray.x, y: tray.y } : p;
+    s.mouse = { ...s.drop, inside: true, down: false };
+    s.lastUiSync = -Infinity;
+  };
+
+  const cancelGesture = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (gesture.current?.id !== e.pointerId) return;
+    gesture.current = null;
+    const s = simRef.current;
+    s.mouse.down = s.mouse.inside = false;
+    s.drop = null;
   };
 
   const zh = lang === 'zh';
@@ -696,6 +776,12 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
   ] as const;
   const hint = zh ? '按住晶块拖入绿色托盘，或用回车键抓放、方向键移动' :
     'Drag the block into the green tray, or use Enter to grab and release and arrows to move.';
+  const touchHint = paused ? (zh ? '点继续后即可抓放。' : 'Resume to move the block.')
+    : mode === 'manual' && readout.placed
+      ? (zh ? '已放好。点重置，再试一次。' : 'Placed. Reset to try again.')
+      : mode === 'manual' && readout.grip === 'LOCKED'
+        ? (zh ? '轻点绿色托盘，或拖到托盘后松手。' : 'Tap the green tray or release over it.')
+        : (zh ? '拖动晶块到绿色托盘，或依次轻点两处。' : 'Drag to the green tray or tap the block, then the tray.');
   return (
     <div className="sim-cell">
       <div className="sim-tools">
@@ -717,7 +803,8 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         </div>
       </div>
       <div className="sim-stage">
-        <canvas ref={canvasRef} tabIndex={0} aria-label={hint} className="sim-canvas"
+        <canvas ref={canvasRef} tabIndex={0} aria-label={zh ? '双臂抓放操作区' : 'Dual-arm workcell'}
+          aria-describedby={instructions} className="sim-canvas"
           onKeyDown={e => {
             if (paused || e.nativeEvent.isComposing) return;
             const s = simRef.current;
@@ -740,36 +827,13 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
               s.mouse.inside = true;
             }
           }}
-          onPointerMove={(e) => { if (!paused && e.isPrimary) updatePointer(e); }}
-          onPointerDown={(e) => {
-            if (paused || !e.isPrimary || e.button !== 0) return;
-            e.currentTarget.setPointerCapture(e.pointerId);
-            updatePointer(e);
-            switchMode('manual');
-            const s = simRef.current;
-            s.mouse.down = true;
-            s.drop = null;
-            if (Math.hypot(s.mouse.x - s.cube.x, s.mouse.y - s.cube.y) <= 24) {
-              s.cube.grabbed = true;
-              soundEngine.playServoBlip();
-            }
-          }}
-          onPointerUp={(e) => {
-            if (!e.isPrimary) return;
-            updatePointer(e);
-            const s = simRef.current;
-            if (s.cube.grabbed) s.drop = { x: s.mouse.x, y: s.mouse.y };
-            s.mouse.down = false;
-            s.lastUiSync = -Infinity;
-          }}
-          onPointerCancel={(e) => {
-            if (!e.isPrimary) return;
-            const s = simRef.current;
-            s.mouse.down = s.mouse.inside = false;
-            s.drop = null;
-          }}
+          onPointerDown={takeBlock}
+          onPointerMove={moveBlock}
+          onPointerUp={releaseBlock}
+          onPointerCancel={cancelGesture}
+          onLostPointerCapture={cancelGesture}
           onPointerLeave={() => {
-            simRef.current.mouse.inside = false;
+            if (!simRef.current.mouse.down) simRef.current.mouse.inside = false;
           }}
         />
         <div className="sim-status">
@@ -783,9 +847,13 @@ export const RoboticsHeroCanvas: React.FC<RoboticsHeroCanvasProps> = ({ lang }) 
         <div>{zh ? '关节' : 'Joint'} J1 / J2<b>{readout.j1} · {readout.j2}</b></div>
         <div>{zh ? '夹爪' : 'Grip'}<b>{readout.grip === 'LOCKED' ? (zh ? '闭合' : 'Closed') : (zh ? '张开' : 'Open')}</b></div>
       </div>
-      <div className="sim-guide">{mode === 'manual' ? hint : mode === 'depth'
+      <div className="sim-guide" id={instructions}>{mode === 'depth'
         ? (zh ? '模拟深度图，颜色越亮表示越靠近台面前沿。' : 'Simulated depth. Brighter tones indicate the near edge of the table.')
-        : (zh ? '拖动晶块即可接管右臂，将它放入绿色托盘。' : 'Take control of the right arm by dragging the block into the green tray.')}</div>
+        : <>
+          <span className="sim-touch-hint">{touchHint}</span>
+          <span className="sim-desktop-hint">{mode === 'manual' ? hint :
+            (zh ? '拖动晶块即可接管右臂，将它放入绿色托盘。' : 'Take control of the right arm by dragging the block into the green tray.')}</span>
+        </>}</div>
     </div>
   );
 };

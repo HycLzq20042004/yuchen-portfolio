@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { ArrowDown, ArrowUpRight, Play, Box, Check, GitBranch, Moon, Plane, Search, Github, Globe, LayoutGrid, List } from 'lucide-react';
+import { flushSync } from 'react-dom';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowUpRight, Play, Box, Check, GitBranch, Moon, Plane, Search, X, Github, Globe, LayoutGrid, List } from 'lucide-react';
 import { Lang, ProjectCategory, ProjectItem, PROJECTS } from '../data/portfolioData';
 import { SpotlightCard } from './SpotlightCard';
 import { soundEngine } from '../utils/sound';
@@ -227,27 +228,77 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
   const zh = lang === 'zh';
   const [filter, setFilter] = useState<ProjectCategory | 'featured' | 'interactive'>('featured');
   const [list, setList] = useState(false);
-  const items = filter === 'featured' ? showcase : filter === 'all' ? PROJECTS : PROJECTS.filter(
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const search = useRef<HTMLInputElement>(null);
+  const tools = useRef<HTMLDivElement>(null);
+  const filters = useRef<HTMLDivElement>(null);
+  const key = query.trim().toLowerCase();
+  const items = key ? PROJECTS.filter(p =>
+    [p.code, p.title.zh, p.title.en, projectNames[p.id]?.zh, projectNames[p.id]?.en, ...p.tech]
+      .some(term => term?.toLowerCase().includes(key))
+  ) : filter === 'featured' ? showcase : filter === 'all' ? PROJECTS : PROJECTS.filter(
     p => filter === 'interactive' ? p.miniLab !== 'none' : p.category === filter
   );
 
+  const revealResults = () => {
+    const section = tools.current?.parentElement;
+    if (!section) return;
+    const top = section.getBoundingClientRect().top;
+    if (top < 0 || (top > 95 && window.matchMedia('(max-width: 900px)').matches)) {
+      section.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+  };
+  const endSearch = () => {
+    setQuery('');
+    setSearching(false);
+  };
+  useLayoutEffect(() => {
+    const bar = filters.current;
+    const active = bar?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (bar && active) bar.scrollLeft = active.offsetLeft - (bar.clientWidth - active.offsetWidth) / 2;
+  }, [filter, searching, lang]);
+
   return (
     <section id="projects">
-      <div className="folio-section-head project-tools">
+      <div ref={tools} className={'folio-section-head project-tools' + (searching ? ' searching' : '')}>
         <h2>{zh ? '项目集' : 'Projects'}</h2>
-        <div className="project-categories">
+        <span className="project-count" role="status">{items.length} / {PROJECTS.length}</span>
+        <button className="project-find" aria-label={zh ? '搜索项目' : 'Search projects'} aria-expanded={searching}
+          onClick={() => {
+            revealResults();
+            if (searching) endSearch();
+            else {
+              // Keep focus in the original tap so iOS can present its keyboard.
+              flushSync(() => setSearching(true));
+              search.current?.focus({ preventScroll: true });
+            }
+          }}>{searching ? <X size={19}/> : <Search size={18}/>}</button>
+        <div className="project-query" hidden={!searching}>
+          <Search size={16}/>
+          <input ref={search} type="search" autoComplete="off" spellCheck={false}
+            aria-label={zh ? '搜索全部项目' : 'Search all projects'} enterKeyHint="search"
+            placeholder={zh ? '搜索全部项目、编号或技术' : 'Name, ID or technology'} value={query}
+            onChange={e => { setQuery(e.target.value); revealResults(); }}
+            onKeyDown={e => {
+              if (e.nativeEvent.isComposing) return;
+              if (e.key === 'Escape') endSearch();
+              if (e.key === 'Enter') e.currentTarget.blur();
+            }}/>
+        </div>
+        <div ref={filters} className="project-categories" hidden={searching}>
           {categories.map(cat => (
             <button key={cat.id} aria-pressed={filter === cat.id}
-              onClick={() => { setFilter(cat.id); soundEngine.playTick(720); }}>
+              onClick={() => { revealResults(); setFilter(cat.id); soundEngine.playTick(720); }}>
               {cat[lang]} {cat.id === 'all' && <small>{PROJECTS.length}</small>}
             </button>
           ))}
         </div>
         <div className="view-switch">
           <button aria-label={zh ? '网格视图' : 'Grid view'} title={zh ? '网格视图' : 'Grid view'}
-            aria-pressed={!list} onClick={() => setList(false)}><LayoutGrid size={17}/></button>
+            aria-pressed={!list} onClick={() => { revealResults(); setList(false); }}><LayoutGrid size={17}/></button>
           <button aria-label={zh ? '列表视图' : 'List view'} title={zh ? '列表视图' : 'List view'}
-            aria-pressed={list} onClick={() => setList(true)}><List size={19}/></button>
+            aria-pressed={list} onClick={() => { revealResults(); setList(true); }}><List size={19}/></button>
         </div>
       </div>
 
@@ -302,7 +353,12 @@ export function ProjectsSection({ lang, highlightedIds = [], onSelectProject }: 
           );
         })}
       </div>
-      {filter === 'featured' && <button className="more-projects folio-btn" onClick={() => {
+      {!items.length && <div className="project-empty" role="status">
+        {zh ? '没有匹配的项目' : 'No projects found'}
+        <button onClick={endSearch}>{zh ? '清除搜索' : 'Clear search'}</button>
+      </div>}
+      {!key && filter === 'featured' && <button className="more-projects folio-btn" onClick={() => {
+        endSearch();
         setFilter('all');
         document.getElementById('projects')?.scrollIntoView();
       }}>

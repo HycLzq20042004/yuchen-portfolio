@@ -1,5 +1,5 @@
-import { Activity, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronLeft, ChevronRight, Github, Maximize2, Minimize2, Play, ScanLine, X } from 'lucide-react';
+import { Activity, type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUpRight, ChevronLeft, ChevronRight, Github, Maximize2, Minus, Play, Plus, ScanLine, X } from 'lucide-react';
 import { Lang, ProjectItem } from '../data/portfolioData';
 import { projectNames } from './ProjectsSection';
 import { RoboticsHeroCanvas } from './RoboticsHeroCanvas';
@@ -16,7 +16,9 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
   const hasLab = project.miniLab !== 'none';
   const piper = project.miniLab === 'piper-rgbd';
   const [photo, setPhoto] = useState(0);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(() => history.state?.portfolioImage === project.id);
+  const thumbs = useRef<HTMLDivElement>(null);
+  const galleryScroll = useRef(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const gallery = project.gallery?.length ? project.gallery : project.coverImage
@@ -30,17 +32,41 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
     node.showModal();
     return () => node.close();
   }, []);
-  useLayoutEffect(() => { content.current!.scrollTop = 0; }, [view, expanded]);
+  // The viewer adds one history entry irrespective of how many frames are visited.
+  const openImage = () => {
+    galleryScroll.current = content.current!.scrollTop;
+    history.pushState({ ...history.state, portfolioImage: project.id }, '', location.href);
+    setExpanded(true);
+  };
+  const dismiss = () => {
+    if (expanded && history.state?.portfolioImage === project.id) history.back();
+    else if (expanded) setExpanded(false);
+    else onClose();
+  };
+  useLayoutEffect(() => {
+    const sync = () => setExpanded(history.state?.portfolioImage === project.id);
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, [project.id]);
+  useLayoutEffect(() => {
+    if (view !== 'overview') galleryScroll.current = 0;
+    content.current!.scrollTop = expanded ? 0 : galleryScroll.current;
+  }, [view, expanded]);
+  useLayoutEffect(() => {
+    const row = thumbs.current;
+    const selected = row?.children[photo] as HTMLElement | undefined;
+    if (!row || !selected) return;
+    row.scrollLeft = selected.offsetLeft + (selected.offsetWidth - row.clientWidth) / 2;
+  }, [photo, view, expanded]);
 
   return (
-    <dialog ref={dialog} className={'case-dialog' + (expanded ? ' expanded' : '')}
+    <dialog ref={dialog} data-view={view} className={'case-dialog' + (expanded ? ' expanded' : '')}
       aria-labelledby="case-heading"
       onCancel={event => {
         event.preventDefault();
-        if (expanded) setExpanded(false);
-        else onClose();
+        dismiss();
       }}
-      onClick={event => { if (event.target === event.currentTarget) onClose(); }}
+      onClick={event => { if (event.target === event.currentTarget) dismiss(); }}
       onKeyDown={event => {
         if (view !== 'overview' || gallery.length < 2) return;
         if (event.key === 'ArrowLeft') move(-1);
@@ -50,7 +76,8 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
         <div className="case-title">
           <span>{project.code}</span>
           <h2 id="case-heading">{name}</h2>
-          <button className="nav-icon" onClick={onClose} aria-label={zh ? '关闭项目' : 'Close project'}><X size={20}/></button>
+          <button className="nav-icon" onClick={dismiss}
+            aria-label={expanded ? (zh ? '关闭大图' : 'Close viewer') : (zh ? '关闭项目' : 'Close project')}><X size={20}/></button>
         </div>
         {hasLab && !expanded && <div className="case-switch" role="group" aria-label={zh ? '项目视图' : 'Project views'}>
           <button aria-pressed={view === 'overview'} onClick={() => onView('overview')}>{zh ? '项目详情' : 'Overview'}</button>
@@ -66,24 +93,15 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
       <div className="case-body" ref={content}>
         {view === 'overview' && <>
           {frame && <figure className="case-gallery">
-            <div className="case-picture">
-              <button className="case-zoom" onClick={() => setExpanded(v => !v)}
-                aria-label={expanded ? (zh ? '还原图片' : 'Fit image') : (zh ? '放大图片' : 'Expand image')}>
-                <img src={frame.src} alt={frame.caption[lang]} />
-                <span>{expanded ? <Minimize2 size={16}/> : <Maximize2 size={16}/>}</span>
-              </button>
-              {gallery.length > 1 && <>
-                <button onClick={() => move(-1)} aria-label={zh ? '上一张' : 'Previous image'}><ChevronLeft size={21}/></button>
-                <button onClick={() => move(1)} aria-label={zh ? '下一张' : 'Next image'}><ChevronRight size={21}/></button>
-              </>}
-            </div>
+            <PhotoViewer src={frame.src} caption={frame.caption[lang]} zh={zh} expanded={expanded}
+              onOpen={openImage} onMove={gallery.length > 1 ? move : undefined}/>
             <figcaption aria-live="polite">
               {gallery.length > 1 && <span>{photo + 1} / {gallery.length}</span>}{frame.caption[lang]}
             </figcaption>
-            {gallery.length > 1 && !expanded && <div className="case-thumbs">
+            {gallery.length > 1 && !expanded && <div className="case-thumbs" ref={thumbs}>
               {gallery.map((entry, i) => <button key={entry.src} onClick={() => setPhoto(i)}
                 aria-pressed={i === photo} aria-label={entry.caption[lang]}>
-                <img src={entry.src} alt="" loading="lazy"/>
+                <img src={entry.src} alt="" draggable={false} loading="lazy"/>
               </button>)}
             </div>}
           </figure>}
@@ -98,6 +116,125 @@ export function ProjectModal({ project, lang, onClose, view, onView }: Details &
       </div>
     </dialog>
   );
+}
+
+type Point = { x: number; y: number };
+const fit = { x: 0, y: 0, zoom: 1 };
+
+function PhotoViewer({ src, caption, zh, expanded, onOpen, onMove }: {
+  src: string; caption: string; zh: boolean; expanded: boolean;
+  onOpen: () => void; onMove?: (step: number) => void;
+}) {
+  const image = useRef<HTMLImageElement>(null);
+  const [pose, setPose] = useState(fit);
+  const pointers = useRef(new Map<number, Point>());
+  const gesture = useRef({ x: 0, y: 0, pose: fit, span: 0, moved: false });
+  const stage = useRef<HTMLButtonElement>(null);
+
+  // Bound panning to the actual, contained image rather than its letterbox.
+  function position(zoom: number, x = 0, y = 0) {
+    const img = image.current;
+    if (!img?.naturalWidth || !img.clientWidth || !img.clientHeight || zoom <= 1) {
+      setPose(fit);
+      return;
+    }
+    const ratio = Math.min(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight);
+    const bound = (p: number, dimension: number, available: number) => {
+      const edge = Math.max(0, (dimension * ratio * zoom - available) / 2);
+      return Math.min(edge, Math.max(-edge, p));
+    };
+    setPose({ zoom, x: bound(x, img.naturalWidth, img.clientWidth), y: bound(y, img.naturalHeight, img.clientHeight) });
+  }
+
+  useLayoutEffect(() => {
+    // A fit-only view of a wide image on a phone barely differs from its preview.
+    const zoom = expanded && window.matchMedia('(max-width: 650px)').matches ? 2 : 1;
+    setPose({ ...fit, zoom });
+    const observer = new ResizeObserver(() => setPose(value => ({ ...fit, zoom: value.zoom })));
+    observer.observe(stage.current!);
+    return () => observer.disconnect();
+  }, [expanded]);
+  useLayoutEffect(() => {
+    setPose(value => ({ ...fit, zoom: value.zoom }));
+    pointers.current.clear();
+  }, [src]);
+
+  function track(event: PointerEvent<HTMLButtonElement>) {
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    const [a, b] = pointers.current.values();
+    if (!b) return { ...a, span: 0 };
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, span: Math.hypot(a.x - b.x, a.y - b.y) };
+  }
+
+  function release(event: PointerEvent<HTMLButtonElement>) {
+    if (!pointers.current.delete(event.pointerId)) return;
+    const start = gesture.current;
+    if (start.span || event.type !== 'pointerup') {
+      pointers.current.clear();
+      start.moved = true;
+      return;
+    }
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    if (Math.hypot(dx, dy) > 8) start.moved = true;
+    if (start.pose.zoom === 1 && Math.abs(dx) > Math.max(36, Math.abs(dy) * 1.5)) {
+      onMove?.(dx < 0 ? 1 : -1);
+    }
+  }
+
+  const arrow = (step: 1 | -1) => onMove && <button onClick={() => onMove(step)}
+    aria-label={step < 0 ? (zh ? '上一张' : 'Previous image') : (zh ? '下一张' : 'Next image')}>
+    {step < 0 ? <ChevronLeft size={21}/> : <ChevronRight size={21}/>}
+  </button>;
+  const zoomed = pose.zoom > 1;
+  return <div className="case-picture">
+    <button ref={stage} className="case-zoom" data-zoomed={zoomed}
+      aria-label={expanded && zoomed ? (zh ? '还原图片' : 'Fit image') : (zh ? '放大图片' : 'Expand image')}
+      onPointerDown={event => {
+        if (event.button !== 0 || (!expanded && !event.isPrimary) || pointers.current.size >= 2) return;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        const point = track(event);
+        gesture.current = { ...point, pose, moved: !!point.span };
+      }}
+      onPointerMove={event => {
+        if (!pointers.current.has(event.pointerId)) return;
+        const point = track(event);
+        const start = gesture.current;
+        const dx = point.x - start.x;
+        const dy = point.y - start.y;
+        if (Math.hypot(dx, dy) > 8) start.moved = true;
+        if (!expanded || !start.moved) return;
+        if (start.span) {
+          const zoom = Math.min(4, Math.max(1, start.pose.zoom * point.span / start.span));
+          const rect = event.currentTarget.getBoundingClientRect();
+          const delta = 1 - zoom / start.pose.zoom;
+          position(zoom,
+            start.pose.x + dx + (start.x - rect.left - rect.width / 2 - start.pose.x) * delta,
+            start.pose.y + dy + (start.y - rect.top - rect.height / 2 - start.pose.y) * delta);
+        } else if (start.pose.zoom > 1) {
+          position(start.pose.zoom, start.pose.x + dx, start.pose.y + dy);
+        }
+      }}
+      onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
+      onClick={event => {
+        if (event.detail && gesture.current.moved) return;
+        if (!expanded) onOpen();
+        else position(zoomed ? 1 : 2);
+      }}>
+      <img ref={image} src={src} alt={caption} draggable={false}
+        style={{ transform: 'translate3d(' + pose.x + 'px,' + pose.y + 'px,0) scale(' + pose.zoom + ')' }}/>
+      {!expanded && <span><Maximize2 size={17}/></span>}
+    </button>
+    {expanded ? <div className="case-photo-controls">
+      {arrow(-1)}
+      <button disabled={!zoomed} aria-label={zh ? '缩小' : 'Zoom out'}
+        onClick={() => position(Math.max(1, Math.ceil(pose.zoom) - 1))}><Minus size={18}/></button>
+      <button onClick={() => position(1)} aria-label={zh ? '适应窗口' : 'Fit to window'}>{Math.round(pose.zoom * 100)}%</button>
+      <button disabled={pose.zoom >= 4} aria-label={zh ? '放大一级' : 'Zoom in'}
+        onClick={() => position(Math.min(4, Math.floor(pose.zoom) + 1))}><Plus size={18}/></button>
+      {arrow(1)}
+    </div> : <>{arrow(-1)}{arrow(1)}</>}
+  </div>;
 }
 
 function Overview({ project, lang }: Details) {

@@ -226,8 +226,10 @@ main > section:is(#hardware, #skills) { border-top: 1px solid var(--edge); }
   .folio-btn { height: 42px; padding-inline: 18px; font-size: 14px; }
   .intro-art { width: 100%; height: min(70vw, 370px); top: auto; }
   .intro-art img { mask-image: linear-gradient(0deg, black 67%, transparent 99%); object-position: center 48%; }
-  .simulation-link { bottom: 21px; right: 0; font-size: 12px; gap: 7px; }
-  .simulation-link span { width: 33px; height: 33px; }
+  .simulation-link { bottom: 15px; right: 0; min-height: 46px; font-size: 13px; gap: 8px; }
+  .site-header :is(.nav-icon, .nav-cv) { min-width: 40px; height: 40px; }
+  .site-header .nav-popover :is(a, button) { min-height: 44px; }
+  .simulation-link span { width: 37px; height: 37px; }
   .strip-inner { padding: 17px 0; flex-wrap: wrap; gap: 15px; }
   .strip-heading { width: auto; flex: 1; display: flex; align-items: center; gap: 12px; }
   .strip-heading > span { font-size: 15px; gap: 6px; }
@@ -236,7 +238,8 @@ main > section:is(#hardware, #skills) { border-top: 1px solid var(--edge); }
   .strip-stock { padding: 0 10px 0 0; border: none; gap: 6px; }
   .strip-stock:nth-child(2) { padding: 0 0 0 12px; border-left: 1px solid var(--edge); }
   .strip-stock:nth-child(3) { display: none; }
-  .strip-all { width: 28px; height: 28px; }
+  .strip-all { width: 40px; height: 40px; }
+  .strip-stock { min-height: 44px; }
   .strip-stock b { font-size: 14px; }
   .strip-stock > div { gap: 3px 5px; }
   .folio-footer { gap: 16px; }
@@ -279,10 +282,10 @@ main > section:is(#hardware, #skills) { border-top: 1px solid var(--edge); }
 .view-switch [aria-pressed=true] { background: #292a2c; color: white; }
 .work-cards { display: grid; gap: 20px; grid-template-columns: repeat(3, minmax(0,1fr)); }
 .work-card { overflow: hidden; }
-.work-card.matched, .work-card:focus-within { outline: 2px solid var(--accent-main); outline-offset: 2px; }
+.work-card.matched, .work-card:has(:focus-visible) { outline: 2px solid var(--accent-main); outline-offset: 2px; }
 .work-image { position: relative; aspect-ratio: 1.86; overflow: hidden; border-bottom: 1px solid var(--edge); }
 .work-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .43s ease; }
-.work-card:hover .work-image img { transform: scale(1.045); }
+@media (hover: hover) and (pointer: fine) { .work-card:hover .work-image img { transform: scale(1.045); } }
 .work-image img.contain { object-fit: contain; background-color: #f5f5f6; padding: 8px; }
 .work-info { padding: 20px; }
 .work-type { gap: 10px; color: #a6a7ac; font-size: 12px; }

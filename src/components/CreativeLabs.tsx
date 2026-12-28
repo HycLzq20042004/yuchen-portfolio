@@ -16,6 +16,7 @@ export function BlackboardMiniLab({ lang }: Props) {
   const zh = lang === 'zh';
   const ref = useRef<HTMLCanvasElement>(null);
   const [color, setColor] = useState(chalks[0][0]);
+  const [erasing, setErasing] = useState(false);
   const history = useRef<Stroke[]>([]);
   const active = useRef<number | null>(null);
   const [count, setCount] = useState(0);
@@ -36,8 +37,14 @@ export function BlackboardMiniLab({ lang }: Props) {
     ctx.lineWidth = color ? 3.3 : 26;
     ctx.lineCap = ctx.lineJoin = 'round';
     ctx.beginPath();
+    if (points.length === 1) {
+      ctx.fillStyle = ctx.strokeStyle;
+      ctx.arc(points[0][0] * w, points[0][1] * h, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
     ctx.moveTo(points[from][0] * w, points[from][1] * h);
-    for (let i = from; i < points.length; i++) ctx.lineTo(points[i][0] * w, points[i][1] * h);
+    for (let i = from + 1; i < points.length; i++) ctx.lineTo(points[i][0] * w, points[i][1] * h);
     ctx.stroke();
   }
 
@@ -53,7 +60,10 @@ export function BlackboardMiniLab({ lang }: Props) {
   useEffect(() => {
     const resize = new ResizeObserver(refresh);
     resize.observe(ref.current!);
-    return () => resize.disconnect();
+    return () => {
+      active.current = null;
+      resize.disconnect();
+    };
   }, []);
 
   function pos(e: PointerEvent<HTMLCanvasElement>): Point {
@@ -73,18 +83,18 @@ export function BlackboardMiniLab({ lang }: Props) {
     soundEngine.playTick(540);
   }
   return (
-    <div className="creative-lab">
+    <div className="creative-lab creative-pad">
       <div className="creative-row">
         <div className="creative-tools">
           {chalks.map(([hex, cn, en]) => (
-            <button className="creative-swatch" key={hex} aria-label={zh ? cn : en} aria-pressed={color === hex}
-              onClick={() => { setColor(hex); soundEngine.playTick(760); }}>
+            <button className="creative-swatch" key={hex} aria-label={zh ? cn : en} aria-pressed={!erasing && color === hex}
+              onClick={() => { setColor(hex); setErasing(false); soundEngine.playTick(760); }}>
               <i style={{background: hex}} />
             </button>
           ))}
         </div>
         <div className="creative-tools">
-          <button aria-pressed={!color} onClick={() => setColor(color ? '' : chalks[0][0])}><Eraser size={15} />{zh ? '橡皮' : 'Eraser'}</button>
+          <button aria-pressed={erasing} onClick={() => setErasing(v => !v)}><Eraser size={15} />{zh ? '橡皮' : 'Eraser'}</button>
           <button disabled={!count} onClick={() => edit(true)}><Undo2 size={15} />{zh ? '撤销' : 'Undo'}</button>
           <button disabled={empty} onClick={() => edit(false)}><Trash2 size={15} />{zh ? '清屏' : 'Clear'}</button>
         </div>
@@ -93,10 +103,10 @@ export function BlackboardMiniLab({ lang }: Props) {
         {empty && <p>{zh ? '用鼠标或手指在这里画画' : 'Sketch here with your mouse or finger'}</p>}
         <canvas ref={ref} aria-label={zh ? '涂鸦黑板' : 'Chalkboard'}
           onPointerDown={e => {
-            if (active.current !== null || e.button !== 0 || (!color && empty)) return;
+            if (!e.isPrimary || active.current !== null || e.button !== 0 || (erasing && empty)) return;
             e.currentTarget.setPointerCapture(e.pointerId);
             active.current = e.pointerId;
-            const stroke = {color, points: [pos(e)]};
+            const stroke = {color: erasing ? '' : color, points: [pos(e)]};
             history.current.push(stroke);
             setCount(history.current.length);
             setEmpty(false);
@@ -130,6 +140,7 @@ function Panel({ index }: { index: number }) {
 export function FilmTimelineLab({ lang }: Props) {
   const zh = lang === 'zh';
   const [frame, setFrame] = useState(0);
+  const swipe = useRef<Point | null>(null);
   const act = starts.filter(n => n <= frame).length - 1;
   const shot = FILM_SHOTS[act];
   const end = starts[act + 1] ?? durations.length;
@@ -156,7 +167,24 @@ export function FilmTimelineLab({ lang }: Props) {
         </button>)}
       </div>
       <div className="creative-story">
-        <div className="creative-frame"><Panel index={frame} /></div>
+        <div className="creative-frame"
+          onPointerDown={e => {
+            if (!e.isPrimary || e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            swipe.current = [e.clientX, e.clientY];
+          }}
+          onLostPointerCapture={() => { swipe.current = null; }}
+          onPointerUp={e => {
+            if (!swipe.current || !e.isPrimary) return;
+            const dx = e.clientX - swipe.current[0];
+            const dy = e.clientY - swipe.current[1];
+            swipe.current = null;
+            if (Math.abs(dx) < Math.max(36, 1.5 * Math.abs(dy))) return;
+            const next = frame - Math.sign(dx);
+            if (next >= 0 && next < durations.length) select(next);
+          }}>
+          <Panel index={frame} />
+        </div>
         <div className="creative-caption">
           <small>{shot.id} · {durations[frame]} s</small>
           <h3>{shot.title[lang]}</h3>

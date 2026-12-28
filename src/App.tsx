@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import { Activity, lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { ArrowUp, Github, Terminal } from 'lucide-react';
 import { Lang, PROFILE, ProjectItem, PROJECTS } from './data/portfolioData';
 import { marketRoute, Ticker } from './data/market';
@@ -65,6 +65,10 @@ export function App() {
 
   useLayoutEffect(() => {
     // A deep link can arrive before its React section is mounted.
+    if (!inMarkets && typeof history.state?.portfolioScroll === 'number') {
+      window.scrollTo({ top: history.state.portfolioScroll, behavior: 'instant' });
+      return;
+    }
     const target = !inMarkets && document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView({ behavior: 'instant' });
     else window.scrollTo({ top: 0, behavior: 'instant' });
@@ -78,7 +82,7 @@ export function App() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (cvOpen || selectedProject || e.isComposing) return;
+      if (cvOpen || selectedProject || e.isComposing || document.querySelector('dialog[open]')) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         soundEngine.playTick(760);
@@ -126,7 +130,12 @@ export function App() {
   };
 
   return (
-    <div className="portfolio-app">
+    <div className="portfolio-app" onClickCapture={event => {
+      // Browser Back from the stock page should return to the same project row.
+      if (!inMarkets && event.target instanceof Element && event.target.closest('a[href^="#markets"]')) {
+        history.replaceState({ ...history.state, portfolioScroll: window.scrollY }, '');
+      }
+    }}>
       <div inert={cmdOpen || termOpen || cvOpen}>
         <NavbarHUD lang={lang} accent={accent} inMarkets={inMarkets} onChangeAccent={setAccent}
           onToggleLang={toggleLang} onOpenCommand={() => setCmdOpen(true)}
@@ -134,20 +143,19 @@ export function App() {
           soundOn={soundOn} onToggleSound={toggleSound} />
 
         <main>
-          {market ? (
+          {market && (
             <Suspense fallback={<p role="status" className="folio-width py-12">{lang === 'zh' ? '正在载入证券库…' : 'Loading markets…'}</p>}>
               <MarketLab lang={lang} ticker={market} onSelect={selectTicker} />
             </Suspense>
-          ) : (
-            <>
+          )}
+          <Activity mode={inMarkets ? 'hidden' : 'visible'}>
               <PortfolioIntro lang={lang} onSimulate={() => openProjectById('piper-robotics', 'simulation')} />
               <MarketStrip lang={lang} />
               <ProjectsSection lang={lang} highlightedIds={highlightedProjectIds} onSelectProject={showProject} />
               <HardwareLabSection lang={lang} />
               <SkillTelemetrySection lang={lang} onHighlightProjects={setHighlightedProjectIds}
                 onSelectProjectById={openProjectById} onOpenCV={() => setCvOpen(true)} onOpenTerminal={() => setTermOpen(true)} />
-            </>
-          )}
+          </Activity>
         </main>
 
         <footer className="folio-width folio-footer">
